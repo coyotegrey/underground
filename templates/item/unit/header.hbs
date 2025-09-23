@@ -1,0 +1,16 @@
+<div class="grid">
+  <aside>
+    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+  </aside>
+
+  <header class="padcol">
+    <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Name" />
+
+    <div class="flexcol">
+      <label for="system.firm">{{ localize "Conflict Firm" }}</label>
+      <select class="discover" name="system.firm">
+        {{selectOptions firms selected=system.firm}}
+      </select>
+    </div>
+  </header>
+</div>

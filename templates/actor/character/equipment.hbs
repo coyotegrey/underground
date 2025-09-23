@@ -1,0 +1,77 @@
+<section class="equipment tab {{tab.cssClass}}" data-group="primary" data-tab="equipment">
+  <div class="flexrow">
+    <div></div>
+    <button type="button" class="icon fa-solid fa-arrow-down-a-z flex0" data-action="sortToggle" 
+        data-tooltip="{{localize "Sort Alphabetically"}}" />
+    <button type="button" class="icon fa-solid fa-arrow-down-wide-short flex0" data-action="sortToggle" 
+        data-tooltip="{{localize "Sort by Rating"}}" />
+  </div>
+
+  <div class="wrapper">
+    <fieldset>
+      <legend>{{ localize "Weapons" }}</legend>
+
+      <div class="weapon grid header">
+        <div></div>
+        <div>{{ localize "To Hit" }}</div>
+        <div>{{ localize "Pen" }}</div>
+        <div>{{ localize "Ammo" }}</div>
+        <div>{{ localize "Range" }}</div>
+      </div>
+
+      {{#each weapons as |item id|}}
+        <div class="item weapon unmask">
+          <a data-action="edit" data-item-id="{{item._id}}" 
+            data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}">{{item.name}}</a>
+          <button type="button" class="rollable icon"
+            data-action="roll"
+            data-roll="{{item.system.rating}}"
+            data-label="{{item.name}}" 
+            title="{{ localize "Rating" }}" 
+            >{{item.system.rating}}</button>
+          <button type="button" class="rollable icon"
+            data-action="roll"
+            data-roll="{{item.system.penetration}}"
+            data-label="{{item.name}}" 
+            title="{{ localize "Penetration" }}" 
+            >{{item.system.penetration}}</button>
+          {{#if item.system.ammo.max}}
+            <div class="flexrow tight">
+              <a title="{{ localize "Reduce Ammo" }}"
+                data-action="subtractAmmo" data-item-id="{{item._id}}"><i class="fa-solid fa-square-minus"></i></a>
+              <div>{{item.system.ammo.value}}</div>
+              <a title="{{ localize "Increase Ammo" }}"
+                data-action="addAmmo" data-item-id="{{item._id}}"><i class="fa-solid fa-square-plus"></i></a>
+              <div class="flex0">/</div>
+              <div>{{item.system.ammo.max}}</div>
+              <a title="{{ localize "Reload" }}"
+                data-action="reload" data-item-id="{{item._id}}"><i class="fa-solid fa-arrow-rotate-right"></i></a>
+            </div>
+          {{else}}
+            <div></div>
+          {{/if}}
+          <div class="flexrow tight">
+            {{#if item.system.range.short}}
+              <div
+                data-tooltip="{{#with (lookup @root.config.benchmarks item.system.range.short) }}{{distance}}{{/with}}" 
+                >{{item.system.range.short}}</div>
+              <div class="flex0">/</div>
+              <div
+                data-tooltip="{{#with (lookup @root.config.benchmarks item.system.range.medium) }}{{distance}}{{/with}}" 
+                >{{item.system.range.medium}}</div>
+              <div class="flex0">/</div>
+              <div
+                data-tooltip="{{#with (lookup @root.config.benchmarks item.system.range.long) }}{{distance}}{{/with}}" 
+                >{{item.system.range.long}}</div>
+            {{/if}}
+          </div>
+          <div class="flexrow">
+            <button type="button" class="icon fas fa-trash mask"
+              data-tooltip="{{ localize "Delete" }}" 
+              data-action="delete" data-item-id="{{item._id}}"></button>
+          </div>
+        </div>
+      {{/each}}
+    </fieldset>
+  </div>
+</section>

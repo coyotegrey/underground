@@ -1,0 +1,84 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="details">
+  <fieldset>
+    <legend>{{ localize "Rating" }}</legend>
+
+    <div class="flexrow">
+      <div class="flexcol">
+        <label for="system.rating.base">{{ localize "Base" }}</label>
+        <input name="system.rating.base" type="number" value="{{system.rating.base}}" />
+      </div>
+
+      <div class="flexcol">
+        <label for="system.rating.surgery">{{ localize "Surgery" }}</label>
+        <select name="system.rating.surgery">
+          {{selectOptions @root.config.surgery selected=system.rating.surgery inverted=true}}
+        </select>
+      </div>
+
+      <div class="flexcol">
+        <label for="system.rating.improvement">{{ localize "Improvement" }}</label>
+        <input name="system.rating.improvement" type="number" value="{{system.rating.improvement}}" />
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Total" }}</div>
+        <div>{{system.rating.total}}</div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ localize "Stress" }}</legend>
+
+    <div class="flexrow">
+      <div class="flexcol">
+        <div class="label">{{ localize "Base" }}</div>
+        <div>{{system.stress.base}}</div>
+      </div>
+
+      <div class="flexcol">
+        <label for="system.stress.reconditioning">{{ localize "Reconditioning" }}</label>
+        <select name="system.stress.reconditioning">
+          {{selectOptions @root.config.reconditioning selected=system.stress.reconditioning inverted=true}}
+        </select>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Total" }}</div>
+        <div>{{system.stress.total}}</div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ localize "Cost" }}</legend>
+
+    <div class="flexrow">
+      {{#if system.bonus}}
+        <div class="flexcol">
+          <label for="system.bonusSelected">{{ localize "Bonus" }}</label>
+          <input name="system.bonusSelected" type="checkbox" {{ checked system.bonusSelected }} />
+        </div>
+      {{/if}}
+
+      {{#if system.limitation}}
+        <div class="flexcol">
+          <label for="system.limitationSelected">{{ localize "Limitation" }}</label>
+          <input name="system.limitationSelected" type="checkbox" {{ checked system.limitationSelected }} />
+        </div>
+      {{/if}}
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Cost" }}</div>
+        <div>{{system.cost.total}}</div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Description</legend>
+    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
+      {{{ enrichedDescription }}}
+    </prose-mirror>
+  </fieldset>
+</section>

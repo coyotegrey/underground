@@ -1,36 +1,24 @@
 {
   "id": "underground",
   "title": "Underground",
-  "description": "The Underground system for FoundryVTT!",
+  "description": "The Underground RPG by Mayfair Games.",
   "authors": [
     {
-      "name": "Asacolips",
-      "discord": "asacolips"
-    },
-    {
-      "name": "Lee Talman",
-      "discord": ".pizzaWizard"
+      "name": "coyotegrey",
+      "url": "https://github.com/coyotegrey"
     }
   ],
-  "url": "Replace this with a link to your public repository",
+  "url": "#{URL}#",
   "license": "LICENSE.txt",
   "readme": "README.md",
-  "bugs": "Replace this with a link to file issues or tickets",
   "changelog": "CHANGELOG.md",
-  "media": [
-    {
-      "type": "setup",
-      "url": "systems/underground/assets/anvil-impact.png",
-      "thumbnail": "systems/underground/assets/anvil-impact.png"
-    }
-  ],
-  "version": "2.0.0",
+  "version": "#{VERSION}#",
   "compatibility": {
-    "minimum": 11,
-    "verified": "11.315"
+    "minimum": 13,
+    "verified": "13.348"
   },
   "esmodules": ["module/underground.mjs"],
-  "styles": ["css/underground.css"],
+  "styles": ["styles/underground-styles.css"],
   "languages": [
     {
       "lang": "en",
@@ -38,12 +26,48 @@
       "path": "lang/en.json"
     }
   ],
-  "packs": [],
-  "packFolders": [],
+  "documentTypes": {
+    "Actor": {
+      "character": { "htmlFields": ["concept.biography"] },
+      "npc": { "htmlFields": ["background"] }
+    },
+    "Item": {
+      "firm": { "htmlFields": ["description"] },
+      "unit": { "htmlFields": ["description"] },
+      "archetype": { "htmlFields": ["description"] },
+      "trait": { "htmlFields": ["description"] },
+      "skill": { "htmlFields": ["description"] },
+      "enhancement": { "htmlFields": ["description", "bonus", "limitation"] },
+      "gear": { "htmlFields": ["description"] },
+      "weapon": { "htmlFields": ["description"] }
+    }
+  },
+  "packs": [
+    {
+      "name": "firms",
+      "label": "Firms",
+      "system": "underground",
+      "path": "packs/firms",
+      "type": "Item"
+    },
+    {
+      "name": "skills",
+      "label": "Skills",
+      "system": "underground",
+      "path": "packs/skills",
+      "type": "Item"
+    },
+    {
+      "name": "enhancements",
+      "label": "Enhancements",
+      "system": "underground",
+      "path": "packs/enhancements",
+      "type": "Item"
+    }
+  ],
   "socket": false,
-  "manifest": "Replace this with a link to the /latest release system.json so people can receive updates after they've installed the system",
-  "download": "This must link to a .zip file of the current version",
-  "background": "systems/underground/assets/anvil-impact.png",
+  "manifest": "#{MANIFEST}#",
+  "download": "#{DOWNLOAD}#",
   "gridDistance": 5,
   "gridUnits": "ft",
   "primaryTokenAttribute": "health",

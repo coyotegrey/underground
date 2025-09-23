@@ -1,0 +1,36 @@
+<div>
+  <div class="flexrow">
+    <div class="flexcol unmask">
+      <div class="label">{{ localize "Archetype" }}</div>
+      {{#if system.archetype}}
+        <div class="flexrow loose">
+          <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.archetype._id}}">{{system.archetype.name}}</a>
+          <a class="mask flex0" title="{{ localize "Delete" }}"
+            data-action="delete" data-item-id="{{system.archetype._id}}"><i class="fas fa-trash"></i></a>
+        </div>
+      {{/if}}
+    </div>
+
+    <div></div>
+  </div>
+
+  <hr />
+
+  <fieldset>
+    <legend>Attributes</legend>
+
+    <div class="flexrow attributes">
+      {{#each system.attributes as |attribute key|}}
+        <div class="flexcol">
+          <a class="rollable label number" 
+            data-roll="{{attribute}}" 
+            data-label="{{localize (lookup @root.config.attributes key)}}" 
+            title="{{localize (lookup @root.config.attributes key)}}"
+            >{{localize (lookup @root.config.attributeAbbreviations key)}}</a>
+          <input name="system.attributes.{{key}}.base" type="number" 
+            value="{{attribute.base}}" placeholder="0" />
+        </div>
+      {{/each}}
+    </div>
+  </fieldset>
+</div>

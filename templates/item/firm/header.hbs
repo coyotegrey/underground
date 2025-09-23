@@ -1,0 +1,22 @@
+<div class="grid">
+  <aside>
+    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+  </aside>
+
+  <header class="padcol">
+    <div class="flexrow">
+      <h1 class="title">{{document.name}}</h1>
+      <button type="button" class="icon fa-solid fa-wrench" data-action="openSettings" 
+        data-tooltip="{{localize "Open Settings"}}" />
+    </div>
+
+    <div class="flexcol">
+      <div class="label">{{ localize "Ranks" }}</div>
+      <div class="flexrow">
+        {{#each system.ranks}}
+          <div data-tooltip="{{this.name}}" class="nowrap">{{{this.badge}}}</div>
+        {{/each}}
+      </div>
+    </div>
+  </header>
+</div>

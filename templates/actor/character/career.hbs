@@ -1,0 +1,28 @@
+<section class="career tab {{tab.cssClass}}" data-group="primary" data-tab="career">
+
+  <div class="flexcol">
+    <label for="system.career.codename">{{ localize "Codename" }}</label>
+    <input name="system.career.codename" type="text" value="{{system.career.codename}}" placeholder="Codename" />
+  </div>
+
+  <fieldset>
+    <legend>{{ localize "Unit" }}</legend>
+
+    <div class="unit grid unmask">
+      {{#if system.career.unit}}
+        <img src="{{system.career.unit.img}}" alt="{{system.career.unit.name}}" />
+        <div class="rank">{{{system.career.rank.badge}}}</div>
+        <div class="flexcol">
+          <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.career.unit._id}}">{{system.career.unit.name}}</a>
+          <select class="discover" name="system.career.rank.name">
+            {{selectOptions ranks selected=system.career.rank.name}}
+          </select>
+        </div>
+        <a class="mask" title="{{ localize "Delete" }}"
+            data-action="delete" data-item-id="{{system.career.unit._id}}"><i class="fas fa-trash"></i></a>
+      {{else}}
+        <div>no unit</div>
+      {{/if}}
+    </div>
+  </fieldset>
+</section>

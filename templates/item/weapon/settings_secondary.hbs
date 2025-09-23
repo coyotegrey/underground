@@ -1,0 +1,99 @@
+ <section class="secondaries tab {{tab.cssClass}}" data-group="primary" data-tab="secondary">
+  <fieldset>
+    <legend class="flexrow">
+      <div>{{ localize "Secondary Attack(s)" }}</div>
+      <button type="button" class="icon fas fa-square-plus" 
+        data-tooltip="{{ localize "Create" }}" data-action="create"></button>
+    </legend>
+
+    <div class="wrapper">
+      {{#each system.secondary}}
+        <div class="item secondary">
+          <div class="flexrow">
+            <div class="flexcol">
+              <label for="{{ concat "system.secondary." @index ".name" }}">{{ localize "Name" }}</label>
+              <input name="{{ concat "system.secondary." @index ".name" }}" type="text" value="{{this.name}}" placeholder="Name" />
+            </div>
+
+            <div class="flexcol">
+              <label for="{{ concat "system.secondary." @index ".skill" }}">{{ localize "Skill" }}</label>
+              <select name="{{ concat "system.secondary." @index ".skill" }}">
+                {{selectOptions @root.skills selected=this.skill}}
+              </select>
+            </div>
+
+            <div class="flexcol flex0">
+              <div></div>
+              <button type="button" 
+                class="icon fas fa-trash" data-tooltip="{{ localize "Delete" }}" 
+                data-action="delete" data-item-id="{{@index}}"></button>
+            </div>
+          </div>
+
+          <div class="flexrow">
+            <div class="flexcol flex0">
+              <label for="{{ concat "system.secondary." @index ".accuracy" }}">{{ localize "Accuracy" }}</label>
+              <input name="{{ concat "system.secondary." @index ".accuracy" }}" type="number" value="{{this.accuracy}}" placeholder="0" />
+            </div>
+
+            <div class="flexcol flex0">
+              <label for="{{ concat "system.secondary." @index ".penetration" }}">{{ localize "Penetration" }}</label>
+              <input name="{{ concat "system.secondary." @index ".penetration" }}" type="number" value="{{this.penetration}}" placeholder="1" />
+            </div>
+
+            <div class="flexcol">
+              <div class="label">{{ localize "Damage" }}</div>
+              <div class="flexrow tight">
+                <select class="abbr" name="{{ concat "system.secondary." @index ".damage.d" }}">
+                  {{selectOptions @root.config.woundLevelAbbreviations selected=this.damage.d localize=true}}
+                </select>
+                <div class="flex0">/</div>
+                <select class="abbr" name="{{ concat "system.secondary." @index ".damage.c" }}">
+                  {{selectOptions @root.config.woundLevelAbbreviations selected=this.damage.c localize=true}}
+                </select>
+                <div class="flex0">/</div>
+                <select class="abbr" name="{{ concat "system.secondary." @index ".damage.b" }}">
+                  {{selectOptions @root.config.woundLevelAbbreviations selected=this.damage.b localize=true}}
+                </select>
+                <div class="flex0">/</div>
+                <select class="abbr" name="{{ concat "system.secondary." @index ".damage.a" }}">
+                  {{selectOptions @root.config.woundLevelAbbreviations selected=this.damage.a localize=true}}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flexrow">
+            <div class="flexcol flex2">
+              <div class="label">{{ localize "Range" }}</div>
+              <div class="flexrow tight">
+                <input name="{{ concat "system.secondary." @index ".range.short" }}" type="number" value="{{this.range.short}}" placeholder="1" />
+                <div class="flex0">/</div>
+                <input name="{{ concat "system.secondary." @index ".range.medium" }}" type="number" value="{{this.range.medium}}" placeholder="2" />
+                <div class="flex0">/</div>
+                <input name="{{ concat "system.secondary." @index ".range.long" }}" type="number" value="{{this.range.long}}" placeholder="3" />
+              </div>
+            </div>
+
+            <div class="flexcol flex2">
+              <label for="{{ concat "system.secondary." @index ".ammo.max" }}">{{ localize "Ammo" }}</label>
+              <div class="flexrow tight">
+                <input name="{{ concat "system.secondary." @index ".ammo.max" }}" type="number" value="{{this.ammo.max}}" placeholder="1" />
+                <select name="{{ concat "system.secondary." @index ".ammo.type" }}">
+                  {{selectOptions @root.config.ammo selected=this.ammo.type}}
+                </select>
+              </div>
+            </div>
+
+            <div class="flexcol">
+              <label for="{{ concat "system.secondary." @index ".rate" }}">{{ localize "Rate" }}</label>
+              <select name="{{ concat "system.secondary." @index ".rate" }}">
+                {{selectOptions @root.config.weaponRates selected=this.rate}}
+              </select>
+            </div>
+          </div>
+        </div>
+      {{/each}}
+    </div>
+  </fieldset>
+</section>

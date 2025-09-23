@@ -1,0 +1,59 @@
+<section class="skills tab {{tab.cssClass}}" data-group="primary" data-tab="skills">
+  <div class="flexrow">
+    <div></div>
+    <button type="button" class="icon fa-solid fa-arrow-down-a-z flex0" data-action="sortToggle" 
+        data-tooltip="{{localize "Sort Alphabetically"}}" />
+    <button type="button" class="icon fa-solid fa-arrow-down-wide-short flex0" data-action="sortToggle" 
+        data-tooltip="{{localize "Sort by Rating"}}" />
+    {{#if system.settings.displayFullSkills}}
+      <button type="button" class="icon fa-solid fa-eye-slash flex0" data-action="skillToggle" 
+        data-tooltip="{{localize "Hide Unavailable Skills"}}" />
+    {{else}}
+      <button type="button" class="icon fa-solid fa-eye flex0" data-action="skillToggle" 
+        data-tooltip="{{localize "Display All Skills"}}" />
+    {{/if}}
+  </div>
+
+  <div class="wrapper">
+    <div class="columns">
+      {{#each filteredSkills as |item id|}}
+        <div class="skill {{#if item.system.skilled}}skilled{{/if}}">
+          <div class="flexrow">
+            <div class="flexrow">
+              <a class="flex0" title="{{ localize "Edit" }}" 
+                  data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
+              <div class="tag flex0">
+                {{ localize (lookup @root.config.attributeAbbreviations item.system.attribute) }}
+              </div>
+            </div>
+            {{#unless displaySpecialties}}
+              <button type="button" class="rollable icon"
+                data-action="roll"
+                data-roll="{{item.system.rating}}"
+                data-label="{{item.system.name}}{{#unless item.system.skilled}} (unskilled){{/unless}}" 
+                title="{{item.system.name}} {{item.system.rating}}" 
+                >{{item.system.rating}}</button>
+            {{/unless}}
+          </div>
+          <div class="specialties">
+            {{#if displaySpecialties}}
+              {{#each item.system.specialties}}
+                {{#if this.active}}
+                  <div class="flexrow specialty{{#if this.specialized}} specialized{{/if}}{{#if this.unskilledRoll}} unskilled{{/if}}">
+                    <div>{{this.name}}</div>
+                    <button type="button" class="rollable icon"
+                      data-action="roll"
+                      data-roll="{{this.rating}}"
+                      data-label="{{this.name}}{{#if this.unskilledRoll}} (unskilled){{/if}}" 
+                      title="{{this.name}} {{this.rating}}" 
+                      >{{this.rating}}</button>
+                  </div>
+                {{/if}}
+              {{/each}}
+            {{/if}}
+          </div>
+        </div>
+      {{/each}}
+    </div>
+  </div>
+</section>

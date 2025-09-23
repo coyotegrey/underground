@@ -1,0 +1,42 @@
+<div>
+  <div class="flexrow">
+    <div class="flexcol">
+      <label for="name">{{ localize "Name" }}</label>
+      <input name="name" type="text" value="{{document.name}}" placeholder="Name" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.psychosis">{{ localize "Psychosis" }}</label>
+      <select name="system.psychosis">
+        {{selectOptions @root.config.psychoses selected=system.psychosis localize=true}}
+      </select>
+    </div>
+  </div>
+
+  <div class="flexrow">
+    <div class="flexcol">
+      <label for="system.cost.base">{{ localize "Base Cost" }}</label>
+      <input name="system.cost.base" type="number" value="{{system.cost.base}}" placeholder="5" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.potency">{{ localize "Potency" }}</label>
+      <input name="system.potency" type="number" value="{{system.potency}}" placeholder="1" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.max">{{ localize "Max" }}</label>
+      <input name="system.max" type="number" value="{{system.max}}" placeholder="1" />
+    </div>
+
+    <div class="flexcol flex0">
+      <label for="system.stress.rating">{{ localize "Stress" }}</label>
+      <input name="system.stress.rating" type="number" value="{{system.stress.rating}}" placeholder="4" />
+    </div>
+
+    <div class="flexcol flex0">
+      <label for="system.stress.continuous">{{ localize "Continuous" }}</label>
+      <input name="system.stress.continuous" type="checkbox" {{ checked system.stress.continuous }} />
+    </div>
+  </div>
+</div>

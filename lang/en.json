@@ -1,12 +1,53 @@
 {
   "UNDERGROUND": {
-    "Ability": {
-      "Str": { "long": "Strength", "abbr": "str" },
-      "Con": { "long": "Constitution", "abbr": "con" },
-      "Dex": { "long": "Dexterity", "abbr": "dex" },
-      "Int": { "long": "Intelligence", "abbr": "int" },
-      "Wis": { "long": "Wisdom", "abbr": "wis" },
-      "Cha": { "long": "Charisma", "abbr": "cha" }
+    "Attribute": {
+      "Strength": { "long": "Strength", "abbr": "str" },
+      "Dexterity": { "long": "Dexterity", "abbr": "dex" },
+      "Speed": { "long": "Speed", "abbr": "spd" },
+      "Resilience": { "long": "Resilience", "abbr": "res" },
+      "Intellect": { "long": "Intellect", "abbr": "int" },
+      "Willpower": { "long": "Willpower", "abbr": "will" },
+      "Aura": { "long": "Aura", "abbr": "aura" }
+    },
+    "WoundLevel": {
+      "OK": { "long": "OK", "abbr": "ok" },
+      "LW": { "long": "Light Wound", "abbr": "lw" },
+      "MW": { "long": "Medium Wound", "abbr": "mw" },
+      "HW": { "long": "Heavy Wound", "abbr": "hw" },
+      "IN": { "long": "Incapacitated", "abbr": "in" },
+      "KL": { "long": "Killed", "abbr": "kl" }
+    },
+    "Psychosis": {
+      "Catatonia": "Catatonia",
+      "HomicidalMania": "Homicidal Mania",
+      "Melancholia": "Melancholia",
+      "MultiplePersonalityDisorder": "Multiple Personality Disorder",
+      "PanicDisorder": "Panic Disorder",
+      "Paranoia": "Paranoia",
+      "Sociopathy": "Sociopathy",
+      "Schizophrenia": "Schizophrenia"
+    },
+    "Availability": {
+      "A": { 
+        "code": "A",
+        "description": "Item commonly sold in major stores; completely legal to own and carry."
+      },
+      "B": { 
+        "code": "B",
+        "description": "Item is completely legal to own and carry, but slightly difficult to obtain; available only in large cities."
+      },
+      "C": { 
+        "code": "C",
+        "description": "Item is legal to own and carry as long as it is properly registered or licensed; item is easy to obtain."
+      },
+      "D": { 
+        "code": "D",
+        "description": "Item is legal to own and carry as long as it is properly registered or licensed; item is difficult to obtain."
+      },
+      "E": { 
+        "code": "E",
+        "description": "Item is illegal to own and carry; available only on the black market."
+      }
     },
     "SheetLabels": {
       "Actor": "Underground Actor Sheet",
@@ -23,7 +64,41 @@
       "Toggle": "Toggle Effect",
       "Temporary": "Temporary Effects",
       "Passive": "Passive Effects",
-      "Inactive": "Inactive Effects"
+      "Inactive": "Inactive Effects",
+      "Duration": "Duration"
+    },
+    "Validation": {
+      "OnlyOneUnit": "Only one Unit is allowed.",
+      "OnlyOneArchetype": "Only one Archetype is allowed.",
+      "DuplicateSkill": "Only one of each skill is allowed."
+    },
+
+    "Tab": {
+      "skills": "Skills",
+      "enhancements": "Enhancements",
+      "equipment": "Equipment",
+      "career": "Career",
+      "background": "Background",
+      "details": "Details",
+      "bonusLimit": "Bonus/Limitation",
+      "effects": "Effects",
+      "main": "Main",
+      "secondary": "Secondary"
+    },
+
+    "Settings": {
+      "FirmsPack": {
+        "Name": "Firms Pack",
+        "Hint": "The compendium pack used for conflict firms."
+      },
+      "DefaultSkills": {
+        "Name": "Default Skills",
+        "Hint": "Skills that will be loaded on default when a new character is created."
+      },
+      "SkillsPack": {
+        "Name": "Skills Pack",
+        "Hint": "The compendium pack used for skills."
+      }
     }
   },
 
@@ -34,8 +109,14 @@
     },
     "Item": {
       "item": "Item",
-      "feature": "Feature",
-      "spell": "Spell"
+      "firm": "Firm",
+      "unit": "Unit",
+      "archetype": "Archetype",
+      "trait": "Trait/Code",
+      "skill": "Skill",
+      "enhancement": "Enhancement",
+      "gear": "Gear",
+      "weapon": "Weapon"
     }
   }
 }

@@ -1,0 +1,52 @@
+<div>
+  <hr />
+
+  <fieldset>
+    <legend>{{ localize "Details" }}</legend>
+
+    <div class="flexrow">
+      <div class="flexcol flex0">
+        <div class="label">{{ localize "Skilled" }}</div>
+        <label class="switch">
+          <input name="system.skilled" type="checkbox" {{ checked system.skilled }} />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.add">{{ localize "Add" }}</label>
+        <input name="system.add" type="number" value="{{system.add}}" placeholder="0" 
+          {{#unless system.skilled}}disabled{{/unless}} />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.rating">{{ localize "Rating" }}</label>
+        <input name="system.rating" type="number" value="{{system.rating}}" disabled />
+      </div>
+
+      {{#if displaySpecialties}}
+        {{#each system.specialties}}
+          <div class="flexcol flex0">
+            <label for="{{ concat "system.specialties." @index ".specialized" }}">{{this.name}}</label>
+            {{#if @root.system.skilled}}
+              <input name="{{ concat "system.specialties." @index ".specialized" }}" type="checkbox" {{ checked this.specialized }}/>
+            {{else}}
+              <input disabled type="checkbox" {{ checked this.specialized }}/>
+              <input name="{{ concat "system.specialties." @index ".specialized" }}" type="hidden" value="{{this.specialized}}" />
+            {{/if}}
+            <input name="{{ concat "system.specialties." @index ".name" }}" type="hidden" value="{{this.name}}" />
+            <input name="{{ concat "system.specialties." @index ".unskilled" }}" type="hidden" value="{{ this.unskilled }}" />
+          </div>
+        {{/each}}
+      {{/if}}
+    </div>
+
+  </fieldset>
+
+  <fieldset>
+    <legend>Description</legend>
+    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
+      {{{ enrichedDescription }}}
+    </prose-mirror>
+  </fieldset>
+</div>

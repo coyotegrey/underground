@@ -1,0 +1,45 @@
+<header>
+  <div class="flexrow">
+    <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Codename" />
+    <button type="button" class="icon fa-solid fa-wrench" data-action="openSettings" 
+        data-tooltip="{{localize "Open Settings"}}" />
+  </div>
+
+  <div class="flexrow">
+    <div class="flexcol">
+      <div class="keywords">
+        {{#if system.career.unit}}
+          <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.career.unit._id}}">{{system.career.unit.name}}</a>
+          <div data-tooltip="Over Operative">{{system.career.rank.name}}</div>
+        {{/if}}
+        {{#if system.archetype}}
+          <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.archetype._id}}">{{system.archetype.name}}</a>
+        {{/if}}
+      </div>
+      <input class="discover" name="system.realName" type="text" value="{{system.realName}}" placeholder="Name" />
+    </div>
+
+    <div class="flexcol flex0">
+      <label for="system.karma">{{ localize "Karma" }}</label>
+      <input name="system.karma" type="number" title="{{ localize "Karma Points" }}" value="{{system.karma}}" />
+    </div>
+
+    <div class="flexcol flex0">
+      <label for="system.reward">{{ localize "Reward" }}</label>
+      <input name="system.reward" type="number" title="{{ localize "Reward Points" }}" value="{{system.reward}}" />
+    </div>
+  </div>
+
+  <div class="flexrow attributes">
+    {{#each system.attributes as |attribute key|}}
+      <a class="rollable" 
+        data-action="roll"
+        data-roll="{{attribute.total}}" 
+        data-label="{{localize (lookup @root.config.attributes key)}}" 
+        title="{{localize (lookup @root.config.attributes key)}}">
+        <div class="label">{{localize (lookup @root.config.attributeAbbreviations key)}}</div>
+        <div class="value">{{attribute.total}}</div>
+      </a>
+    {{/each}}
+  </div>
+</header>

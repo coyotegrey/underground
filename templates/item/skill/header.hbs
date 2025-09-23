@@ -1,0 +1,25 @@
+<div class="grid">
+  <aside>
+    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+  </aside>
+
+  <header class="padcol">
+    <div class="flexrow">
+      <h1 class="title">{{document.name}}</h1>
+      <button type="button" class="icon fa-solid fa-wrench" data-action="openSettings" 
+        data-tooltip="{{localize "Open Settings"}}" />
+    </div>
+
+    <div class="flexrow tight">
+      <div class="flexcol">
+        <div class="label">{{ localize "Governing Attribute" }}</div>
+        <div>{{ localize (lookup @root.config.attributes system.attribute) }}</div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Unskilled Use" }}</div>
+        <div>{{unskilled}}</div>
+      </div>
+    </div>
+  </header>
+</div>

@@ -1,0 +1,43 @@
+<div>
+  <div class="flexrow">
+    <div class="flexcol">
+      <label for="name">{{ localize "Name" }}</label>
+      <input name="name" type="text" value="{{document.name}}" placeholder="Name" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.attribute">{{ localize "Derived Attribute" }}</label>
+      <select name="system.attribute">
+        {{selectOptions @root.config.attributes selected=system.attribute localize=true}}
+      </select>
+    </div>
+
+    <div class="flexcol flex0">
+      <label for="system.weapon">{{ localize "Weapon" }}</label>
+      <input name="system.weapon" type="checkbox" {{ checked system.weapon }}/>
+    </div>
+  </div>
+
+  <hr />
+
+  <fieldset>
+    <legend class="flexrow">
+      <div>Specialties</div>
+      <button type="button" class="icon fas fa-square-plus" 
+        data-tooltip="{{ localize "Create" }}" data-action="create"></button>
+    </legend>
+
+    <div class="specialties grid header">
+      <div>Name</div>
+      <div>Unskilled</div>
+      <div class="flex0"></div>
+    </div>
+    <div class="specialties grid">
+      {{#each system.specialties}}
+        <input name="{{ concat "system.specialties." @index ".name" }}" type="text" value="{{this.name}}" placeholder="Specialty" />
+        <input name="{{ concat "system.specialties." @index ".unskilled" }}" type="checkbox" {{ checked this.unskilled }} />
+        <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{@index}}"><i class="fas fa-trash"></i></a>
+      {{/each}}
+    </div>
+  </fieldset>
+</div>

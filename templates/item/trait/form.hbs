@@ -1,0 +1,29 @@
+<div class="grid">
+  <aside>
+    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+  </aside>
+  
+  <header>
+    <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Name" />
+  </header>
+
+  <div>
+    <div class="flexcol flex0">
+      <label for="system.code">{{ localize "Code" }}</label>
+      <input name="system.code" type="checkbox" {{ checked system.code }} />
+    </div>
+
+    <div class="flexcol flex0">
+      <label for="system.limiting">{{ localize "Limiting" }}</label>
+      <input name="system.limiting" type="checkbox" {{ checked system.limiting }} />
+    </div>
+
+    <hr />
+    <fieldset>
+    <legend>Description</legend>
+      <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
+        {{{ enrichedDescription }}}
+      </prose-mirror>
+    </fieldset>
+  </div>
+</div>

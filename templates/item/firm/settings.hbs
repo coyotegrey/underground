@@ -1,0 +1,31 @@
+<div>
+  <div class="flexrow">
+    <div class="flexcol">
+      <label for="name">{{ localize "Name" }}</label>
+      <input name="name" type="text" value="{{document.name}}" placeholder="Name" />
+    </div>
+  </div>
+
+  <hr />
+
+  <fieldset>
+    <legend class="flexrow">
+      <div>Ranks</div>
+      <button type="button" class="icon fas fa-square-plus" 
+        data-tooltip="{{ localize "Create" }}" data-action="create"></button>
+    </legend>
+
+    <div class="ranks grid header">
+      <div>Name</div>
+      <div>Badge</div>
+      <div class="flex0"></div>
+    </div>
+    <div class="ranks grid">
+      {{#each system.ranks}}
+        <input name="{{ concat "system.ranks." @index ".name" }}" type="text" value="{{this.name}}" placeholder="Rank" />
+        <input name="{{ concat "system.ranks." @index ".badge" }}" type="text" value="{{this.badge}}" placeholder="Badge" />
+        <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{@index}}"><i class="fas fa-trash"></i></a>
+      {{/each}}
+    </div>
+  </fieldset>
+</div>

@@ -1,0 +1,20 @@
+<div class="grid">
+  <aside>
+    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+  </aside>
+  
+  <header>
+    <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Name" />
+  </header>
+
+  <div>
+    <hr />
+
+    <fieldset>
+    <legend>Description</legend>
+      <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
+        {{{ enrichedDescription }}}
+      </prose-mirror>
+    </fieldset>
+  </div>
+</div>

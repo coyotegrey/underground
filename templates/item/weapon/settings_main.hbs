@@ -1,0 +1,83 @@
+ <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="main">
+  <div class="flexrow">
+    <div class="flexcol">
+      <label for="system.skill">{{ localize "Skill" }}</label>
+      <select name="system.skill">
+        {{selectOptions skills selected=system.skill}}
+      </select>
+    </div>
+
+    <div class="flexcol">
+      <label for="system.strength">{{ localize "UNDERGROUND.Attribute.Strength.long" }}</label>
+      <input name="system.strength" type="number" value="{{system.strength}}" placeholder="0" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.resilience">{{ localize "UNDERGROUND.Attribute.Resilience.long" }}</label>
+      <input name="system.resilience" type="number" value="{{system.resilience}}" placeholder="0" />
+    </div>
+  </div>
+
+  <div class="flexrow">
+    <div class="flexcol flex0">
+      <label for="system.accuracy">{{ localize "Accuracy" }}</label>
+      <input name="system.accuracy" type="number" value="{{system.accuracy}}" placeholder="0" />
+    </div>
+
+    <div class="flexcol flex0">
+      <label for="system.penetration">{{ localize "Penetration" }}</label>
+      <input name="system.penetration" type="number" value="{{system.penetration}}" placeholder="1" />
+    </div>
+
+    <div class="flexcol">
+      <div class="label">{{ localize "Damage" }}</div>
+      <div class="flexrow tight">
+        <select class="abbr" name="system.damage.d">
+          {{selectOptions @root.config.woundLevelAbbreviations selected=system.damage.d localize=true}}
+        </select>
+        <div class="flex0">/</div>
+        <select class="abbr" name="system.damage.c">
+          {{selectOptions @root.config.woundLevelAbbreviations selected=system.damage.c localize=true}}
+        </select>
+        <div class="flex0">/</div>
+        <select class="abbr" name="system.damage.b">
+          {{selectOptions @root.config.woundLevelAbbreviations selected=system.damage.b localize=true}}
+        </select>
+        <div class="flex0">/</div>
+        <select class="abbr" name="system.damage.a">
+          {{selectOptions @root.config.woundLevelAbbreviations selected=system.damage.a localize=true}}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="flexrow">
+    <div class="flexcol flex2">
+      <div class="label">{{ localize "Range" }}</div>
+      <div class="flexrow tight">
+        <input name="system.range.short" type="number" value="{{system.range.short}}" placeholder="1" />
+        <div class="flex0">/</div>
+        <input name="system.range.medium" type="number" value="{{system.range.medium}}" placeholder="2" />
+        <div class="flex0">/</div>
+        <input name="system.range.long" type="number" value="{{system.range.long}}" placeholder="3" />
+      </div>
+    </div>
+
+    <div class="flexcol flex2">
+      <label for="system.ammo.max">{{ localize "Ammo" }}</label>
+      <div class="flexrow tight">
+        <input name="system.ammo.max" type="number" value="{{system.ammo.max}}" placeholder="1" />
+        <select name="system.ammo.type">
+          {{selectOptions @root.config.ammo selected=system.ammo.type}}
+        </select>
+      </div>
+    </div>
+
+    <div class="flexcol">
+      <label for="system.rate">{{ localize "Rate" }}</label>
+      <select name="system.rate">
+        {{selectOptions @root.config.weaponRates selected=system.rate}}
+      </select>
+    </div>
+  </div>
+</section>

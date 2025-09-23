@@ -1,0 +1,26 @@
+<div class="wrapper">
+  <fieldset>
+    <legend>Details</legend>
+
+    <div class="flexrow">
+      <div class="flexcol flex0">
+        <label for="system.rating">{{ localize "Rating" }}</label>
+        <input name="system.rating" type="number" value="{{system.rating}}" disabled />
+      </div>
+
+      {{#each system.secondary}}
+        <div class="flexcol flex0">
+          <label for="{{ concat "system.specialties." @index ".rating" }}">{{this.name}}</label>
+          <input name="{{ concat "system.specialties." @index ".rating" }}" type="number" value="{{this.rating}}" disabled />
+        </div>
+      {{/each}}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Description</legend>
+    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
+      {{{ enrichedDescription }}}
+    </prose-mirror>
+  </fieldset>
+</div>

@@ -1,0 +1,55 @@
+<section class="enhancements tab {{tab.cssClass}}" data-group="primary" data-tab="enhancements">
+  <div class="flexrow">
+    <div></div>
+    <button type="button" class="icon fa-solid fa-arrow-down-a-z flex0" data-action="sortToggle" 
+        data-tooltip="{{localize "Sort Alphabetically"}}" />
+    <button type="button" class="icon fa-solid fa-arrow-down-wide-short flex0" data-action="sortToggle" 
+        data-tooltip="{{localize "Sort by Rating"}}" />
+  </div>
+
+  <div class="wrapper">
+    {{#each enhancements as |item id|}}
+      <div class="enhancement unmask">
+        <a data-action="edit" data-item-id="{{item._id}}" 
+            data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}">{{item.name}}</a>
+        <button type="button" class="rollable icon"
+          data-action="roll"
+          data-roll="{{item.system.rating.total}}"
+          data-label="{{item.name}}" 
+          title="{{item.name}} {{item.system.rating.total}}" 
+          >{{item.system.rating.total}}</button>
+        {{#if item.system.stress.continuous}}
+          <div class="flexrow tight number">
+            <i class="fa-solid fa-bolt flex0"></i>
+            <div>{{item.system.stress.total}} (C)</div>
+          </div>
+        {{else}}
+        <a class="flexrow tight number" data-tooltip="{{ localize "Add Stress" }}" data-action="addStress" 
+          data-value="{{item.system.stress.total}}">
+          <i class="fa-solid fa-bolt flex0"></i>
+          <div>{{item.system.stress.total}}</div>
+        </a>
+        {{/if}}
+        {{#if item.system.bonusSelected}}
+          <div class="number" data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedBonus}}">
+            <i class="fa-solid fa-thumbs-up"></i>
+          </div>
+        {{else}}
+          <div></div>
+        {{/if}}
+        {{#if item.system.limitationSelected}}
+          <div class="number" data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedLimitation}}">
+            <i class="fa-solid fa-thumbs-down"></i>
+          </div>
+        {{else}}
+          <div></div>
+        {{/if}}
+        <div class="flexrow">
+          <button type="button" class="icon fas fa-trash mask"
+            data-tooltip="{{ localize "Delete" }}" 
+            data-action="delete" data-item-id="{{item._id}}"></button>
+        </div>
+      </div>
+    {{/each}}
+  </div>
+</section>

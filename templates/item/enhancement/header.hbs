@@ -1,0 +1,81 @@
+<div class="grid">
+  <aside>
+    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+  </aside>
+
+  <header class="padcol">
+    <div class="flexrow">
+      <h1 class="title">{{document.name}}</h1>
+      <button type="button" class="icon fa-solid fa-wrench" data-action="openSettings" 
+        data-tooltip="{{localize "Open Settings"}}" />
+    </div>
+
+    <div class="flexrow tight">
+      <div class="flexcol">
+        <div class="label">{{ localize "Base Cost" }}</div>
+        <div>{{system.cost.base}}</div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Potency" }}</div>
+        <div>{{system.potency}}</div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Max" }}</div>
+        <div>{{system.max}}</div>
+      </div>
+    </div>
+
+    <div class="flexrow tight">
+      <div class="flexcol">
+        <div class="label">{{ localize "Stress" }}</div>
+        <div>
+          {{ localize "Unit Rating" }}/{{system.stress.rating}}
+          {{#if system.stress.continuous}}(C){{/if}}
+        </div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Psychosis" }}</div>
+        <div>{{ localize (lookup @root.config.psychoses system.psychosis) }}</div>
+      </div>
+    </div>
+  </header>
+
+  {{!-- <nav class="tabs" data-group="primary-tabs">
+    <a class="item" data-tab="details">Details</a>
+    <a class="item" data-tab="bonusLimit">Bonus/Limitation</a>
+    <a class="item" data-tab="effects">Effects</a>
+  </nav>
+
+  <section class="content">
+    <div class="tab" data-tab="details" data-group="primary-tabs">
+      {{> "systems/underground/templates/item/parts/enhancement-details.hbs"}}
+    </div>
+
+    <div class="tab" data-tab="bonusLimit" data-group="primary-tabs">
+      <h2>Bonus</h2>
+      {{editor
+        enrichedBonus
+        target='system.bonus'
+        engine='prosemirror'
+        button=true
+        editable=editable
+      }}
+
+      <h2>Limitation</h2>
+      {{editor
+        enrichedLimitation
+        target='system.limitation'
+        engine='prosemirror'
+        button=true
+        editable=editable
+      }}
+    </div>
+
+    <div class="tab" data-tab="effects" data-group="primary-tabs">
+      {{> "systems/underground/templates/item/parts/item-effects.hbs"}}
+    </div>
+  </section> --}}
+</div>
