@@ -1,12 +1,6 @@
 export class UndergroundActor extends Actor {
   prepareDerivedData() {
     super.prepareDerivedData();
-    
-    const units = this.items.filter((i) => i.type === "unit");
-    if (units.length > 0) this.system.career.unit = units[0];
-
-    const archetypes = this.items.filter((i) => i.type === "archetype");
-    if (archetypes.length > 0) this.system.archetype = archetypes[0];
   }
 
   async _preCreate(data, options, user) {

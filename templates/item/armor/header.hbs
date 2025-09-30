@@ -1,0 +1,46 @@
+<div class="grid">
+  <aside>
+    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+  </aside>
+
+  <header class="padcol">
+    <div class="flexrow">
+      <h1 class="title">{{document.name}}</h1>
+      <button type="button" class="icon fa-solid fa-wrench" data-action="openSettings" 
+        data-tooltip="{{localize "Open Settings"}}" />
+    </div>
+
+    <div class="flexrow tight">
+      <div class="flexcol">
+        <div class="label">{{ localize "Cost" }}</div>
+        <div>{{cost system.cost}}</div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Availability" }}</div>
+        <div class="abbr">{{system.availability}}</div>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="flexrow tight">
+      <div class="flexcol">
+        <div class="label">{{ localize "UNDERGROUND.Attribute.Strength.long" }}</div>
+        <div>{{system.strength}}</div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "UNDERGROUND.Attribute.Resilience.long" }}</div>
+        <div>+{{system.resilience}}</div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Combinable?" }}</div>
+        <div>{{#if system.combinale}}Yes{{else}}No{{/if}}</div>
+      </div>
+    </div>
+  </header>
+
+  <hr />
+</div>

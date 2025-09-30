@@ -39,7 +39,8 @@
       "skill": { "htmlFields": ["description"] },
       "enhancement": { "htmlFields": ["description", "bonus", "limitation"] },
       "gear": { "htmlFields": ["description"] },
-      "weapon": { "htmlFields": ["description"] }
+      "weapon": { "htmlFields": ["description"] },
+      "armor": { "htmlFields": ["description"] }
     }
   },
   "packs": [
@@ -68,8 +69,10 @@
   "socket": false,
   "manifest": "#{MANIFEST}#",
   "download": "#{DOWNLOAD}#",
-  "gridDistance": 5,
-  "gridUnits": "ft",
+  "grid": {
+    "distance": 5,
+    "units": "ft"
+  },
   "primaryTokenAttribute": "health",
   "secondaryTokenAttribute": "power"
 }

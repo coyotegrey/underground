@@ -35,8 +35,8 @@
       <a class="rollable" 
         data-action="roll"
         data-roll="{{attribute.total}}" 
-        data-label="{{localize (lookup @root.config.attributes key)}}" 
-        title="{{localize (lookup @root.config.attributes key)}}">
+        data-label="{{localize (lookup @root.config.attributes key)}} Challenge" 
+        data-tooltip="<div><div class='label'>{{localize (lookup @root.config.attributes key)}}</div><div class='att-grid'><div>{{attribute.base}}</div><div>Base</div><div>+{{attribute.enhancement}}</div><div>Enhancement</div><div>{{attribute.total}}</div><div>Total</div></div></div>">
         <div class="label">{{localize (lookup @root.config.attributeAbbreviations key)}}</div>
         <div class="value">{{attribute.total}}</div>
       </a>

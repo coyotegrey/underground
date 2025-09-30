@@ -1,8 +1,6 @@
-<div>
-  <hr />
-
+<div class="wrapper">
   <fieldset>
-    <legend>{{ localize "Details" }}</legend>
+    <legend>{{ localize "Rating" }}</legend>
 
     <div class="flexrow">
       <div class="flexcol flex0">
@@ -14,8 +12,14 @@
       </div>
 
       <div class="flexcol flex0">
-        <label for="system.add">{{ localize "Add" }}</label>
-        <input name="system.add" type="number" value="{{system.add}}" placeholder="0" 
+        <label for="system.add.base">{{ localize "Add" }}</label>
+        <input name="system.add.base" type="number" value="{{system.add.base}}" placeholder="0" 
+          {{#unless system.skilled}}disabled{{/unless}} />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.add.improvement">{{ localize "Improvement" }}</label>
+        <input name="system.add.improvement" type="number" value="{{system.add.improvement}}" placeholder="0" 
           {{#unless system.skilled}}disabled{{/unless}} />
       </div>
 
@@ -24,6 +28,17 @@
         <input name="system.rating" type="number" value="{{system.rating}}" disabled />
       </div>
 
+      <div class="flexcol flex0">
+        <label for="system.cost.base">{{ localize "Cost" }}</label>
+        <input name="system.cost.base" type="number" value="{{system.cost.base}}" disabled />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ localize "Specialties" }}</legend>
+
+    <div class="flexrow">
       {{#if displaySpecialties}}
         {{#each system.specialties}}
           <div class="flexcol flex0">

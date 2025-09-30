@@ -1,0 +1,39 @@
+<div>
+  <div class="flexrow">
+    <div class="flexcol flex2">
+      <label for="name">{{ localize "Name" }}</label>
+      <input name="name" type="text" value="{{document.name}}" placeholder="Name" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.cost">{{ localize "Cost" }}</label>
+      <input name="system.cost" type="number" value="{{system.cost}}" placeholder="1" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.availability">{{ localize "Availability" }}</label>
+      <select name="system.availability">
+        {{selectOptions @root.config.availability selected=system.availability localize=true}}
+      </select>
+    </div>
+  </div>
+
+  <hr />
+
+  <div class="flexrow">
+    <div class="flexcol">
+      <label for="system.strength">{{ localize "UNDERGROUND.Attribute.Strength.long" }}</label>
+      <input name="system.strength" type="number" value="{{system.strength}}" placeholder="0" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.resilience">{{ localize "UNDERGROUND.Attribute.Resilience.long" }}</label>
+      <input name="system.resilience" type="number" value="{{system.resilience}}" placeholder="1" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.combinable">{{ localize "Combinable" }}</label>
+      <input name="system.combinable" type="checkbox" {{ checked system.combinable }} />
+    </div>
+  </div>
+</div>

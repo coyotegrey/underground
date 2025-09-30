@@ -385,20 +385,49 @@ UNDERGROUND.enhancementCosts = {
   x: [2, 4, 6, 8, 10],
 };
 
+UNDERGROUND.surgeon = {
+  200000: 7,
+  700000: 9,
+  1000000: 12,
+};
 UNDERGROUND.surgery = {
-  F: -2,
-  D: 0,
-  C: 1,
-  B: 2,
-  A: 3,
+  f: -2,
+  d: 0,
+  c: 1,
+  b: 2,
+  a: 3,
 };
 
+UNDERGROUND.counselor = {
+  500000: 7,
+  1000000: 9,
+  5000000: 12,
+};
 UNDERGROUND.reconditioning = {
-  F: 0,
-  D: 0,
-  C: -1,
-  B: -2,
-  A: -3,
+  f: 0,
+  d: 0,
+  c: -1,
+  b: -2,
+  a: -3,
+};
+
+UNDERGROUND.attributeCost = {
+  0: 0,
+  1: 3,
+  2: 6,
+  3: 10,
+  4: 14,
+  5: 19,
+  6: 24,
+};
+UNDERGROUND.skillCost = {
+  0: 5,
+  1: 6,
+  2: 7,
+  3: 9,
+  4: 11,
+  5: 14,
+  6: 17,
 };
 
 UNDERGROUND.availability = {
@@ -416,3 +445,22 @@ UNDERGROUND.ammo = Object.fromEntries([
   "", ".22", "9mm", "10mm", "12mm", ".50", "15mm", "20mm", "25mm", "30mm",
   "FT", "Taser", "GL", "8 ga.", "10 ga.", "12 ga."
 ].map(k => [k, k]));
+
+UNDERGROUND.difficulty = {
+  "Simple": -4,
+  "Easy": -2,
+  "Average": 0,
+  "Tricky": 2,
+  "Difficult": 3,
+  "Very Difficult": 4,
+  "Impressive": 9,
+  "Phenomenal": 15,
+  "Legendary": 20,
+  "Superhuman": 30,
+};
+
+UNDERGROUND.difficultyReverse = Object.fromEntries(
+  Object
+    .entries(UNDERGROUND.difficulty)
+    .map(([key, value]) => [value, key])
+);

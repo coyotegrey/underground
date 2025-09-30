@@ -1,0 +1,19 @@
+<div class="wrapper">
+  <fieldset>
+    <legend>Details</legend>
+
+    <div class="flexrow">
+      <div class="flexcol flex0">
+        <label for="system.rating">{{ localize "Worn" }}</label>
+        <input name="system.worn" type="checkbox" {{ checked system.worn }} />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Description</legend>
+    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
+      {{{ enrichedDescription }}}
+    </prose-mirror>
+  </fieldset>
+</div>

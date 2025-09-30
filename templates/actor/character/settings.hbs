@@ -22,15 +22,104 @@
     <div class="flexrow attributes">
       {{#each system.attributes as |attribute key|}}
         <div class="flexcol">
-          <a class="rollable label number" 
-            data-roll="{{attribute}}" 
-            data-label="{{localize (lookup @root.config.attributes key)}}" 
-            title="{{localize (lookup @root.config.attributes key)}}"
-            >{{localize (lookup @root.config.attributeAbbreviations key)}}</a>
+          <label class="number" for="system.attributes.{{key}}.base">
+            {{localize (lookup @root.config.attributeAbbreviations key)}}
+          </label>
           <input name="system.attributes.{{key}}.base" type="number" 
             value="{{attribute.base}}" placeholder="0" />
+          <label for="system.attributes.{{key}}.cost" class="number">{{ localize "Cost" }}</label>
+          <div class="flexrow"><input name="system.attributes.{{key}}.cost" type="number" 
+            value="{{attribute.cost}}" disabled /></div>
         </div>
       {{/each}}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <Legend>Budget</Legend>
+
+    <div class="flexrow">
+      <div class="flexcol">
+        <label class="number" for="system.budget.recruiting">{{ localize "Recruiting" }}</label>
+        <div class="flexrow">
+          <div class="flex0">$</div>
+          <input name="system.budget.recruiting" type="number"
+            value="{{system.budget.recruiting}}" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="flexcol">
+        <label for="system.budget.recruitmentPoints" class="number">{{ localize "Recruitment Points" }}</label>
+        <div class="flexrow">
+          <input name="system.budget.recruitmentSpent" type="number" 
+            value="{{system.budget.recruitmentSpent}}" disabled />
+          <div class="flex0">/</div>
+          <input name="system.budget.recruitmentPoints" type="number" 
+            value="{{system.budget.recruitmentPoints}}" disabled />
+        </div>
+      </div>
+    </div>
+
+    <div class="flexrow">
+      <div class="flexcol">
+        <label class="number" for="system.budget.geneticDesign">{{ localize "Genetic Design" }}</label>
+        <div class="flexrow">
+          <div class="flex0">$</div>
+          <input name="system.budget.geneticDesign" type="number" 
+            value="{{system.budget.geneticDesign}}" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="flexcol">
+        <label for="system.budget.enhancementPoints" class="number">{{ localize "Enhancement Points" }}</label>
+        <div class="flexrow">
+          <input name="system.budget.enhancementSpent" type="number"
+            value="{{system.budget.enhancementSpent}}" disabled />
+          <div class="flex0">/</div>
+          <input name="system.budget.enhancementPoints" type="number" 
+            value="{{system.budget.enhancementPoints}}" disabled />
+        </div>
+      </div>
+    </div>
+
+    <div class="flexrow">
+      <div class="flexcol">
+        <label class="number" for="system.budget.geneticSurgery">{{ localize "Genetic Surgery" }}</label>
+        <select name="system.budget.geneticSurgery" class="number">
+          {{selectOptions geneticSurgery selected=system.budget.geneticSurgery}}
+        </select>
+      </div>
+
+      <div class="flexcol">
+        <label class="number" for="system.budget.surgeonRating">{{ localize "Surgeon Rating" }}</label>
+        <div class="flexrow"><input name="system.budget.surgeonRating" type="text" class="number"
+          value="{{ lookup @root.config.surgeon system.budget.geneticSurgery }}" disabled /></div>
+      </div>
+    </div>
+
+    <div class="flexrow">
+      <div class="flexcol">
+        <label class="number" for="system.budget.reconditioning">{{ localize "Reconditioning" }}</label>
+        <select name="system.budget.reconditioning" class="number">
+          {{selectOptions reconditioning selected=system.budget.reconditioning}}
+        </select>
+      </div>
+
+      <div class="flexcol">
+        <label class="number" for="system.budget.counselorRating">{{ localize "Counselor Rating" }}</label>
+        <div class="flexrow"><input name="system.budget.counselorRating" type="text" class="number"
+          value="{{ lookup @root.config.counselor system.budget.reconditioning }}" disabled /></div>
+      </div>
+    </div>
+
+    <div class="flexrow">
+      <div class="flexcol">
+        <label class="number" for="system.budget.totalDisplay">{{ localize "Total" }}</label>
+        <div class="flexrow"><input name="system.budget.totalDisplay" type="text" class="number"
+          value="{{ cost system.budget.total }}" disabled /></div>
+      </div>
+
+      <div></div>
     </div>
   </fieldset>
 </div>

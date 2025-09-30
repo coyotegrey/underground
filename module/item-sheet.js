@@ -2,6 +2,7 @@ import {
   onManageActiveEffect,
   prepareActiveEffectCategories,
 } from './effects.mjs';
+import { UndergroundRolls } from "./rolls.mjs";
 
 const { DocumentSheetV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -40,7 +41,7 @@ export class UndergroundArchetypeSheet extends HandlebarsApplicationMixin(ItemSh
 
     context.config = CONFIG.UNDERGROUND;
 
-    // Use a safe clone of the actor data for further operations.
+    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
 
     context.system = itemData.system;
@@ -106,7 +107,7 @@ export class UndergroundFirmSheet extends HandlebarsApplicationMixin(ItemSheetV2
 
     context.config = CONFIG.UNDERGROUND;
 
-    // Use a safe clone of the actor data for further operations.
+    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
 
     context.system = itemData.system;
@@ -166,7 +167,7 @@ export class UndergroundUnitSheet extends HandlebarsApplicationMixin(ItemSheetV2
 
     context.config = CONFIG.UNDERGROUND;
 
-    // Use a safe clone of the actor data for further operations.
+    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
 
     context.system = itemData.system;
@@ -232,7 +233,7 @@ export class UndergroundTraitSheet extends HandlebarsApplicationMixin(ItemSheetV
 
     context.config = CONFIG.UNDERGROUND;
 
-    // Use a safe clone of the actor data for further operations.
+    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
 
     context.system = itemData.system;
@@ -298,7 +299,7 @@ export class UndergroundSkillSheet extends HandlebarsApplicationMixin(ItemSheetV
 
     context.config = CONFIG.UNDERGROUND;
 
-    // Use a safe clone of the actor data for further operations.
+    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
 
     context.system = itemData.system;
@@ -333,7 +334,6 @@ export class UndergroundSkillSheet extends HandlebarsApplicationMixin(ItemSheetV
   }
 
   static async itemFormHandler(event, form, formData) {
-    console.log(formData);
     this.item.update(formData.object);
   }
 
@@ -368,6 +368,8 @@ export class UndergroundEnhancementSheet extends HandlebarsApplicationMixin(Item
       effectCreate: UndergroundEnhancementSheet.effectHandler,
       effectEdit: UndergroundEnhancementSheet.effectHandler,
       effectDelete: UndergroundEnhancementSheet.effectHandler,
+      install: UndergroundRolls.rollHandler,
+      recondition: UndergroundRolls.rollHandler,
     }
   }
 
@@ -411,7 +413,7 @@ export class UndergroundEnhancementSheet extends HandlebarsApplicationMixin(Item
 
     context.config = CONFIG.UNDERGROUND;
 
-    // Use a safe clone of the actor data for further operations.
+    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
 
     context.system = itemData.system;
@@ -426,6 +428,22 @@ export class UndergroundEnhancementSheet extends HandlebarsApplicationMixin(Item
     context.enrichedLimitation = await foundry.applications.ux.TextEditor.enrichHTML(
       this.item.system.limitation,
     );
+
+    context.reconditioning = Object.fromEntries(
+      Object.entries(CONFIG.UNDERGROUND.reconditioning)
+      .map(([key, value]) => [key, `${key.toString().toUpperCase()} (${value})`])
+    );
+    context.surgery = Object.fromEntries(
+      Object.entries(CONFIG.UNDERGROUND.surgery)
+      .map(([key, value]) => [key, `${key.toString().toUpperCase()} (${value})`])
+    );
+
+    let actor = this.item?.actor;
+    if (actor) {
+      context.actorId = actor._id;
+      context.surgeonRating = CONFIG.UNDERGROUND.surgeon[actor.system.budget.geneticSurgery];
+      context.counselorRating = CONFIG.UNDERGROUND.counselor[actor.system.budget.reconditioning];
+    }
 
     // Prepare active effects for easier access
     context.effects = prepareActiveEffectCategories(this.item.effects);
@@ -512,7 +530,7 @@ export class UndergroundWeaponSheet extends HandlebarsApplicationMixin(ItemSheet
 
     context.config = CONFIG.UNDERGROUND;
 
-    // Use a safe clone of the actor data for further operations.
+    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
 
     context.system = itemData.system;
@@ -530,7 +548,75 @@ export class UndergroundWeaponSheet extends HandlebarsApplicationMixin(ItemSheet
   }
 
   static async itemFormHandler(event, form, formData) {
-    console.log(formData);
+    this.item.update(formData.object);
+  }
+}
+
+export class UndergroundArmorSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+
+  get settingSheet() {
+    return (this.#settingSheet ??= UndergroundWeaponSettingsSheet ? new UndergroundArmorSettingsSheet({ document: this.document }) : null);
+  }
+
+  #settingSheet;
+
+  static DEFAULT_OPTIONS = {
+    tag: "form",
+    form: {
+      handler: UndergroundArmorSheet.itemFormHandler,
+      submitOnChange: true,
+      closeOnSubmit: false
+    },
+    classes: ["underground", "sheet", "item", "armor"],
+    window: {
+      resizable: true
+    },
+    position: {
+      width: 550,
+      height: 480,
+    },
+    actions: {
+      openSettings: UndergroundWeaponSheet.settingsHandler,
+    }
+  }
+
+  static PARTS = {
+    header: {
+      template: "systems/underground/templates/item/armor/header.hbs",
+    },
+    details: {
+      template: "systems/underground/templates/item/armor/details.hbs",
+      scrollable: [''],
+    },
+  }
+
+  get item() {
+    return this.document;
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+
+    context.config = CONFIG.UNDERGROUND;
+
+    // Use a safe clone of the item data for further operations.
+    const itemData = this.document.toObject(false);
+
+    context.system = itemData.system;
+    context.flags = itemData.flags;
+
+    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
+      this.item.system.description
+    );
+
+    return context;
+  }
+
+  static async settingsHandler(event, target) {
+    await this.settingSheet.render({ force: true });
+  }
+
+  static async itemFormHandler(event, form, formData) {
     this.item.update(formData.object);
   }
 }
@@ -805,6 +891,51 @@ class UndergroundWeaponSettingsSheet extends HandlebarsApplicationMixin(Document
     let deleted = this.item.system.secondary;
     deleted.splice(target.dataset.itemId, 1);
     this.document.update({"system.secondary": deleted});
+  }
+
+  static async settingsFormHandler(event, form, formData) {
+    this.item.update(formData.object);
+  }
+}
+
+class UndergroundArmorSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+  static DEFAULT_OPTIONS = {
+    tag: "form",
+    form: {
+      handler: UndergroundArmorSettingsSheet.settingsFormHandler,
+      submitOnChange: true,
+      closeOnSubmit: false
+    },
+    classes: ["underground", "sheet", "settings"],
+    window: {
+      framed: true,
+      icon: "fa-solid fa-wrench",
+    },
+    position: {
+      width: 500,
+      height: "auto",
+    },
+  }
+
+  static PARTS = {
+    form: {
+      template: "systems/underground/templates/item/armor/settings.hbs",
+    },
+  }
+
+  get item() {
+    return this.document;
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+
+    context.config = CONFIG.UNDERGROUND;
+    const itemData = this.document.toObject(false);
+    context.system = itemData.system;
+    context.flags = itemData.flags;
+
+    return context;
   }
 
   static async settingsFormHandler(event, form, formData) {

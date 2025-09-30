@@ -2,13 +2,15 @@ import { UndergroundActor, UndergroundItem } from "./documents.mjs";
 import { UndergroundCharacterSheet } from "./actor-sheet.js";
 import { 
   UndergroundArchetypeSheet, UndergroundFirmSheet, UndergroundUnitSheet, UndergroundTraitSheet,
-  UndergroundSkillSheet, UndergroundEnhancementSheet, UndergroundGearSheet, UndergroundWeaponSheet
+  UndergroundSkillSheet, UndergroundEnhancementSheet, UndergroundGearSheet, UndergroundWeaponSheet,
+  UndergroundArmorSheet
 } from "./item-sheet.js";
 import { 
   CharacterDataModel, NPCDataModel, FirmDataModel, UnitDataModel, ArchetypeDataModel, 
-  TraitDataModel, SkillDataModel, EnhancementDataModel, GearDataModel, WeaponDataModel 
+  TraitDataModel, SkillDataModel, EnhancementDataModel, GearDataModel, WeaponDataModel,
+  ArmorDataModel 
 } from "./data-models.mjs";
-import { UndergroundChatLog } from "./chat.mjs";
+import { UndergroundChatLog, UndergroundChatMessage } from "./chat.mjs";
 import { UNDERGROUND } from "./config.mjs";
 
 Hooks.once("init", () => {
@@ -65,6 +67,11 @@ Hooks.once("init", () => {
     types: ["weapon"],
     makeDefault: true,
   });
+  foundry.documents.collections.Items.registerSheet("underground", UndergroundArmorSheet, {
+    label: "Armor",
+    types: ["armor"],
+    makeDefault: true,
+  });
 
   // Register system settings
   game.settings.register("underground", "firmsCompendium", {
@@ -94,6 +101,14 @@ Hooks.once("init", () => {
     scope: "world",
     config: true,
   });
+  game.settings.register("underground", "martialArtsSkill", {
+    name: "UNDERGROUND.Settings.MartialArtsSkill.Name",
+    hint: "UNDERGROUND.Settings.MartialArtsSkill.Hint",
+    default: "Martial Arts",
+    type: String,
+    scope: "world",
+    config: true,
+  });
 
   // Configure System Data Models.
   CONFIG.Actor.dataModels = {
@@ -109,6 +124,7 @@ Hooks.once("init", () => {
     enhancement: EnhancementDataModel,
     gear: GearDataModel,
     weapon: WeaponDataModel,
+    armor: ArmorDataModel,
   };
 
   // Configure trackable attributes.
@@ -120,10 +136,48 @@ Hooks.once("init", () => {
   };
 
   CONFIG.ui.chat = UndergroundChatLog;
+  CONFIG.ChatMessage.documentClass = UndergroundChatMessage;
+
+  CONFIG.statusEffects = [
+    {
+      id: "dead",
+      name: "UNDERGROUND.Effects.Dead",
+      img: "icons/svg/skull.svg",
+    },
+    {
+      id: "evading",
+      name: "UNDERGROUND.Effects.Evading",
+      img: "icons/svg/jump.svg",
+      changes: [
+        {
+          key: "system.combat.difficulty",
+          mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+          value: "3"
+        }
+      ]
+    },
+    {
+      id: "stunned",
+      name: "UNDERGROUND.Effects.Stunned",
+      img: "icons/svg/daze.svg",
+    },
+    {
+      id: "unconscious",
+      name: "UNDERGROUND.Effects.Unconscious",
+      img: "icons/svg/unconscious.svg",
+    },
+  ];
 
   Handlebars.registerHelper("cost", function(text) {
     const formatted = Handlebars.escapeExpression(text).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     const result = `\$${formatted}`;
     return new Handlebars.SafeString(result);
+  });
+  Handlebars.registerHelper("lower", function(text) {
+    return new Handlebars.SafeString(text.toString().toLowerCase());
+  });
+  Handlebars.registerHelper("add", function(text, value) {
+    const result = (parseInt(text) || 0) + (parseInt(value) || 0);
+    return new Handlebars.SafeString(result.toString());
   });
 });

@@ -70,7 +70,8 @@
     "Validation": {
       "OnlyOneUnit": "Only one Unit is allowed.",
       "OnlyOneArchetype": "Only one Archetype is allowed.",
-      "DuplicateSkill": "Only one of each skill is allowed."
+      "DuplicateSkill": "Only one of each skill is allowed.",
+      "CareerUnitRequired": "Unit required to roll for military career."
     },
 
     "Tab": {
@@ -86,6 +87,13 @@
       "secondary": "Secondary"
     },
 
+    "Effects": {
+      "Dead": "Dead",
+      "Stunned": "Stunned",
+      "Unconscious": "Unconscious",
+      "Evading": "Evading"
+    },
+
     "Settings": {
       "FirmsPack": {
         "Name": "Firms Pack",
@@ -98,6 +106,10 @@
       "SkillsPack": {
         "Name": "Skills Pack",
         "Hint": "The compendium pack used for skills."
+      },
+      "MartialArtsSkill": {
+        "Name": "Martial Arts Skill",
+        "Hint": "The name of the Martial Arts skill."
       }
     }
   },
@@ -116,7 +128,8 @@
       "skill": "Skill",
       "enhancement": "Enhancement",
       "gear": "Gear",
-      "weapon": "Weapon"
+      "weapon": "Weapon",
+      "armor": "Armor"
     }
   }
 }

@@ -30,7 +30,7 @@
               <button type="button" class="rollable icon"
                 data-action="roll"
                 data-roll="{{item.system.rating}}"
-                data-label="{{item.system.name}}{{#unless item.system.skilled}} (unskilled){{/unless}}" 
+                data-label="{{item.name}}{{#unless item.system.skilled}} (unskilled){{/unless}} Challenge" 
                 title="{{item.system.name}} {{item.system.rating}}" 
                 >{{item.system.rating}}</button>
             {{/unless}}
@@ -44,7 +44,7 @@
                     <button type="button" class="rollable icon"
                       data-action="roll"
                       data-roll="{{this.rating}}"
-                      data-label="{{this.name}}{{#if this.unskilledRoll}} (unskilled){{/if}}" 
+                      data-label="{{this.name}}{{#if this.unskilledRoll}} (unskilled){{/if}} Challenge" 
                       title="{{this.name}} {{this.rating}}" 
                       >{{this.rating}}</button>
                   </div>

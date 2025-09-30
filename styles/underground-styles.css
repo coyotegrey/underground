@@ -142,16 +142,13 @@ fieldset:disabled {
 .underground.sheet .window-content .input,
 .underground.sheet .window-content select {
   font-size: 17px;
-  /* min-height: var(--input-height); */
   line-height: unset;
   padding: 0;
 }
-.underground.sheet .input {
-  background: var(--color-text-primary);
-  color: var(--background);
-  border-radius: 4px;
-  width: 100%;
+.underground.sheet .window-content .input {
+  width: -webkit-fill-available;
 }
+
 .underground.sheet input[type=checkbox] {
   align-self: center;
   line-height: unset;
@@ -240,8 +237,41 @@ fieldset:disabled {
   text-shadow: none;
 }
 
-.underground.sheet .abbr {
+.underground.sheet .window-content .bar {
+  display: block;
+  background: var(--color-text-primary);
+  margin-top: 10px;
+  padding: 5px;
+  border-radius: 3px;
+  color: var(--background);
+  text-align: center;
   text-transform: uppercase;
+}
+
+.abbr {
+  text-transform: uppercase;
+}
+.att-grid {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 0;
+}
+.att-grid > *:nth-child(odd) {
+  text-align: right;
+  padding-right: 5px;
+}
+.att-grid > *:nth-last-child(1),
+.att-grid > *:nth-last-child(2) {
+  border-top: solid 1px var(--color-text-primary);
+}
+aside#tooltip .label {
+  text-transform: uppercase;
+  font-weight: bold;
+  font-size: 14px;
+  text-shadow:
+    0 0 5px var(--background),
+    0 0 5px var(--background);
+  width: -webkit-fill-available;
 }
 
 .underground.actor .attributes .rollable {
@@ -302,15 +332,27 @@ fieldset:disabled {
   overflow-y: auto;
   max-height: 450px
 }
-.underground.enhancement section.tab {
+.underground.actor .background.tab .wrapper {
+  overflow-y: auto;
+  max-height: 470px
+}
+.underground.career.settings .wrapper {
+  overflow-y: auto;
+  max-height: 370px;
+}
+
+.underground.enhancement section.tab,
+.underground.weapon .wrapper,
+.underground.armor .wrapper {
   overflow-y: auto;
   max-height: 230px
 }
-.underground.weapon .wrapper {
+.underground.skill .wrapper {
   overflow-y: auto;
-  max-height: 230px
+  max-height: 290px;
 }
-.underground.item .grid {
+.underground.item .grid,
+.underground.career.settings .grid {
   grid-template-columns: 1fr 5fr;
   align-items: flex-start;
 }
@@ -443,6 +485,7 @@ fieldset:disabled {
   background: var(--table-row-color-odd);
   border: solid 1px var(--table-header-border-color);
   border-radius: 5px;
+  height: 40px;
 }
 .underground.actor .equipment.tab .item {
   display: grid;
@@ -450,6 +493,9 @@ fieldset:disabled {
 }
 .underground.actor .equipment.tab .weapon {
   grid-template-columns: 4fr 1fr 1fr 2fr 2fr 1fr;
+}
+.underground.actor .equipment.tab .armor {
+  grid-template-columns: 4fr 1fr 1fr 1fr;
 }
 .underground.actor .equipment.tab .item > * {
   margin: 5px 10px;
@@ -462,7 +508,8 @@ fieldset:disabled {
   text-align: center;
 }
 
-.underground.actor .career > * {
+.underground.actor .career > *,
+.underground.actor .background > * {
   margin: 0 10px 10px 10px;
 }
 
@@ -495,7 +542,7 @@ fieldset:disabled {
   text-align: center;
 }
 
-/* SWITCH */
+/** SWITCH **/
 .underground.sheet .switch {
   position: relative;
   display: inline-block;
@@ -573,4 +620,104 @@ fieldset:disabled {
 }
 .underground.sheet .silver-rank {
   color: silver;
+}
+
+/** CHAT **/
+
+.underground.chat .chat-message,
+.chat-log .chat-message {
+ gap: 10px;
+}
+.underground.chat .message-sender,
+.chat-log .message-sender {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 10px;
+}
+.underground.chat .avatar img,
+.chat-log .avatar img {
+  border-radius: 5px;
+}
+.underground.chat .name-stacked,
+.chat-log .name-stacked {
+  display: flex;
+  flex-direction: column;
+}
+.underground.chat .dice-total,
+.chat-log .dice-total,
+.underground.chat .name-stacked .title,
+.chat-log .name-stacked .title {
+  font-size: 18px;
+}
+.underground.chat .dice-flavor,
+.chat-log .dice-flavor {
+  font-style: italic;
+  font-size: 16px;
+}
+.underground.chat .chat-card,
+.chat-log .chat-card {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.chat-message {
+  --underground-color-background: #0e0e17;
+  --underground-color-fail: #f75049;
+  --underground-color-pass: #1ded83;
+  --underground-color-grade-a: #f0b537;
+  --underground-color-grade-b: #9028f5;
+  --underground-color-grade-c: #2570d4;
+  --underground-color-grade-d: #1ded83;
+  --underground-color-grade-f: #d6d0d0;
+}
+
+.underground.chat .dice-fumble,
+.chat-log .dice-fumble {
+  background: var(--underground-color-fail);
+  padding: 5px;
+  font-size: 18px;
+  border-radius: 3px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.underground.chat .chat-result,
+.chat-log .chat-result {
+  background: var(--underground-color-background);
+  padding: 2px 5px;
+  font-size: 18px;
+  border-radius: 3px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.underground.chat .fail,
+.chat-log .fail {
+  color: var(--underground-color-fail);
+}
+.underground.chat .pass,
+.chat-log .pass {
+  color: var(--underground-color-pass);
+}
+.underground.chat .grade-a,
+.chat-log .grade-a {
+  color: var(--underground-color-grade-a);
+}
+.underground.chat .grade-b,
+.chat-log .grade-b {
+  color: var(--underground-color-grade-b);
+}
+.underground.chat .grade-c,
+.chat-log .grade-c {
+  color: var(--underground-color-grade-c);
+}
+.underground.chat .grade-d,
+.chat-log .grade-d {
+  color: var(--underground-color-grade-d);
+}
+.underground.chat .grade-f,
+.chat-log .grade-f {
+  color: var(--underground-color-grade-f);
 }

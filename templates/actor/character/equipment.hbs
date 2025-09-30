@@ -19,6 +19,46 @@
         <div>{{ localize "Range" }}</div>
       </div>
 
+      <div class="item weapon">
+        <div class="input" data-tooltip="<img src='systems/underground/assets/icons/fist.svg' width='60' />Punch">{{ localize "Punch" }}</div>
+        <button type="button" class="rollable icon"
+          data-action="roll"
+          data-roll="{{system.combat.punch.rating}}"
+          data-label="{{ localize "Punch Challenge" }}" 
+          title="{{ localize "Rating" }}" 
+          >{{system.combat.punch.rating}}</button>
+        <button type="button" class="rollable icon"
+          data-action="roll"
+          data-type="standard"
+          data-roll="{{system.combat.punch.penetration}}"
+          data-label="{{ localize "Punch Penetration Challenge" }}" 
+          data-tooltip="<div class='abbr'>{{system.combat.punch.damage.d}}/{{system.combat.punch.damage.c}}/{{system.combat.punch.damage.b}}/{{system.combat.punch.damage.a}}</div>"
+          >{{system.combat.punch.penetration}}</button>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+
+      <div class="item weapon">
+        <div class="input" data-tooltip="<img src='systems/underground/assets/icons/boot.svg' width='60' />Kick">{{ localize "Kick" }}</div>
+        <button type="button" class="rollable icon"
+          data-action="roll"
+          data-roll="{{system.combat.kick.rating}}"
+          data-label="{{ localize "Kick Challenge" }}" 
+          title="{{ localize "Rating" }}" 
+          >{{system.combat.kick.rating}}</button>
+        <button type="button" class="rollable icon"
+          data-action="roll"
+          data-type="standard"
+          data-roll="{{system.combat.kick.penetration}}"
+          data-label="{{ localize "Kick Penetration Challenge" }}" 
+          data-tooltip="<div class='abbr'>{{system.combat.punch.damage.d}}/{{system.combat.punch.damage.c}}/{{system.combat.punch.damage.b}}/{{system.combat.punch.damage.a}}</div>"
+          >{{system.combat.kick.penetration}}</button>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+
       {{#each weapons as |item id|}}
         <div class="item weapon unmask">
           <a data-action="edit" data-item-id="{{item._id}}" 
@@ -26,14 +66,15 @@
           <button type="button" class="rollable icon"
             data-action="roll"
             data-roll="{{item.system.rating}}"
-            data-label="{{item.name}}" 
+            data-label="{{item.name}} Challenge" 
             title="{{ localize "Rating" }}" 
             >{{item.system.rating}}</button>
           <button type="button" class="rollable icon"
             data-action="roll"
+            data-type="standard"
             data-roll="{{item.system.penetration}}"
-            data-label="{{item.name}}" 
-            title="{{ localize "Penetration" }}" 
+            data-label="{{item.name}} Penetration Challenge" 
+            data-tooltip="<div class='abbr'>{{item.system.damage.d}}/{{item.system.damage.c}}/{{item.system.damage.b}}/{{item.system.damage.a}}</div>"
             >{{item.system.penetration}}</button>
           {{#if item.system.ammo.max}}
             <div class="flexrow tight">
@@ -63,6 +104,38 @@
               <div
                 data-tooltip="{{#with (lookup @root.config.benchmarks item.system.range.long) }}{{distance}}{{/with}}" 
                 >{{item.system.range.long}}</div>
+            {{/if}}
+          </div>
+          <div class="flexrow">
+            <button type="button" class="icon fas fa-trash mask"
+              data-tooltip="{{ localize "Delete" }}" 
+              data-action="delete" data-item-id="{{item._id}}"></button>
+          </div>
+        </div>
+      {{/each}}
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ localize "Armor" }}</legend>
+
+      <div class="armor grid header">
+        <div></div>
+        <div>{{ localize "Bonus" }}</div>
+        <div>{{ localize "Worn" }}</div>
+      </div>
+
+      {{#each armor as |item id|}}
+        <div class="item armor unmask">
+          <a data-action="edit" data-item-id="{{item._id}}" 
+            data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}">{{item.name}}</a>
+          <div>+{{item.system.resilience}}</div>
+          <div>
+            {{#if item.system.worn}}
+              <a data-tooltip="{{ localize "Remove" }}" 
+                data-action="armor" data-item-id="{{item._id}}"><i class="fa-regular fa-circle-check"></i></a>
+            {{else}}
+              <a data-tooltip="{{ localize "Wear" }}" 
+                data-action="armor" data-item-id="{{item._id}}"><i class="fa-regular fa-circle"></i></a>
             {{/if}}
           </div>
           <div class="flexrow">

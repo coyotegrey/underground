@@ -7,15 +7,23 @@
     <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Name" />
   </header>
 
-  <div>
-    <div class="flexcol flex0">
-      <label for="system.code">{{ localize "Code" }}</label>
-      <input name="system.code" type="checkbox" {{ checked system.code }} />
-    </div>
+  <div class="wrapper">
+    <div class="flexrow">
+      <div class="flexcol">
+        <label for="system.code" class="number">{{ localize "Code" }}</label>
+        <input name="system.code" type="checkbox" {{ checked system.code }} />
+      </div>
 
-    <div class="flexcol flex0">
-      <label for="system.limiting">{{ localize "Limiting" }}</label>
-      <input name="system.limiting" type="checkbox" {{ checked system.limiting }} />
+      <div class="flexcol">
+        <label for="system.limiting" class="number">{{ localize "Limiting" }}</label>
+        <input name="system.limiting" type="checkbox" {{ checked system.limiting }} />
+      </div>
+
+      <div class="flexcol flex2">
+        <label for="system.recruitmentPoints" class="number">{{ localize "Recruitment Points" }}</label>
+        <input name="system.recruitmentPoints" type="number"
+          value="{{system.recruitmentPoints}}" disabled />
+      </div>
     </div>
 
     <hr />

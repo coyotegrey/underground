@@ -1,0 +1,21 @@
+<div class="chat-card">
+    {{#if flavor}}
+      <div class="dice-flavor">{{flavor}}</div>
+    {{/if}}
+    {{#if fumble}}
+      <div class="dice-fumble">{{fumble}}!</div>
+    {{/if}}
+    <div class="dice-roll" data-action="expandRoll">
+      <div class="dice-result">
+        <div class="dice-formula">{{formula}}</div>
+        {{{tooltip}}}
+        <h4 class="dice-total">{{total}}</h4>
+      </div>
+    </div>
+    <div class="swap-out flexcol">
+      <button type="button" data-item-id="{{itemId}}" data-actor-id="{{actorId}}" data-update="{{update}}"
+        data-action="rollDifficulty" data-result="{{total}}" data-type="{{type}}" 
+        data-difficulty="{{difficulty}}" data-difficulty-label="{{difficultyLabel}}"
+        >Roll Difficulty</button>
+    </div>
+</div>

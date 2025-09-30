@@ -1,77 +1,89 @@
 <section class="background tab {{tab.cssClass}}" data-group="primary" data-tab="background">
-  <div class="flexrow">
-    <div class="flexcol">
-      <label for="system.concept.height">{{ localize "Height" }}</label>
-      <input name="system.concept.height" type="text" 
-        value="{{system.concept.height}}" placeholder="{{heightPlaceholder}}" />
+  <div class="wrapper">
+    <div class="flexrow">
+      <div class="flexcol">
+        <label for="system.concept.age">{{ localize "Age" }}</label>
+        <input name="system.concept.age" type="text" 
+          value="{{system.concept.age}}" placeholder="Based on Military service" />
+      </div>
+
+      <div class="flexcol">
+        <label for="system.concept.height">{{ localize "Height" }}</label>
+        <input name="system.concept.height" type="text" 
+          value="{{system.concept.height}}" placeholder="{{heightPlaceholder}}" />
+      </div>
+
+      <div class="flexcol">
+        <label for="system.concept.weight">{{ localize "Weight" }}</label>
+        <input name="system.concept.weight" type="text" 
+          value="{{system.concept.weight}}" placeholder="{{weightPlaceholder}}" />
+      </div>
+
+      <div class="flexcol">
+        <label for="system.concept.hairColor">{{ localize "Hair" }}</label>
+        <input name="system.concept.hairColor" type="text" value="{{system.concept.hairColor}}" placeholder="Hair" />
+      </div>
+
+      <div class="flexcol">
+        <label for="system.concept.eyesColor">{{ localize "Eyes" }}</label>
+        <input name="system.concept.eyesColor" type="text" 
+          value="{{system.concept.eyesColor}}" placeholder="Eyes" />
+      </div>
     </div>
 
-    <div class="flexcol">
-      <label for="system.concept.weight">{{ localize "Weight" }}</label>
-      <input name="system.concept.weight" type="text" 
-        value="{{system.concept.weight}}" placeholder="{{weightPlaceholder}}" />
-    </div>
+    <hr />
 
-    <div class="flexcol">
-      <label for="system.concept.hairColor">{{ localize "Hair" }}</label>
-      <input name="system.concept.hairColor" type="text" value="{{system.concept.hairColor}}" placeholder="Hair" />
-    </div>
+    <fieldset>
+      <legend class="flexrow">
+        <div>{{ localize "Traits" }}</div>
+        <a data-tooltip="{{ localize "Create" }}" 
+          data-action="create" data-type="trait"
+          ><i class="fas fa-square-plus" ></i></a>
+      </legend>
 
-    <div class="flexcol">
-      <label for="system.concept.eyesColor">{{ localize "Eyes" }}</label>
-      <input name="system.concept.eyesColor" type="text" 
-        value="{{system.concept.eyesColor}}" placeholder="Eyes" />
-    </div>
+      <ol>
+        {{#each traits as |item id|}}
+          <li class="flexrow">
+            <div class="flexrow">
+              <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
+              {{#if item.system.limiting}}
+                <div class="flex0 tag">limiting</div>
+              {{/if}}
+            </div>
+            <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{item._id}}"><i class="fas fa-trash"></i></a>
+          </li>
+        {{/each}}
+      </ol>
+    </fieldset>
+
+    <fieldset>
+      <legend class="flexrow">
+        <div>{{ localize "Codes" }}</div>
+        <a data-tooltip="{{ localize "Create" }}" 
+          data-action="create" data-type="trait" data-code="true"
+          ><i class="fas fa-square-plus" ></i></a>
+      </legend>
+
+      <ol>
+        {{#each codes as |item id|}}
+          <li class="flexrow">
+            <div class="flexrow">
+              <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
+              {{#if item.system.limiting}}
+                <div class="flex0 tag">limiting</div>
+              {{/if}}
+            </div>
+            <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{item._id}}"><i class="fas fa-trash"></i></a>
+          </li>
+        {{/each}}
+      </ol>
+    </fieldset>
+
+    <fieldset>
+      <legend>Biography</legend>
+      <prose-mirror name="system.concept.biography" toggled="true" value="{{system.concept.biography}}">
+        {{{ enrichedBiography }}}
+      </prose-mirror>
+    </fieldset>
   </div>
-
-  <fieldset>
-    <legend class="flexrow">
-      <div>{{ localize "Traits" }}</div>
-      <button type="button" class="icon fas fa-square-plus" 
-        data-tooltip="{{ localize "Create" }}" data-action="create" data-type="trait"></button>
-    </legend>
-
-    <ol>
-      {{#each traits as |item id|}}
-        <li class="flexrow">
-          <div class="flexrow">
-            <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
-            {{#if item.system.limiting}}
-              <div class="flex0 tag">limiting</div>
-            {{/if}}
-          </div>
-          <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{item._id}}"><i class="fas fa-trash"></i></a>
-        </li>
-      {{/each}}
-    </ol>
-  </fieldset>
-
-  <fieldset>
-    <legend class="flexrow">
-      <div>{{ localize "Codes" }}</div>
-      <button type="button" class="icon fas fa-square-plus" 
-        data-tooltip="{{ localize "Create" }}" data-action="create" data-type="trait" data-code="true"></button>
-    </legend>
-
-    <ol>
-      {{#each codes as |item id|}}
-        <li class="flexrow">
-          <div class="flexrow">
-            <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
-            {{#if item.system.limiting}}
-              <div class="flex0 tag">limiting</div>
-            {{/if}}
-          </div>
-          <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{item._id}}"><i class="fas fa-trash"></i></a>
-        </li>
-      {{/each}}
-    </ol>
-  </fieldset>
-
-  <fieldset>
-    <legend>Biography</legend>
-    <prose-mirror name="system.concept.biography" toggled="true" value="{{system.concept.biography}}">
-      {{{ enrichedBiography }}}
-    </prose-mirror>
-  </fieldset>
 </section>
