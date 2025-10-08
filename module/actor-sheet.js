@@ -66,7 +66,11 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
       create: UndergroundCharacterSheet.createHandler,
       edit: UndergroundCharacterSheet.editHandler,
       delete: UndergroundCharacterSheet.deleteHandler,
+      skillSortToggle: UndergroundCharacterSheet.skillSortToggleHandler,
       skillToggle: UndergroundCharacterSheet.skillToggleHandler,
+      enhancementSortToggle: UndergroundCharacterSheet.enhancementSortToggleHandler,
+      equipSortToggle: UndergroundCharacterSheet.equipSortToggleHandler,
+      weaponToggle: UndergroundCharacterSheet.weaponToggleHandler,
       addStress: UndergroundCharacterSheet.addStressHandler,
       effectToggle: UndergroundCharacterSheet.effectHandler,
       effectCreate: UndergroundCharacterSheet.effectHandler,
@@ -74,6 +78,11 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
       effectDelete: UndergroundCharacterSheet.effectHandler,
       armor: UndergroundCharacterSheet.equipItem,
       career: UndergroundCharacterSheet.careerHandler,
+      stressControl: UndergroundRolls.rollHandler,
+      stressRecovery: UndergroundRolls.rollHandler,
+      medication: UndergroundRolls.rollHandler,
+      clearMedication: UndergroundCharacterSheet.clearMedicationHandler,
+      initiative: UndergroundCharacterSheet.initiativeHandler,
     },
     dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
@@ -90,27 +99,27 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     },
     skills: {
       template: "systems/underground/templates/actor/character/skills.hbs",
-      scrollable: [''],
+      scrollable: [".wrapper"],
     },
     enhancements: {
       template: "systems/underground/templates/actor/character/enhancements.hbs",
-      scrollable: [''],
+      scrollable: [".wrapper"],
     },
     equipment: {
       template: "systems/underground/templates/actor/character/equipment.hbs",
-      scrollable: [''],
+      scrollable: [".wrapper"],
     },
     career: {
       template: "systems/underground/templates/actor/character/career.hbs",
-      scrollable: [''],
+      scrollable: [".wrapper"],
     },
     background: {
       template: "systems/underground/templates/actor/character/background.hbs",
-      scrollable: [''],
+      scrollable: [".wrapper"],
     },
     effects: {
       template: "systems/underground/templates/effects.hbs",
-      scrollable: [''],
+      scrollable: [".wrapper"],
     },
   }
 
@@ -143,6 +152,11 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
 
     context.system = actorData.system;
     context.flags = actorData.flags;
+    context.sortSkillsAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortSkillsAlpha`) ?? true;
+    context.displayFullSkills = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.displayFullSkills`) ?? true;
+    context.sortEnhancementsAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortEnhancementsAlpha`) ?? true;
+    context.sortEquipmentAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortEquipmentAlpha`) ?? true;
+    context.displayNaturalWeapons = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.displayNaturalWeapons`) ?? true;
 
     context.enrichedBiography = await foundry.applications.ux.TextEditor.enrichHTML(
       this.document.system.concept.biography
@@ -158,18 +172,26 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     context.codes = actorData.items.filter((i) => i.type === "trait" && i.system.code);
 
     context.skills = actorData.items.filter((i) => i.type === "skill");
-    context.skills = context.skills.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    if (context.sortSkillsAlpha) {
+      context.skills = context.skills.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    } else {
+      context.skills = context.skills.sort((a,b) => (a.system.rating < b.system.rating) ? 1 : ((b.system.rating < a.system.rating) ? -1 : 0));
+    }
 
     for (const skill of context.skills) {
       skill.displaySpecialties = skill.system.specialties.length > 1;
     }
 
-    context.filteredSkills = actorData.system.settings.displayFullSkills ?
+    context.filteredSkills = context.displayFullSkills ?
       context.skills :
       context.skills.filter((i) => this.#filterSkillByAvailable(i));
 
     context.enhancements = actorData.items.filter((i) => i.type === "enhancement");
-    context.enhancements = context.enhancements.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    if (context.sortEnhancementsAlpha) {
+      context.enhancements = context.enhancements.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    } else {
+      context.enhancements = context.enhancements.sort((a,b) => (a.system.rating.total < b.system.rating.total) ? 1 : ((b.system.rating.total < a.system.rating.total) ? -1 : 0));
+    }
     for (const enhancement of context.enhancements) {
       enhancement.enrichedBonus = await foundry.applications.ux.TextEditor.enrichHTML(
         enhancement.system.bonus,
@@ -178,15 +200,27 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
         enhancement.system.limitation,
       );
     }
+    context.boosted = context.enhancements.length > 0;
 
     context.weapons = actorData.items.filter((i) => i.type === "weapon");
-    context.weapons = context.weapons.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    if (context.sortEquipmentAlpha) {
+      context.weapons = context.weapons.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    } else {
+      context.weapons = context.weapons.sort((a,b) => (a.system.rating < b.system.rating) ? 1 : ((b.system.rating < a.system.rating) ? -1 : 0));
+    }
 
     context.armor = actorData.items.filter((i) => i.type === "armor");
-    context.armor = context.armor.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    if (context.sortEquipmentAlpha) {
+      context.armor = context.armor.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    } else {
+      context.armor = context.armor.sort((a,b) => (a.system.resilience < b.system.resilience) ? 1 : ((b.system.resilience < a.system.resilience) ? -1 : 0));
+    }
 
     for (const [key, attribute] of Object.entries(context.system.attributes)) {
       attribute.displayTotal = attribute.base != attribute.total;
+      attribute.breakdown = {};
+      attribute.breakdown[game.i18n.localize("Base")] = attribute.base;
+      attribute.breakdown[game.i18n.localize("Enhancement")] = attribute.enhancement;
     }
 
     const ranks = {"": ""};
@@ -197,11 +231,11 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
         const pack = game.packs.get(firmsPack);
         if (pack) {
           const firmIndex = await pack.getDocuments();
-          const firm = firmIndex.filter((i) => i._id == firmId);
-          if (firm.length == 1) {
+          const firm = firmIndex.filter((i) => i._id === firmId);
+          if (firm.length === 1) {
             for (const rank of firm[0].system.ranks) {
               ranks[rank.name] = rank.name;
-              if (rank.name == actorData.system.career.rank.name) {
+              if (rank.name === actorData.system.career.rank.name) {
                 context.system.career.rank.badge = rank.badge;
               }
             }
@@ -213,6 +247,20 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
 
     context.heightPlaceholder = this.getHeightPlaceholder();
     context.weightPlaceholder = this.getWeightPlaceholder();
+
+    context.service = actorData.system.career.years.length ?
+      `${actorData.system.career.years.length} ${UndergroundCharacterCareerSheet.formatYears(actorData.system.career.years.length)}` : "";
+    
+    const promos = actorData.system.career.years.filter((i) => i.promotion === "Yes").length;
+    context.startingSavings = 100000 + 7000 + (promos * 1500);
+
+    context.toleranceBreakdown = {};
+    context.toleranceBreakdown[game.i18n.localize("Tolerance")] = actorData.system.resources.stress.tolerance;
+    context.toleranceBreakdown[game.i18n.localize("Medication")] = actorData.system.resources.stress.medication;
+
+    context.initiativeBreakdown = {};
+    context.initiativeBreakdown[game.i18n.localize("Base")] = actorData.system.combat.initiative.base;
+    context.initiativeBreakdown[game.i18n.localize("Modifier")] = actorData.system.combat.initiative.modifier;
 
     // Prepare active effects
     context.effects = prepareActiveEffectCategories(
@@ -300,10 +348,34 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     return item.delete();
   }
 
-  static skillToggleHandler(event, target) {
-    this.actor.update({
-      "system.settings.displayFullSkills": !this.actor.system.settings.displayFullSkills
-    });
+  static async skillSortToggleHandler(event, target) {
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortSkillsAlpha`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.sortSkillsAlpha`, !flag);
+    this.render(true);
+  }
+
+  static async skillToggleHandler(event, target) {
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.displayFullSkills`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.displayFullSkills`, !flag);
+    this.render(true);
+  }
+
+  static async enhancementSortToggleHandler(event, target) {
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortEnhancementsAlpha`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.sortEnhancementsAlpha`, !flag);
+    this.render(true);
+  }
+
+  static async equipSortToggleHandler(event, target) {
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortEquipmentAlpha`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.sortEquipmentAlpha`, !flag);
+    this.render(true);
+  }
+
+  static async weaponToggleHandler(event, target) {
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.displayNaturalWeapons`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.displayNaturalWeapons`, !flag);
+    this.render(true);
   }
 
   static equipItem(event, target) {
@@ -320,15 +392,41 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
   static async addStressHandler(event, target) {
     const stressGained = parseInt(target.dataset.value) || 0;
     const stress = this.actor.system.resources.stress.value + stressGained;
-    this.actor.update({
+    await this.actor.update({
       "system.resources.stress.value": stress
     });
 
+    let content = `${this.actor.name} gains ${stressGained} stress.`;
+    if (this.actor.system.resources.stress.value >= this.actor.system.resources.stress.max) {
+      content += "<br /><strong>Tolerance exceeded!</strong>";
+    }
+
     let chatData = {
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `${this.actor.name} gains ${stressGained} stress.`,
+      content,
     };
     ChatMessage.create(chatData);
+  }
+
+  static async clearMedicationHandler(event, target) {
+    await this.actor.update({
+      "system.resources.stress.medication": 0
+    });
+
+    let content = `${this.actor.name} is no longer medicated.`;
+
+    let chatData = {
+      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+      content,
+    };
+    ChatMessage.create(chatData);
+  }
+
+  static async initiativeHandler(event, target) {
+    const combatants = game.combat.combatants.filter((i) => i.actorId == this.actor.id);
+    if (combatants.length !== 1) return;
+    const combatant = combatants[0];
+    await game.combat.rollInitiative(combatant.id);
   }
 
   static async actorFormHandler(event, form, formData) {
@@ -453,11 +551,13 @@ class UndergroundCharacterSettingsSheet extends HandlebarsApplicationMixin(Docum
     context.flags = actorData.flags;
 
     context.geneticSurgery = {
+      0: "",
       200000: "$200,000",
       700000: "$700,000",
       1000000: "$1,000,000",
     };
     context.reconditioning = {
+      0: "",
       500000: "$500,000",
       1000000: "$1,000,000",
       5000000: "$5,000,000",
@@ -557,12 +657,17 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
       create: UndergroundCharacterCareerSheet.createHandler,
       delete: UndergroundCharacterCareerSheet.deleteHandler,
       rollPromotion: UndergroundCharacterCareerSheet.rollPromotionHandler,
+      rollDecoration: UndergroundCharacterCareerSheet.rollDecorationHandler,
+      rollContactTrophy: UndergroundCharacterCareerSheet.rollContactTrophyHandler,
+      rollFlashback: UndergroundCharacterCareerSheet.rollFlashbackHandler,
+      rollCatastrophe: UndergroundCharacterCareerSheet.rollCatastropheHandler,
     },
   }
 
   static PARTS = {
     form: {
-      template: "systems/underground/templates/actor/character/career_generate.hbs"
+      template: "systems/underground/templates/actor/character/career_generate.hbs",
+      scrollable: [".wrapper"],
     }
   }
 
@@ -580,6 +685,8 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
 
     context.service = actorData.system.career.years.length ?
       `${actorData.system.career.years.length} ${UndergroundCharacterCareerSheet.formatYears(actorData.system.career.years.length)}` : "";
+    
+    context.yesNo = {"": "", "Yes": "Yes", "No": "No"};
 
     return context;
   }
@@ -591,48 +698,68 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
   }
 
   static async createHandler(event, target) {
+    this._toggleDisabled(true);
+
     let created = this.actor.system.career.years;
     created.push({});
     this.document.update({"system.career.years": created});
   }
 
   static async deleteHandler(event, target) {
+    this._toggleDisabled(true);
+
     let deleted = this.actor.system.career.years;
     deleted.splice(target.dataset.itemId, 1);
     this.document.update({"system.career.years": deleted});
+
+    const firmId = this.actor.system.career.unit.system.firm;
+    const firmsPack = game.settings.get("underground", "firmsCompendium");
+    if (!firmsPack) return;
+    const pack = game.packs.get(firmsPack);
+    if (!pack) return;
+    const firmIndex = await pack.getDocuments();
+    const firms = firmIndex.filter((i) => i._id === firmId);
+    if (firms.length !== 1) return;
+    const firm = firms[0];
+
+    const promoYears = this.actor.system.career.years.filter((i) => i.promotion === "Yes").length;
+    let newRank = firm.system.ranks[promoYears];
+
+    this.actor.update({
+      "system.career.rank": newRank
+    });
   }
 
   static async rollPromotionHandler(event, target) {
+    if (!this.actor.system.career.unit) {
+      ui.notifications.warn("UNDERGROUND.Validation.CareerUnitRequired", {localize: true,});
+      return;
+    }
+
+    this._toggleDisabled(true);
+
     const year = parseInt(target.dataset.year) || 0;
-    const roll = await new Roll("2d10").evaluate({async: true});
+    const roll = await new Roll("2d10").evaluate();
     const success = roll.total >= 13;
 
-    let newRank = this.actor.system.career.rank;
-    let newRankName = "";
+    const firmId = this.actor.system.career.unit.system.firm;
+    const firmsPack = game.settings.get("underground", "firmsCompendium");
+    if (!firmsPack) return;
+    const pack = game.packs.get(firmsPack);
+    if (!pack) return;
+    const firmIndex = await pack.getDocuments();
+    const firms = firmIndex.filter((i) => i._id === firmId);
+    if (firms.length !== 1) return;
+    const firm = firms[0];
+
+    const promoYears = this.actor.system.career.years.filter((i) => i.promotion === "Yes").length;
+    let newRank = firm.system.ranks[promoYears];
     let flavor = `${this.actor.name} rolled for a yearly promotion (13+).`;
+    
     if (success) {
-      if (!this.actor.system.career.unit) {
-        ui.notifications.warn("UNDERGROUND.Validation.CareerUnitRequired", {localize: true,});
-        return;
-      }
-      const firmId = this.actor.system.career.unit.system.firm;
-      const firmsPack = game.settings.get("underground", "firmsCompendium");
-      if (firmsPack) {
-        const pack = game.packs.get(firmsPack);
-        if (pack) {
-          const firmIndex = await pack.getDocuments();
-          const firm = firmIndex.filter((i) => i._id == firmId);
-          if (firm.length == 1) {
-            const rankIndex = firm[0].system.ranks.findIndex(
-              item => item.name === this.actor.system.career.rank.name
-            );
-            const newRankIndex = Math.min(rankIndex + 1, firm[0].system.ranks.length - 1);
-            newRank = firm[0].system.ranks[newRankIndex];
-            newRankName = newRank.name;
-          }
-        }
-      }
-      flavor += `<br />${this.actor.name} was promoted to ${newRankName}!`;
+      const newRankIndex = Math.min(promoYears + 1, firm.system.ranks.length - 1);
+      newRank = firm.system.ranks[newRankIndex];
+      flavor += `<br />${this.actor.name} was promoted to ${newRank.name}!`;
     } else {
       flavor += `<br />${this.actor.name} was not promoted this year.`;
     }
@@ -657,35 +784,107 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
   }
 
   static async rollDecorationHandler(event, target) {
+    if (!this.actor.system.career.unit) {
+      ui.notifications.warn("UNDERGROUND.Validation.CareerUnitRequired", {localize: true,});
+      return;
+    }
+
+    this._toggleDisabled(true);
+
     const year = parseInt(target.dataset.year) || 0;
-    const roll = await new Roll("2d10").evaluate({async: true});
-    const success = roll.total >= 12;
-    
-    let decoration = "";
-    let flavor = `${this.actor.name} rolled for a yearly decoartion (12+).`;
-    if (success) {
-      if (!this.actor.system.career.unit) {
-        ui.notifications.warn("UNDERGROUND.Validation.CareerUnitRequired", {localize: true,});
-        return;
-      }
-      const firmId = this.actor.system.career.unit.system.firm;
-      const firmsPack = game.settings.get("underground", "firmsCompendium");
-      if (firmsPack) {
-        const pack = game.packs.get(firmsPack);
-        if (pack) {
-          const firmIndex = await pack.getDocuments();
-          const firm = firmIndex.filter((i) => i._id == firmId);
-          if (firm.length == 1) {
-            // get list of decorations, if needed
+    const roll = await new Roll("2d10");
+
+    let decoration = "None";
+    let flavor = `${this.actor.name} rolled for a yearly decoration (12+).`;
+
+    const tablesPack = game.settings.get("underground", "tablesCompendium");
+    if (!tablesPack) return;
+    const pack = game.packs.get(tablesPack);
+    if (!pack) return;
+    const tablesIndex = await pack.getDocuments(); // pull documents first
+    const table = await pack.getName("Decoration");
+    if (!table) return;
+    const resultRoll = await table.roll({roll, recursive: true});
+    if (resultRoll.results.length === 1) {
+      decoration = resultRoll.results[0].name;
+
+      if (decoration === "Corporate Decoration") {
+        const firmId = this.actor.system.career.unit.system.firm;
+        const firmsPack = game.settings.get("underground", "firmsCompendium");
+        if (firmsPack) {
+          const pack = game.packs.get(firmsPack);
+          if (pack) {
+            const firmIndex = await pack.getDocuments();
+            const firms = firmIndex.filter((i) => i._id === firmId);
+            if (firms.length === 1) {
+              const firm = firms[0];
+              const corpTable = await fromUuid(firm.system.decorations);
+              if (corpTable) {
+                const corpRoll = await corpTable.roll();
+                if (corpRoll.results.length === 1) {
+                  decoration = corpRoll.results[0].name;
+                }
+              }
+            }
           }
         }
       }
+    }
+
+    if (decoration !== "None") {
       flavor += `<br />${this.actor.name} received a ${decoration}!`;
     } else {
-      flavor += `<br />${this.actor.name} did not receive a decoration this year.`;
+      flavor += `<br />${this.actor.name} was not decorated this year.`;
     }
+
     const messageData = {
       title: `Decoration: ${this.actor.name}`,
+      flavor,
+      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+      rollMode: game.settings.get("core", "rollMode"),
+    };
+    const message = await resultRoll.roll.toMessage(messageData);
+
+    if (game.dice3d) {
+      await game.dice3d.waitFor3DAnimationByMessageID(message.id);
+    }
+
+    let years = this.actor.system.career.years;
+    years[year].decoration = decoration;
+    this.actor.update({
+      "system.career.years": years,
+    });
+  }
+
+  static async rollContactTrophyHandler(event, target) {
+    this._toggleDisabled(true);
+
+    const year = parseInt(target.dataset.year) || 0;
+    const roll = await new Roll("2d10").evaluate();
+    const success = roll.total >= 16;
+
+    let contactTrophy = "None";
+    let flavor = `${this.actor.name} rolled for a yearly contact or trophy (16+).`;
+
+    if (success) {
+      const tablesPack = game.settings.get("underground", "tablesCompendium");
+      if (!tablesPack) return;
+      const pack = game.packs.get(tablesPack);
+      if (!pack) return;
+      const tablesIndex = await pack.getDocuments(); // pull documents first
+      const table = await pack.getName("Contact/Trophy");
+      if (!table) return;
+      const resultRoll = await table.roll({recursive: true});
+      if (resultRoll.results.length === 1) {
+        contactTrophy = resultRoll.results[0].name;
+      }
+      flavor += `<br />${this.actor.name} received a contact or trophy! ${contactTrophy}`;
+    } else {
+      flavor += `<br />${this.actor.name} did not gain a contact or trophy this year.`;
+    }
+
+    const messageData = {
+      title: `Contact/Trophy: ${this.actor.name}`,
       flavor,
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
       rollMode: game.settings.get("core", "rollMode"),
@@ -697,14 +896,125 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
     }
 
     let years = this.actor.system.career.years;
-    years[year].decoration = success ? decoration : "None";
+    years[year].contactTrophy = contactTrophy;
+    this.actor.update({
+      "system.career.years": years,
+    });
+  }
+
+  static async rollFlashbackHandler(event, target) {
+    this._toggleDisabled(true);
+
+    const year = parseInt(target.dataset.year) || 0;
+    const roll = await new Roll("2d10").evaluate();
+    const success = roll.total >= 14;
+
+    let flashback = "None";
+    let flavor = `${this.actor.name} rolled for a yearly flashback (14+).`;
+
+    if (success) {
+      const tablesPack = game.settings.get("underground", "tablesCompendium");
+      if (!tablesPack) return;
+      const pack = game.packs.get(tablesPack);
+      if (!pack) return;
+      const tablesIndex = await pack.getDocuments(); // pull documents first
+      const table = await pack.getName("Flashback");
+      if (!table) return;
+      const resultRoll = await table.roll({recursive: true});
+      let flashbacks = [];
+      for (const result of resultRoll.results) {
+        flashbacks.push(result.name);
+      }
+      flashback = flashbacks.join(". ");
+      flavor += `<br />${this.actor.name} received a flashback! ${flashback}`;
+    } else {
+      flavor += `<br />${this.actor.name} did not gain a flashback this year.`;
+    }
+
+    const messageData = {
+      title: `Flashback: ${this.actor.name}`,
+      flavor,
+      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+      rollMode: game.settings.get("core", "rollMode"),
+    };
+    const message = await roll.toMessage(messageData);
+
+    if (game.dice3d) {
+      await game.dice3d.waitFor3DAnimationByMessageID(message.id);
+    }
+
+    let years = this.actor.system.career.years;
+    years[year].flashback = flashback;
+    this.actor.update({
+      "system.career.years": years,
+    });
+  }
+
+  static async rollCatastropheHandler(event, target) {
+    this._toggleDisabled(true);
+
+    const year = parseInt(target.dataset.year) || 0;
+    const roll = await new Roll("2d10").evaluate();
+    const success = roll.total >= 17;
+
+    let catastrophe = "None";
+    let flavor = `${this.actor.name} rolled for a yearly catastrophe (17+).`;
+
+    if (success) {
+      const tablesPack = game.settings.get("underground", "tablesCompendium");
+      if (!tablesPack) return;
+      const pack = game.packs.get(tablesPack);
+      if (!pack) return;
+      const tablesIndex = await pack.getDocuments(); // pull documents first
+      const table = await pack.getName("Catastrophe");
+      if (!table) return;
+      const resultRoll = await table.roll({recursive: true});
+      if (resultRoll.results.length === 1) {
+        catastrophe = resultRoll.results[0].name;
+      }
+      flavor += `<br />${this.actor.name} suffers a catastrophe! ${catastrophe}`;
+    } else {
+      flavor += `<br />${this.actor.name} did not suffer a catastrophe this year.`;
+    }
+
+    const messageData = {
+      title: `Catastrophe: ${this.actor.name}`,
+      flavor,
+      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+      rollMode: game.settings.get("core", "rollMode"),
+    };
+    const message = await roll.toMessage(messageData);
+
+    if (game.dice3d) {
+      await game.dice3d.waitFor3DAnimationByMessageID(message.id);
+    }
+
+    let years = this.actor.system.career.years;
+    years[year].catastrophe = catastrophe;
     this.actor.update({
       "system.career.years": years,
     });
   }
 
   static async careerFormHandler(event, form, formData) {
-    this.actor.update(formData.object);
+    await this.actor.update(formData.object);
+
+    const firmId = this.actor.system.career.unit.system.firm;
+    const firmsPack = game.settings.get("underground", "firmsCompendium");
+    if (!firmsPack) return;
+    const pack = game.packs.get(firmsPack);
+    if (!pack) return;
+    const firmIndex = await pack.getDocuments();
+    const firms = firmIndex.filter((i) => i._id === firmId);
+    if (firms.length !== 1) return;
+    const firm = firms[0];
+
+    const promoYears = this.actor.system.career.years.filter((i) => i.promotion === "Yes").length;
+    let newRank = firm.system.ranks[promoYears];
+
+    this.actor.update({
+      "system.career.rank": newRank
+    });
   }
 
 }

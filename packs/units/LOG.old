@@ -1,0 +1,7 @@
+2025/10/02-16:40:41.310842 30bda1000 Recovering log #28
+2025/10/02-16:40:41.311162 30bda1000 Delete type=0 #28
+2025/10/02-16:40:41.311188 30bda1000 Delete type=3 #26
+2025/10/04-10:11:50.151268 304d17000 Level-0 table #33: started
+2025/10/04-10:11:50.151397 304d17000 Level-0 table #33: 0 bytes OK
+2025/10/04-10:11:50.151669 304d17000 Delete type=0 #31
+2025/10/04-10:11:50.152512 304d17000 Manual compaction at level-0 from '!items!1986YJ90pM2gBHCu' @ 72057594037927935 : 1 .. '!items!rma5ZoQfY64Bc3sG' @ 0 : 0; will stop at (end)

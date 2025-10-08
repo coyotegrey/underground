@@ -1,6 +1,13 @@
  <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="main">
   <div class="flexrow">
-    <div class="flexcol">
+    <div class="flexcol flex2">
+      <label for="system.weaponType">{{ localize "Type" }}</label>
+      <select name="system.weaponType">
+        {{selectOptions weaponTypes selected=system.weaponType localize=true}}
+      </select>
+    </div>
+
+    <div class="flexcol flex2">
       <label for="system.skill">{{ localize "Skill" }}</label>
       <select name="system.skill">
         {{selectOptions skills selected=system.skill}}

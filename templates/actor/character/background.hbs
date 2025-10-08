@@ -1,38 +1,36 @@
 <section class="background tab {{tab.cssClass}}" data-group="primary" data-tab="background">
-  <div class="wrapper">
-    <div class="flexrow">
-      <div class="flexcol">
-        <label for="system.concept.age">{{ localize "Age" }}</label>
-        <input name="system.concept.age" type="text" 
-          value="{{system.concept.age}}" placeholder="Based on Military service" />
-      </div>
-
-      <div class="flexcol">
-        <label for="system.concept.height">{{ localize "Height" }}</label>
-        <input name="system.concept.height" type="text" 
-          value="{{system.concept.height}}" placeholder="{{heightPlaceholder}}" />
-      </div>
-
-      <div class="flexcol">
-        <label for="system.concept.weight">{{ localize "Weight" }}</label>
-        <input name="system.concept.weight" type="text" 
-          value="{{system.concept.weight}}" placeholder="{{weightPlaceholder}}" />
-      </div>
-
-      <div class="flexcol">
-        <label for="system.concept.hairColor">{{ localize "Hair" }}</label>
-        <input name="system.concept.hairColor" type="text" value="{{system.concept.hairColor}}" placeholder="Hair" />
-      </div>
-
-      <div class="flexcol">
-        <label for="system.concept.eyesColor">{{ localize "Eyes" }}</label>
-        <input name="system.concept.eyesColor" type="text" 
-          value="{{system.concept.eyesColor}}" placeholder="Eyes" />
-      </div>
+  <div class="flexrow">
+    <div class="flexcol">
+      <label for="system.concept.age">{{ localize "Age" }}</label>
+      <input name="system.concept.age" type="text" 
+        value="{{system.concept.age}}" placeholder="Based on Military service" />
     </div>
 
-    <hr />
+    <div class="flexcol">
+      <label for="system.concept.height">{{ localize "Height" }}</label>
+      <input name="system.concept.height" type="text" 
+        value="{{system.concept.height}}" placeholder="{{heightPlaceholder}}" />
+    </div>
 
+    <div class="flexcol">
+      <label for="system.concept.weight">{{ localize "Weight" }}</label>
+      <input name="system.concept.weight" type="text" 
+        value="{{system.concept.weight}}" placeholder="{{weightPlaceholder}}" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.concept.hairColor">{{ localize "Hair" }}</label>
+      <input name="system.concept.hairColor" type="text" value="{{system.concept.hairColor}}" placeholder="Hair" />
+    </div>
+
+    <div class="flexcol">
+      <label for="system.concept.eyesColor">{{ localize "Eyes" }}</label>
+      <input name="system.concept.eyesColor" type="text" 
+        value="{{system.concept.eyesColor}}" placeholder="Eyes" />
+    </div>
+  </div>
+
+  <div class="wrapper">
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Traits" }}</div>
@@ -77,6 +75,35 @@
           </li>
         {{/each}}
       </ol>
+    </fieldset>
+
+    <fieldset>
+      <legend>
+        {{#if system.archetype}}
+          {{system.archetype.name}}
+        {{else}}
+          {{ localize "Archetype" }}
+        {{/if}}
+      </legend>
+
+      <div class="flexrow unmask">
+        {{#if system.archetype}}
+          <div class="flexcol">
+            <div class="label">{{ localize "Monthly Income" }}</div>
+            <div class="input">{{ cost system.archetype.system.monthlyIncome }}</div>
+          </div>
+
+          <div class="flexcol flex3">
+            <div class="label">{{ localize "Boons" }}</div>
+            <div class="input">{{{system.archetype.system.boons}}}</div>
+          </div>
+
+          <a class="mask flex0" title="{{ localize "Delete" }}"
+              data-action="delete" data-item-id="{{system.archetype._id}}"><i class="fas fa-trash"></i></a>
+        {{else}}
+          <div>{{ localize "None" }}</div>
+        {{/if}}
+      </div>
     </fieldset>
 
     <fieldset>

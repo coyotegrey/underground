@@ -339,6 +339,28 @@ UNDERGROUND.psychoses = {
   schizophrenia: "UNDERGROUND.Psychosis.Schizophrenia",
 };
 
+UNDERGROUND.medication = {
+  catatonia: "UNDERGROUND.Medication.Clozapine.name",
+  homicidalMania: "UNDERGROUND.Medication.Lithium.name",
+  melancholia: "UNDERGROUND.Medication.Fluoxetine.name",
+  multiplePersonalityDisorder: "UNDERGROUND.Medication.Haloperidol.name",
+  panicDisorder: "UNDERGROUND.Medication.Alprazolam.name",
+  paranoia: "UNDERGROUND.Medication.Clozapine.name",
+  sociopathy: "UNDERGROUND.Medication.Lithium.name",
+  schizophrenia: "UNDERGROUND.Medication.Clozapine.name",
+}
+
+UNDERGROUND.medicationSideEffects = {
+  catatonia: "UNDERGROUND.Medication.Clozapine.sideEffects",
+  homicidalMania: "UNDERGROUND.Medication.Lithium.sideEffects",
+  melancholia: "UNDERGROUND.Medication.Fluoxetine.sideEffects",
+  multiplePersonalityDisorder: "UNDERGROUND.Medication.Haloperidol.sideEffects",
+  panicDisorder: "UNDERGROUND.Medication.Alprazolam.sideEffects",
+  paranoia: "UNDERGROUND.Medication.Clozapine.sideEffects",
+  sociopathy: "UNDERGROUND.Medication.Lithium.sideEffects",
+  schizophrenia: "UNDERGROUND.Medication.Clozapine.sideEffects",
+}
+
 UNDERGROUND.boostedHeightWeight = {
   15: { height: "6'8", weight: "280 lbs." },
   17: { height: "7'0", weight: "310 lbs." },
@@ -438,8 +460,13 @@ UNDERGROUND.availability = {
   e: "UNDERGROUND.Availability.E.code",
 };
 
+UNDERGROUND.weaponTypes = {
+  ranged: "UNDERGROUND.WeaponType.Ranged",
+  melee: "UNDERGROUND.WeaponType.Melee",
+  handToHand: "UNDERGROUND.WeaponType.HandToHand",
+};
 UNDERGROUND.weaponRates = Object.fromEntries([
-  "", "1(3)", "1(2)", "1", "1/2", "1/4", "1/4", "1/5",
+  "", "1(3)", "1(2)", "1", "1/2", "1/3", "1/4", "1/5",
 ].map(k => [k, k]));
 UNDERGROUND.ammo = Object.fromEntries([
   "", ".22", "9mm", "10mm", "12mm", ".50", "15mm", "20mm", "25mm", "30mm",
@@ -464,3 +491,38 @@ UNDERGROUND.difficultyReverse = Object.fromEntries(
     .entries(UNDERGROUND.difficulty)
     .map(([key, value]) => [value, key])
 );
+
+UNDERGROUND.stressRecovery = {
+  f: 1,
+  d: 2,
+  c: 4,
+  b: 6,
+  a: 8,
+};
+
+UNDERGROUND.medicationEffect = {
+  f: 0,
+  d: 1,
+  c: 2,
+  b: 3,
+  a: 4,
+};
+
+UNDERGROUND.stressRecoveryMods = [
+  {
+    modifier: "-3",
+    description: "No strenuous activity since Stress sustained (ie. no fighting, strenuous physical activity, or anxiety)",
+  },
+  {
+    modifier: "-3",
+    description: "Character spent the majority of the last 12 hours in a serene setting (in the country, a quiet suburb, etc).",
+  },
+  {
+    modifier: "-3",
+    description: "During the last 12 hours, a character with the Psychology/Therapy Specialty successfully attended to the character attempting the Recovery",
+  },
+  {
+    modifier: "+3",
+    description: "Character spent the majority of the last 12 hours in an anxiety-filled setting (Los Angeles, on a battlefield, etc).",
+  },
+];

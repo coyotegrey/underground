@@ -1,5 +1,21 @@
-<div>
-  <select name="difficulty">
-    {{ selectOptions @root.config.difficulty inverted=true selected=0 }}
-  </select>
+<div class="flexcol loose">
+  {{#if options}}
+    <label for="difficulty">{{ localize "Difficulty" }}</label>
+    <select name="difficulty">
+      {{ selectOptions options selected=selected }}
+    </select>
+  {{/if}}
+
+  <label for="modifier">{{ localize "Modifiers" }}</label>
+  <div class="flexrow loose">
+    <input name="modifier" type="number" placeholder="0" />
+    <div class="flex3">{{ localize "Manual modifier" }}</div>
+  </div>
+
+  {{#each modifiers}}
+    <div class="flexrow loose">
+      <input name="modifier.{{@index}}" type="checkbox" class="flex0" />
+      <div>{{this.description}} ({{this.modifier}})</div>
+    </div>
+  {{/each}}
 </div>

@@ -6,6 +6,18 @@
     </div>
   </div>
 
+  <div class="flexrow">
+    <div class="flexcol">
+      <div class="label">{{ localize "Decorations" }}</div>
+      {{#if decorations}}
+        <a title="{{ localize "Roll Table" }}" 
+          data-action="rollTable" data-uuid="{{decorations.uuid}}">{{decorations.name}}</a>
+      {{else}}
+        <div>{{ localize "None" }}</div>
+      {{/if}}
+    </div>
+  </div>
+
   <hr />
 
   <fieldset>

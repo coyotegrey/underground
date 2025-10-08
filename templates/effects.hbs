@@ -1,46 +1,32 @@
-<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="effects">
-  {{#each effects as |section sid|}}
-    <div class="effects grid header">
-      <div>{{localize section.label}}</div>
-      <div>{{localize "UNDERGROUND.Effect.Source"}}</div>
-      <div>{{localize "UNDERGROUND.Effect.Duration"}}</div>
-      <div></div>
-    </div>
+<section class="effects tab {{tab.cssClass}}" data-group="primary" data-tab="effects">
+  <div class="wrapper">
+    {{#each effects as |section sid|}}
+      <fieldset>
+        <legend class="flexrow">
+          <div>{{ localize section.label }}</div>
+          <button type="button" class="icon fas fa-square-plus" 
+            data-tooltip="{{localize "DOCUMENT.Create" type="Effect"}}" data-parent-id="{{@root.document.id}}"
+            data-effect-type="{{section.type}}" data-action="effectCreate"></button>
+        </legend>
 
-    <div class="effects grid">
-      {{#each section.effects as |effect|}}
-        <div class="flexrow">
-          <img class="item-image flex0" src="{{effect.img}}"/>
-          <div>{{effect.name}}</div>
-        </div>
-        <div>{{effect.sourceName}}</div>
-        <div>{{effect.duration.label}}</div>
-        <div class="flexrow">
-          <a data-action="effectToggle" title="{{localize 'UNDERGROUND.Effect.Toggle'}}" data-effect-id="{{effect.id}}" data-parent-id="{{effect.parent.id}}">
-            <i class="fas {{#if effect.disabled}}fa-toggle-off{{else}}fa-toggle-on{{/if}}"></i>
-          </a>
-          <a data-action="effectEdit" title="{{localize 'DOCUMENT.Update' type="Effect"}}" data-effect-id="{{effect.id}}" data-parent-id="{{effect.parent.id}}">
-            <i class="fas fa-edit"></i>
-          </a>
-          <a data-action="effectDelete" title="{{localize 'DOCUMENT.Delete' type="Effect"}}" data-effect-id="{{effect.id}}" data-parent-id="{{effect.parent.id}}">
-            <i class="fas fa-trash"></i>
-          </a>
-        </div>
-      {{/each}}
-    </div>
-    <a data-action="effectCreate" title="{{localize 'DOCUMENT.Create' type="Effect"}}" data-effect-type="{{section.type}}" data-parent-id="{{@root.document.id}}">
-      <i class="fas fa-plus"></i> {{localize "DOCUMENT.New" type="Effect"}}
-    </a>
-  {{/each}}
-
-  {{!-- <h2>Items</h2>
-  <ol>
-    {{#each document.items as |item id|}}
-      <li class="flexrow" data-item-id="{{item.id}}" data-item-uuid="{{item.uuid}}" data-type="{{type}}" draggable="true">
-        <h4>{{item.name}}</h4>
-        <a class="flex0" title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{item._id}}"><i class="fas fa-edit"></i></a>
-        <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{item._id}}"><i class="fas fa-trash"></i></a>
-      </li>
+        {{#each section.effects as |effect|}}
+          <div class="flexrow">
+            <a data-action="effectEdit" data-item-id="{{effect.id}}" data-parent-id="{{effect.parent.id}}"
+              data-tooltip="<img src='{{effect.img}}' width='60' />{{effect.enrichedDescription}}"
+              >{{effect.name}} ({{effect.sourceName}})</a>
+            <button type="button" 
+              class="icon fas {{#if effect.disabled}}fa-toggle-off{{else}}fa-toggle-on{{/if}} flex0"
+              data-action="effectToggle" 
+              data-tooltip="{{localize "UNDERGROUND.Effect.Toggle"}}" data-effect-id="{{effect.id}}" 
+              data-parent-id="{{effect.parent.id}}"></button>
+            <button type="button" 
+              class="icon fas fa-trash flex0"
+              data-action="effectDelete" 
+              data-tooltip="{{localize "DOCUMENT.Delete" type="Effect"}}" 
+              data-effect-id="{{effect.id}}" data-parent-id="{{effect.parent.id}}"></button>
+          </div>
+        {{/each}}
+      </fieldset>
     {{/each}}
-  </ol> --}}
+  </div>
 </section>

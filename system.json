@@ -34,7 +34,7 @@
     "Item": {
       "firm": { "htmlFields": ["description"] },
       "unit": { "htmlFields": ["description"] },
-      "archetype": { "htmlFields": ["description"] },
+      "archetype": { "htmlFields": ["description", "boons"] },
       "trait": { "htmlFields": ["description"] },
       "skill": { "htmlFields": ["description"] },
       "enhancement": { "htmlFields": ["description", "bonus", "limitation"] },
@@ -64,6 +64,33 @@
       "system": "underground",
       "path": "packs/enhancements",
       "type": "Item"
+    },
+    {
+      "name": "units",
+      "label": "Units",
+      "system": "underground",
+      "path": "packs/units",
+      "type": "Item"
+    },
+    {
+      "name": "tables",
+      "label": "Tables",
+      "system": "underground",
+      "path": "packs/tables",
+      "type": "RollTable"
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Underground",
+      "sort": "m",
+      "packs": [
+          "firms",
+          "skills",
+          "enhancements",
+          "units",
+          "tables"
+      ]
     }
   ],
   "socket": false,

@@ -27,6 +27,28 @@
       "Sociopathy": "Sociopathy",
       "Schizophrenia": "Schizophrenia"
     },
+    "Medication": {
+      "Alprazolam": {
+        "name": "Alprazolam",
+        "sideEffects": "Clumsiness, drowsiness, dizziness"
+      },
+      "Clozapine": {
+        "name": "Clozapine",
+        "sideEffects": " Light-headedness, feverish"
+      },
+      "Fluoxetine": {
+        "name": "Fluoxetine",
+        "sideEffects": "Nervousness, headaches, insomnia"
+      },
+      "Haloperidol": {
+        "name": "Haloperidol",
+        "sideEffects": "Blurred vision, muscle spasms, stifness"
+      },
+      "Lithium": {
+        "name": "Lithium",
+        "sideEffects": "Dizziness, nausea"
+      }
+    },
     "Availability": {
       "A": { 
         "code": "A",
@@ -48,6 +70,11 @@
         "code": "E",
         "description": "Item is illegal to own and carry; available only on the black market."
       }
+    },
+    "WeaponType": {
+      "Ranged": "Ranged",
+      "Melee": "Melee",
+      "HandToHand": "Hand-to-Hand"
     },
     "SheetLabels": {
       "Actor": "Underground Actor Sheet",
@@ -110,6 +137,10 @@
       "MartialArtsSkill": {
         "Name": "Martial Arts Skill",
         "Hint": "The name of the Martial Arts skill."
+      },
+      "TablesPack": {
+        "Name": "Tables Pack",
+        "Hint": "The compendium pack used for tables."
       }
     }
   },

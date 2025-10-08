@@ -81,15 +81,15 @@ fieldset:disabled {
   border-bottom: 1px solid var(--color-text-primary);
 }
 .underground.actor aside > *:not(img) {
-  margin: 5px 10px;
+  margin: 5px;
 }
 
 .underground.sheet .mask {
-  display: none;
+  visibility: hidden;
   text-align: center;
 }
 .underground.sheet .unmask:hover .mask {
-  display: block;
+  visibility: visible;
 }
 
 .underground.sheet fieldset {
@@ -132,13 +132,14 @@ fieldset:disabled {
   font-weight: bold;
   font-size: 14px;
   text-shadow:
-    0 0 5px var(--background),
+    0 0 5px var(--background),x
     0 0 5px var(--background);
   width: -webkit-fill-available;
 }
 
 .underground.sheet .window-content input,
 .underground.sheet .window-content a,
+.underground.sheet .window-content .a,
 .underground.sheet .window-content .input,
 .underground.sheet .window-content select {
   font-size: 17px;
@@ -147,6 +148,9 @@ fieldset:disabled {
 }
 .underground.sheet .window-content .input {
   width: -webkit-fill-available;
+  min-height: 32px;
+  line-height: 30px;
+  padding: 0 5px;
 }
 
 .underground.sheet input[type=checkbox] {
@@ -180,8 +184,8 @@ fieldset:disabled {
 .underground.sheet .flexcol.tight > *:not(.tag) {
   padding: 0;
 }
-.underground.sheet .flexrow.loose,
-.underground.sheet .flexcol.loose {
+.underground .flexrow.loose,
+.underground .flexcol.loose {
   gap: 5px; 
 }
 
@@ -246,6 +250,7 @@ fieldset:disabled {
   color: var(--background);
   text-align: center;
   text-transform: uppercase;
+  width: -webkit-fill-available;
 }
 
 .abbr {
@@ -323,7 +328,8 @@ aside#tooltip .label {
 }
 .underground.actor .skills.tab > .flexrow,
 .underground.actor .enhancements.tab > .flexrow,
-.underground.actor .equipment.tab > .flexrow {
+.underground.actor .equipment.tab > .flexrow,
+.underground.sheet .effects.tab .wrapper .flexrow {
   margin: 0 10px 10px 10px;
   gap: 5px;
 }
@@ -332,9 +338,17 @@ aside#tooltip .label {
   overflow-y: auto;
   max-height: 450px
 }
+.underground.actor .equipment.tab .wrapper {
+  overflow-y: auto;
+  max-height: 410px
+}
 .underground.actor .background.tab .wrapper {
   overflow-y: auto;
-  max-height: 470px
+  max-height: 410px
+}
+.underground.actor .career.tab .wrapper {
+  overflow-y: auto;
+  max-height: 290px
 }
 .underground.career.settings .wrapper {
   overflow-y: auto;
@@ -343,7 +357,8 @@ aside#tooltip .label {
 
 .underground.enhancement section.tab,
 .underground.weapon .wrapper,
-.underground.armor .wrapper {
+.underground.armor .wrapper,
+.underground.archetype .wrapper {
   overflow-y: auto;
   max-height: 230px
 }
@@ -355,9 +370,6 @@ aside#tooltip .label {
 .underground.career.settings .grid {
   grid-template-columns: 1fr 5fr;
   align-items: flex-start;
-}
-.underground.sheet .effects {
-  grid-template-columns: 3fr 2fr 2fr 2fr;
 }
 .underground.settings .specialties {
   grid-template-columns: 6fr 2fr 1fr;
@@ -377,6 +389,11 @@ aside#tooltip .label {
   overflow-y: auto;
   max-height: 110px;
 }
+.underground.sheet .effects.tab .wrapper {
+  overflow-y: auto;
+  max-height: 480px
+}
+
 .underground.actor .career .unit.grid {
   grid-template-columns: 2fr 2fr 10fr 1fr;
   align-items: center;
@@ -451,7 +468,8 @@ aside#tooltip .label {
   color: var(--background);
 }
 
-.underground.actor .enhancements.tab .wrapper {
+.underground.actor .enhancements.tab .wrapper,
+.underground.sheet .effects.tab .wrapper {
   margin: 0 10px;
 }
 .underground.actor .enhancements.tab .wrapper > * {
@@ -485,7 +503,7 @@ aside#tooltip .label {
   background: var(--table-row-color-odd);
   border: solid 1px var(--table-header-border-color);
   border-radius: 5px;
-  height: 40px;
+  min-height: 40px;
 }
 .underground.actor .equipment.tab .item {
   display: grid;
@@ -503,8 +521,8 @@ aside#tooltip .label {
 .underground.actor .equipment.tab .item * {
   align-self: center;
 }
-.underground.actor .equipment.tab .header > *:not(:first-child),
-.underground.actor .equipment.tab .item > *:not(:first-child) {
+.underground.actor .equipment.tab .header > *:not(:nth-child(6n + 1)),
+.underground.actor .equipment.tab .item > *:not(:nth-child(6n + 1)) {
   text-align: center;
 }
 

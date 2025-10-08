@@ -50,6 +50,9 @@ export class UndergroundArchetypeSheet extends HandlebarsApplicationMixin(ItemSh
     context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
       this.item.system.description
     );
+    context.enrichedBoons = await foundry.applications.ux.TextEditor.enrichHTML(
+      this.item.system.boons,
+    );
 
     return context;
   }
@@ -504,7 +507,7 @@ export class UndergroundWeaponSheet extends HandlebarsApplicationMixin(ItemSheet
     },
     position: {
       width: 550,
-      height: 480,
+      height: 580,
     },
     actions: {
       openSettings: UndergroundWeaponSheet.settingsHandler,
@@ -622,6 +625,33 @@ export class UndergroundArmorSheet extends HandlebarsApplicationMixin(ItemSheetV
 }
 
 class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+
+  constructor(options = {}) {
+    super(options);
+    this.#dragDrop = this.#createDragDropHandlers();
+  }
+
+  #createDragDropHandlers() {
+    return this.options.dragDrop.map((d) => {
+      d.permissions = {
+        dragstart: this._canDragStart.bind(this),
+        drop: this._canDragDrop.bind(this),
+      };
+      d.callbacks = {
+        dragstart: this._onDragStart.bind(this),
+        dragover: this._onDragOver.bind(this),
+        drop: this._onDrop.bind(this),
+      };
+      return new foundry.applications.ux.DragDrop(d);
+    });
+  }
+
+  get dragDrop() {
+    return this.#dragDrop;
+  }
+
+  #dragDrop;
+
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
@@ -636,12 +666,14 @@ class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
     },
     position: {
       width: 500,
-      height: 350,
+      height: 380,
     },
     actions: {
       create: UndergroundFirmSettingsSheet.createHandler,
       delete: UndergroundFirmSettingsSheet.deleteHandler,
+      rollTable: UndergroundFirmSettingsSheet.rollTableHandler,
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -655,6 +687,10 @@ class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
     return this.document;
   }
 
+  _onRender(context, options) {
+    this.#dragDrop.forEach((d) => d.bind(this.element));
+  }
+
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
 
@@ -662,6 +698,10 @@ class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
     const itemData = this.document.toObject(false);
     context.system = itemData.system;
     context.flags = itemData.flags;
+
+    if (itemData.system.decorations) {
+      context.decorations = await fromUuid(itemData.system.decorations);
+    }
 
     return context;
   }
@@ -678,8 +718,40 @@ class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
     this.document.update({"system.ranks": deleted});
   }
 
+  static async rollTableHandler(event, target) {
+    const rollTable = await fromUuid(target.dataset.uuid);
+    return rollTable.sheet.render(true);
+  }
+
   static async settingsFormHandler(event, form, formData) {
     this.item.update(formData.object);
+  }
+
+  _canDragStart(selector) {
+    return this.isEditable;
+  }
+  _canDragDrop(selector) {
+    return this.isEditable;
+  }
+  _onDragStart(event) {}
+  _onDragOver(event) {}
+
+  async _onDrop(event) {
+    const data = foundry.applications.ux.TextEditor.getDragEventData(event);
+
+    switch (data.type) {
+        case "RollTable":
+          this._onDropRollTable(event, data);
+          break;
+    }
+  }
+
+  async _onDropRollTable(event, data) {
+    const table = await RollTable.implementation.fromDropData(data);
+    if (!table) return false;
+    return this.item.update({
+      "system.decorations": table.uuid
+    });
   }
 }
 
@@ -866,6 +938,7 @@ class UndergroundWeaponSettingsSheet extends HandlebarsApplicationMixin(Document
     }
     context.skills = skills;
 
+    context.weaponTypes = {...{"": ""}, ...CONFIG.UNDERGROUND.weaponTypes};
 
     return context;
   }

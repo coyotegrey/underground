@@ -1,11 +1,14 @@
 <section class="skills tab {{tab.cssClass}}" data-group="primary" data-tab="skills">
   <div class="flexrow">
     <div></div>
-    <button type="button" class="icon fa-solid fa-arrow-down-a-z flex0" data-action="sortToggle" 
-        data-tooltip="{{localize "Sort Alphabetically"}}" />
-    <button type="button" class="icon fa-solid fa-arrow-down-wide-short flex0" data-action="sortToggle" 
+    {{#if sortSkillsAlpha}}
+      <button type="button" class="icon fa-solid fa-arrow-down-wide-short flex0" data-action="skillSortToggle" 
         data-tooltip="{{localize "Sort by Rating"}}" />
-    {{#if system.settings.displayFullSkills}}
+    {{else}}
+      <button type="button" class="icon fa-solid fa-arrow-down-a-z flex0" data-action="skillSortToggle" 
+        data-tooltip="{{localize "Sort Alphabetically"}}" />
+    {{/if}}
+    {{#if displayFullSkills}}
       <button type="button" class="icon fa-solid fa-eye-slash flex0" data-action="skillToggle" 
         data-tooltip="{{localize "Hide Unavailable Skills"}}" />
     {{else}}

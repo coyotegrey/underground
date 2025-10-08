@@ -13,9 +13,20 @@
       </div>
     </div>
     <div class="swap-out flexcol">
-      <button type="button" data-item-id="{{itemId}}" data-actor-id="{{actorId}}" data-update="{{update}}"
-        data-action="rollDifficulty" data-result="{{total}}" data-type="{{type}}" 
-        data-difficulty="{{difficulty}}" data-difficulty-label="{{difficultyLabel}}"
-        >Roll Difficulty</button>
+      <button type="button" 
+        data-item-id="{{itemId}}" 
+        data-actor-id="{{actorId}}" 
+        data-update="{{update}}"
+        data-action="rollDifficulty" 
+        data-result="{{total}}" 
+        data-type="{{type}}" 
+        data-difficulty="{{difficulty}}" 
+        data-difficulty-label="{{difficultyLabel}}" 
+        data-modifiers="{{modifiers}}" 
+        data-difficulty-type="{{difficultyType}}"
+        data-penetration="{{penetration}}"
+        data-penetration-label="{{penetrationLabel}}" 
+        data-penetration-tooltip="{{penetrationTooltip}}" 
+        >Roll Difficulty{{#if difficultyLabel}}: {{difficultyLabel}}{{/if}}</button>
     </div>
 </div>

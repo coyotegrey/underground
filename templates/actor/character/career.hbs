@@ -1,13 +1,17 @@
 <section class="career tab {{tab.cssClass}}" data-group="primary" data-tab="career">
   <div class="flexrow">
-    <div></div>
+    <div class="flexcol flex3">
+      <label for="system.career.codename">{{ localize "Codename" }}</label>
+      <input name="system.career.codename" type="text" value="{{system.career.codename}}" placeholder="Codename" />
+    </div>
+
+    <div class="flexcol">
+      <div class="label">{{ localize "Service" }}</div>
+      <div class="input">{{service}}</div>
+    </div>
+
     <button type="button" class="icon fa-solid fa-flag-usa flex0" data-action="career" 
         data-tooltip="{{localize "Generate Miltary Career"}}" />
-  </div>
-
-  <div class="flexcol">
-    <label for="system.career.codename">{{ localize "Codename" }}</label>
-    <input name="system.career.codename" type="text" value="{{system.career.codename}}" placeholder="Codename" />
   </div>
 
   <fieldset>
@@ -26,8 +30,53 @@
         <a class="mask" title="{{ localize "Delete" }}"
             data-action="delete" data-item-id="{{system.career.unit._id}}"><i class="fas fa-trash"></i></a>
       {{else}}
-        <div>no unit</div>
+        <div>{{ localize "None" }}</div>
       {{/if}}
     </div>
   </fieldset>
+
+  <div class="wrapper">
+    {{#each system.career.years}}
+      <fieldset>
+        <legend>{{ localize "Year" }} {{ add @index 1 }}</legend>
+
+        <div class="flexrow">
+          {{#if (equal this.promotion "Yes")}}
+            <div class="flexcol">
+              <div class="label">{{ localize "Promotion" }}</div>
+              <div>{{this.promotion}}</div>
+            </div>
+          {{/if}}
+
+          {{#if (notNone this.decoration)}}
+            <div class="flexcol">
+              <div class="label">{{ localize "Decoration" }}</div>
+              <div>{{this.decoration}}</div>
+            </div>
+          {{/if}}
+
+          {{#if (notNone this.contactTrophy)}}
+            <div class="flexcol">
+              <div class="label">{{ localize "Contact / Trophy" }}</div>
+              <div>{{this.contactTrophy}}</div>
+            </div>
+          {{/if}}
+
+          {{#if (notNone this.flashback)}}
+            <div class="flexcol">
+              <div class="label">{{ localize "Flashback" }}</div>
+              <div>{{this.flashback}}</div>
+            </div>
+          {{/if}}
+
+          {{#if (notNone this.catastrophe)}}
+            <div class="flexcol">
+              <div class="label">{{ localize "Catastrophe" }}</div>
+              <div>{{this.catastrophe}}</div>
+            </div>
+          {{/if}}
+        </div>
+      </fieldset>
+    {{/each}}
+  </div>
 </section>

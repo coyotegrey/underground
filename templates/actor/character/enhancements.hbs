@@ -1,10 +1,13 @@
 <section class="enhancements tab {{tab.cssClass}}" data-group="primary" data-tab="enhancements">
   <div class="flexrow">
     <div></div>
-    <button type="button" class="icon fa-solid fa-arrow-down-a-z flex0" data-action="sortToggle" 
-        data-tooltip="{{localize "Sort Alphabetically"}}" />
-    <button type="button" class="icon fa-solid fa-arrow-down-wide-short flex0" data-action="sortToggle" 
+    {{#if sortEnhancementsAlpha}}
+      <button type="button" class="icon fa-solid fa-arrow-down-wide-short flex0" data-action="enhancementSortToggle" 
         data-tooltip="{{localize "Sort by Rating"}}" />
+    {{else}}
+      <button type="button" class="icon fa-solid fa-arrow-down-a-z flex0" data-action="enhancementSortToggle" 
+        data-tooltip="{{localize "Sort Alphabetically"}}" />
+    {{/if}}
   </div>
 
   <div class="wrapper">

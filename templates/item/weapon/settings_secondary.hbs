@@ -16,6 +16,13 @@
             </div>
 
             <div class="flexcol">
+              <label for="{{ concat "system.secondary." @index ".weaponType" }}">{{ localize "Type" }}</label>
+              <select name="{{ concat "system.secondary." @index ".weaponType" }}">
+                {{selectOptions @root.weaponTypes selected=this.weaponType localize=true}}
+              </select>
+            </div>
+
+            <div class="flexcol">
               <label for="{{ concat "system.secondary." @index ".skill" }}">{{ localize "Skill" }}</label>
               <select name="{{ concat "system.secondary." @index ".skill" }}">
                 {{selectOptions @root.skills selected=this.skill}}

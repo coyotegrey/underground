@@ -1,6 +1,8 @@
 import { UNDERGROUND } from "./config.mjs";
 
-const { HTMLField, NumberField, SchemaField, StringField, BooleanField, ArrayField } = foundry.data.fields;
+const { 
+  HTMLField, NumberField, SchemaField, StringField, BooleanField, ArrayField, DocumentUUIDField 
+} = foundry.data.fields;
 
 /* -------------------------------------------- */
 /*  Actor Models                                */
@@ -55,11 +57,16 @@ class ActorDataModel extends foundry.abstract.TypeDataModel {
         }),
       }),
       movement: new SchemaField({
-        move: new NumberField({required: true, integer: true, min: 0, initial: 0}),
-        faster: new NumberField({required: true, integer: true, min: 0, initial: 0}),
-        top: new NumberField({required: true, integer: true, min: 0, initial: 0}),
+        move: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+        faster: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+        top: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       }),
       combat: new SchemaField({
+        initiative: new SchemaField({
+          base: new NumberField({ required: true, integer: true }),
+          modifier: new NumberField({ required: true, integer: true }),
+          total: new NumberField({ required: true, integer: true }),
+        }),
         difficulty: new NumberField({ required: true, integer: true, initial: 0 }),
         punch: new SchemaField({
           rating: new NumberField({ required: true, integer: true }),
@@ -113,6 +120,9 @@ class ActorDataModel extends foundry.abstract.TypeDataModel {
       top: this.attributes.speed.total + 6
     };
 
+    this.combat.initiative.base = this.attributes.speed.total;
+    this.combat.initiative.total = this.combat.initiative.base + this.combat.initiative.modifier;
+
     this.combat.punch.rating = this.attributes.dexterity.total;
     this.combat.punch.penetration = this.attributes.strength.total;
     let punchDamage = this.attributes.strength.total;
@@ -165,6 +175,8 @@ export class CharacterDataModel extends ActorDataModel {
       resources: new SchemaField({
         stress: new SchemaField({
           value: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+          tolerance: new NumberField({ required: true, integer: true, min: 0, initial: 10 }),
+          medication: new NumberField({ required: true, integer: true }),
           max: new NumberField({ required: true, integer: true, min: 0, initial: 10 })
         }),
       }),
@@ -197,6 +209,7 @@ export class CharacterDataModel extends ActorDataModel {
         ),
         psychosis: new StringField({ required: true, blank: true }),
         suggestedPsychosis: new StringField({ required: true, blank: true }),
+        medication: new StringField({ required: true, blank: true }),
       }),
       concept: new SchemaField({
         biography: new HTMLField({ required: true, blank: true }),
@@ -210,9 +223,7 @@ export class CharacterDataModel extends ActorDataModel {
       archetype: new StringField({ required: true, blank: true }),
       karma: new NumberField({ required: true, integer: true, min: 0, initial: 1 }),
       reward: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-      settings: new SchemaField({
-        displayFullSkills: new BooleanField({ required: true, initial: true }),
-      }),
+      savings: new NumberField({ required: true, integer: true }),
     };
   }
 
@@ -296,12 +307,16 @@ export class CharacterDataModel extends ActorDataModel {
     let enhancements = this.parent.items.filter((i) => i.type === "enhancement");
     for (const enhancement of enhancements) {
       if (enhancement.system.stress.continuous) tolerance += -enhancement.system.stress.total;
-      if (enhancement.system.rating.base + enhancement.system.rating.surgery > topRating) {
-        topRating = enhancement.system.rating.base + enhancement.system.rating.surgery;
+      const startRating = enhancement.system.rating.base + CONFIG.UNDERGROUND.surgery[enhancement.system.rating.surgery];
+      if (startRating > topRating) {
+        topRating = startRating;
         this.career.suggestedPsychosis = enhancement.system.psychosis;
       }
     }
-    this.resources.stress.max = tolerance;
+    this.career.medication = this.career.psychosis in CONFIG.UNDERGROUND.medication ?
+      CONFIG.UNDERGROUND.medication[this.career.psychosis] : "";
+    this.resources.stress.tolerance = tolerance;
+    this.resources.stress.max = this.resources.stress.tolerance + this.resources.stress.medication;
   }
 }
 
@@ -351,6 +366,7 @@ export class FirmDataModel extends ItemDataModel {
           badge: new StringField({ required: true, blank: true }),
         })
       ),
+      decorations: new DocumentUUIDField({ required: true }),
     };
   }
 
@@ -392,6 +408,14 @@ export class UnitDataModel extends ItemDataModel {
 }
 
 export class ArchetypeDataModel extends ItemDataModel {
+  static defineSchema() {
+    return {
+      ...super.defineSchema(),
+      monthlyIncome: new NumberField({ required: true, integer: true, positive: true, }),
+      boons: new HTMLField({ required: true, blank: true }),
+    };
+  }
+
   async _preCreate(data, options, user) {
     const allowed = await super._preCreate(data, options, user);
 
@@ -616,6 +640,7 @@ export class WeaponDataModel extends GearDataModel {
   static defineSchema() {
     return {
       ...super.defineSchema(),
+      weaponType: new StringField({ required: true, blank: true }),
       accuracy: new NumberField({ required: true, integer: true, initial: 0 }),
       skill: new StringField({ required: true, blank: true }),
       rating: new NumberField({ required: true, integer: true }),
@@ -642,6 +667,7 @@ export class WeaponDataModel extends GearDataModel {
       secondary: new ArrayField(
         new SchemaField({
           name: new StringField({ required: true, blank: true }),
+          weaponType: new StringField({ required: true, blank: true }),
           accuracy: new NumberField({ required: true, integer: true, initial: 0 }),
           skill: new StringField({ required: true, blank: true }),
           rating: new NumberField({ required: true, integer: true }),
@@ -685,7 +711,9 @@ export class WeaponDataModel extends GearDataModel {
         this.rating = specialty[0].rating;
       }
     }
-    this.rating += this.accuracy;
+    if ((this.accuracy > 0 && skill[0].system.skilled) || this.accuracy < 0) {
+      this.rating += this.accuracy;
+    }
 
     for (const secondary of this.secondary) {
       const skill2 = actor.items.filter((i) => {
@@ -699,7 +727,9 @@ export class WeaponDataModel extends GearDataModel {
           secondary.rating = specialty[0].rating;
         }
       }
-      secondary.rating += secondary.accuracy;
+      if ((secondary.accuracy > 0 && skill2[0].system.skilled) || secondary.accuracy < 0) {
+        secondary.rating += secondary.accuracy;
+      }
     }
   }
 }

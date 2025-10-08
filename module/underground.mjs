@@ -17,6 +17,15 @@ Hooks.once("init", () => {
   // Add custom constants for configuration.
   CONFIG.UNDERGROUND = UNDERGROUND;
 
+  /**
+   * Set an initiative formula for the system
+   * @type {String}
+   */
+  CONFIG.Combat.initiative = {
+    formula: '1d10 + @combat.initiative.total + (@attributes.speed.total / 10) + (@attributes.dexterity.total / 100) + (@attributes.intellect.total / 1000)',
+    decimals: 3,
+  };
+
   // Configure custom Document implementations.
   CONFIG.Actor.documentClass = UndergroundActor;
   CONFIG.Item.documentClass = UndergroundItem;
@@ -109,6 +118,14 @@ Hooks.once("init", () => {
     scope: "world",
     config: true,
   });
+  game.settings.register("underground", "tablesCompendium", {
+    name: "UNDERGROUND.Settings.TablesPack.Name",
+    hint: "UNDERGROUND.Settings.TablesPack.Hint",
+    default: "underground.tables",
+    type: String,
+    scope: "world",
+    config: true,
+  });
 
   // Configure System Data Models.
   CONFIG.Actor.dataModels = {
@@ -179,5 +196,31 @@ Hooks.once("init", () => {
   Handlebars.registerHelper("add", function(text, value) {
     const result = (parseInt(text) || 0) + (parseInt(value) || 0);
     return new Handlebars.SafeString(result.toString());
+  });
+  Handlebars.registerHelper("notNone", function(text) {
+    return text && text !== "None";
+  });
+  Handlebars.registerHelper("equal", function(text, value) {
+    return text === value;
+  });
+  Handlebars.registerHelper("greater", function(text, value) {
+    return (parseInt(text) || 0) > (parseInt(value) || 0);
+  });
+  Handlebars.registerHelper("less", function(text, value) {
+    return (parseInt(text) || 0) < (parseInt(value) || 0);
+  });
+  Handlebars.registerHelper("attributeTooltip", function(name, values) {
+    let tooltip = `<div><div class='label'>${name}</div><div class='att-grid'>`;
+    let total = 0;
+    let totalLabel = game.i18n.localize("Total");
+    let plus = "";
+    for (const [k, v] of Object.entries(values)) {
+      const add = parseInt(v) || 0;
+      total += add;
+      tooltip += `<div>${plus}${add}</div><div>${k}</div>`;
+      plus = "+";
+    }
+    tooltip += `<div>${total}</div><div>${totalLabel}</div></div></div>`;
+    return tooltip;
   });
 });

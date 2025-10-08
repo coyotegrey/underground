@@ -10,20 +10,40 @@
       </div>
     </div>
     {{#if grade}}
-      <a class="chat-result grade-{{ lower grade }}"
-        data-action="result" data-grade="{{ lower grade }}" data-item-id="{{itemId}}" 
-        data-actor-id="{{actorId}}" data-update="{{update}}"
-        ><i class="fa-solid fa-{{ lower grade }}"></i> Grade</a>
+      <div class="chat-result grade-{{ lower grade }}">
+        <i class="fa-solid fa-{{ lower grade }}"></i>
+        {{ localize "Grade" }}
+      </div>
+      {{#if update}}
+        <button type="button" class="swap-out-inner"
+          data-action="result" 
+          data-grade="{{ lower grade }}" 
+          data-item-id="{{itemId}}" 
+          data-actor-id="{{actorId}}" 
+          data-update="{{update}}"
+          >{{ localize "Accept Result" }}</button>
+      {{/if}}
     {{else}}
       {{#if pass}}
         <div class="chat-result pass">
           <i class="fa-solid fa-face-smile"></i>
-          Pass
+          {{ localize "Pass" }}
         </div>
+        {{#if penetration}}
+          <button type="button" class="swap-out-inner"
+            data-action="roll"
+            data-type="standard"
+            data-roll="{{penetration}}"
+            data-label="{{penetrationLabel}}" 
+            data-difficulty-type="penetration"
+            data-tooltip="{{penetrationTooltip}}"
+            data-actor-id="{{actorId}}" 
+            >{{ localize "Penetration Challenge" }} ({{penetration}})</button>
+        {{/if}}
       {{else}}
         <div class="chat-result fail">
           <i class="fa-solid fa-face-frown"></i>
-          Fail
+          {{ localize "Fail" }}
         </div>
       {{/if}}
     {{/if}}
