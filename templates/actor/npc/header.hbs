@@ -1,1 +1,26 @@
-<div>NPC</div>>
+<header>
+  <div class="flexrow">
+    <div>
+      <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Name" />
+    </div>
+    <button type="button" class="icon fa-solid fa-wrench" data-action="openSettings" 
+        data-tooltip="{{localize "Open Settings"}}" />
+  </div>
+
+  <div>
+    <div class="flexrow attributes">
+      {{#each system.attributes as |attribute key|}}
+        <a class="rollable" 
+          data-action="roll"
+          data-roll="{{attribute.total}}" 
+          data-label="{{localize (lookup @root.config.attributes key)}} Challenge" 
+          data-tooltip="{{localize (lookup @root.config.attributes key)}}"
+          data-actor-id="{{@root.source._id}}"
+          >
+          <div class="label">{{localize (lookup @root.config.attributeAbbreviations key)}}</div>
+          <div class="value">{{attribute.total}}</div>
+        </a>
+      {{/each}}
+    </div>
+  </div>
+</header>

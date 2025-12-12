@@ -1,6 +1,8 @@
 <header>
   <div class="flexrow">
-    <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Codename" />
+    <div>
+      <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Codename" />
+    </div>
     <button type="button" class="icon fa-solid fa-wrench" data-action="openSettings" 
         data-tooltip="{{localize "Open Settings"}}" />
   </div>
@@ -36,7 +38,9 @@
         data-action="roll"
         data-roll="{{attribute.total}}" 
         data-label="{{localize (lookup @root.config.attributes key)}} Challenge" 
-        data-tooltip="{{ attributeTooltip (localize (lookup @root.config.attributes key)) attribute.breakdown }}">
+        data-tooltip="{{ attributeTooltip (localize (lookup @root.config.attributes key)) attribute.breakdown }}"
+        data-actor-id="{{@root.source._id}}"
+        >
         <div class="label">{{localize (lookup @root.config.attributeAbbreviations key)}}</div>
         <div class="value">{{attribute.total}}</div>
       </a>

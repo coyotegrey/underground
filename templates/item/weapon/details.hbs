@@ -1,26 +1,220 @@
-<div class="wrapper">
-  <fieldset>
-    <legend>Details</legend>
-
-    <div class="flexrow">
+<div>
+  <div class="grid">
+    <div class="flexrow tight">
       <div class="flexcol flex0">
         <label for="system.rating">{{ localize "Rating" }}</label>
         <input name="system.rating" type="number" value="{{system.rating}}" disabled />
       </div>
-
-      {{#each system.secondary}}
-        <div class="flexcol flex0">
-          <label for="{{ concat "system.specialties." @index ".rating" }}">{{this.name}}</label>
-          <input name="{{ concat "system.specialties." @index ".rating" }}" type="number" value="{{this.rating}}" disabled />
-        </div>
-      {{/each}}
     </div>
-  </fieldset>
 
-  <fieldset>
-    <legend>Description</legend>
-    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
-      {{{ enrichedDescription }}}
-    </prose-mirror>
-  </fieldset>
+    <div>
+      <div class="flexrow tight">
+        <div class="flexcol">
+          <div class="label">{{ localize "Type" }}</div>
+          <div>{{ localize (lookup @root.config.weaponTypes system.weaponType) }}</div>
+        </div>
+
+        <div class="flexcol">
+          <div class="label">{{ localize "Skill" }}</div>
+          <div>{{system.skill}}</div>
+        </div>
+
+        <div class="flexcol">
+          <div class="label">{{ localize "Accuracy" }}</div>
+          <div>{{system.accuracy.total}}</div>
+        </div>
+
+        <div class="flexcol">
+          <div class="label">{{ localize "Penetration" }}</div>
+          <div>{{system.penetration.total}}</div>
+        </div>
+
+        <div class="flexcol">
+          <div class="label">{{ localize "Damage" }}</div>
+          <div class="abbr">
+            {{#if system.ammoDamage.d}}
+              {{system.ammoDamage.d}}/{{system.ammoDamage.c}}/{{system.ammoDamage.b}}/{{system.ammoDamage.a}}
+            {{/if}}
+          </div>
+        </div>
+      </div>
+
+      <div class="flexrow tight">
+        {{#if system.ammoRange.short includeZero=true}}
+          <div class="flexcol">
+            <div class="label">{{ localize "Range" }}</div>
+            <div
+              data-tooltip="{{#with (lookup @root.config.benchmarks system.ammoRange.short) }}{{distance}}{{/with}} / {{#with (lookup @root.config.benchmarks system.ammoRange.medium) }}{{distance}}{{/with}} / {{#with (lookup @root.config.benchmarks system.ammoRange.long) }}{{distance}}{{/with}}"
+              >
+              {{system.ammoRange.short}}/{{system.ammoRange.medium}}/{{system.ammoRange.long}}
+            </div>
+          </div>
+        {{/if}}
+
+        {{#if system.blast.ammo includeZero=true}}
+          <div class="flexcol">
+            <div class="label">{{ localize "Blast" }}</div>
+            <div data-tooltip="{{#with (lookup @root.config.benchmarks system.blast.ammo) }}{{distance}}{{/with}}"
+              >{{system.blast.ammo}}</div>
+          </div>
+        {{/if}}
+
+        {{#if system.rate includeZero=true}}
+          <div class="flexcol">
+            <div class="label">{{ localize "Rate" }}</div>
+            <div>{{system.rate}}</div>
+          </div>
+        {{/if}}
+
+        <div class="flexcol">
+          <div class="label">{{ localize "UNDERGROUND.Attribute.Strength.abbr" }}</div>
+          <div>{{system.strength}}</div>
+        </div>
+
+        <div class="flexcol">
+          <div class="label">{{ localize "UNDERGROUND.Attribute.Resilience.abbr" }}</div>
+          <div>{{system.resilience}}</div>
+        </div>
+      </div>
+
+      {{#if system.ammo.max includeZero=true}}
+        <div class="flexrow tight">
+          <div class="flexcol">
+            <label for="system.ammo.value">{{ localize "Ammo" }}</label>
+            <div class="flexrow loose">
+              <input name="system.ammo.value" type="number" value="{{system.ammo.value}}" />
+              <div class="flex0">/</div>
+              <input class="number" name="system.ammo.displayMax" type="text" value="{{system.ammo.displayMax}}" disabled />
+              {{#if ammoOptions}}
+                <select name="system.ammo.item" class="flex3">
+                  {{selectOptions ammoOptions selected=system.ammo.item}}
+                </select>
+              {{else}}
+                <div class="flex3">{{ localize "No ammo available." }}</div>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+      {{/if}}
+    </div>
+  </div>
+
+  {{#each system.secondary}}
+    <fieldset>
+      <legend>{{this.name}}</legend>
+
+      {{{ arrayFields "secondary" this @index @root.secondaryIgnore }}}
+
+      <div class="grid">
+        <div class="flexrow tight">
+          <div class="flexcol flex0">
+            <label for="{{ concat "system.secondary." @index ".rating" }}">{{ localize "Rating" }}</label>
+            <input name="{{ concat "system.secondary." @index ".rating" }}" type="number" value="{{this.rating}}" disabled />
+          </div>
+        </div>
+
+        <div>
+          <div class="flexrow tight">
+            <div class="flexcol">
+              <div class="label">{{ localize "Type" }}</div>
+              <div>{{ localize (lookup @root.config.weaponTypes this.weaponType) }}</div>
+            </div>
+
+            <div class="flexcol">
+              <div class="label">{{ localize "Skill" }}</div>
+              <div>{{this.skill}}</div>
+            </div>
+
+            <div class="flexcol">
+              <div class="label">{{ localize "Accuracy" }}</div>
+              <div>{{this.accuracy.total}}</div>
+            </div>
+
+            <div class="flexcol">
+              <div class="label">{{ localize "Penetration" }}</div>
+              <div>{{this.penetration.total}}</div>
+            </div>
+
+            <div class="flexcol">
+              <div class="label">{{ localize "Damage" }}</div>
+              <div class="abbr">
+                {{#if this.ammoDamage.d}}
+                  {{this.ammoDamage.d}}/{{this.ammoDamage.c}}/{{this.ammoDamage.b}}/{{this.ammoDamage.a}}
+                {{/if}}
+              </div>
+            </div>
+          </div>
+
+          <div class="flexrow tight">
+            {{#if this.ammoRange.short includeZero=true}}
+              <div class="flexcol">
+                <div class="label">{{ localize "Range" }}</div>
+                <div 
+                  data-tooltip="{{#with (lookup @root.config.benchmarks this.ammoRange.short) }}{{distance}}{{/with}} / {{#with (lookup @root.config.benchmarks this.ammoRange.medium) }}{{distance}}{{/with}} / {{#with (lookup @root.config.benchmarks this.ammoRange.long) }}{{distance}}{{/with}}"
+                  >
+                  {{this.ammoRange.short}}/{{this.ammoRange.medium}}/{{this.ammoRange.long}}
+                </div>
+              </div>
+            {{/if}}
+
+            {{#if this.blast.ammo includeZero=true}}
+              <div class="flexcol">
+                <div class="label">{{ localize "Blast" }}</div>
+                <div data-tooltip="{{#with (lookup @root.config.benchmarks this.blast.ammo) }}{{distance}}{{/with}}"
+                  >{{this.blast.ammo}}</div>
+              </div>
+            {{/if}}
+
+            {{#if this.rate includeZero=true}}
+              <div class="flexcol">
+                <div class="label">{{ localize "Rate" }}</div>
+                <div>{{this.rate}}</div>
+              </div>
+            {{/if}}
+
+            <div class="flexcol">
+              <div class="label">{{ localize "UNDERGROUND.Attribute.Strength.abbr" }}</div>
+              <div>{{this.strength}}</div>
+            </div>
+
+            <div class="flexcol">
+              <div class="label">{{ localize "UNDERGROUND.Attribute.Resilience.abbr" }}</div>
+              <div>{{this.resilience}}</div>
+            </div>
+          </div>
+
+          {{#if this.ammo.max includeZero=true}}
+            <div class="flexrow tight">
+              <div class="flexcol">
+                <label for="{{ concat "system.secondary." @index ".ammo.value" }}">{{ localize "Ammo" }}</label>
+                <div class="flexrow loose">
+                  <input name="{{ concat "system.secondary." @index ".ammo.value" }}" type="number" value="{{this.ammo.value}}" />
+                  <div class="flex0">/</div>
+                  <input class="number" name="this.ammo.displayMax" type="text" value="{{this.ammo.displayMax}}" disabled />
+                  {{#if this.ammoOptions}}
+                    <select name="{{ concat "system.secondary." @index ".ammo.item" }}" class="flex3">
+                      {{selectOptions this.ammoOptions selected=this.ammo.item}}
+                    </select>
+                  {{else}}
+                    <div class="flex3">{{ localize "No ammo available." }}</div>
+                  {{/if}}
+                </div>
+              </div>
+            </div>
+          {{/if}}
+        </div>
+      </div>
+    </fieldset>
+  {{/each}}
+
+  <hr />
+
+  <div class="wrapper">
+    <fieldset>
+      <legend>Description</legend>
+      <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
+        {{{ enrichedDescription }}}
+      </prose-mirror>
+    </fieldset>
+  </div>
 </div>

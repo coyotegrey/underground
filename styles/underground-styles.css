@@ -1,50 +1,82 @@
-@import url('https://fonts.googleapis.com/css2?family=Limelight&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Limelight&family=Sedgwick+Ave+Display&display=swap');
+
+.theme-light .underground.sheet,
+.theme-light .underground.sheet * {
+  --background: #d8d6cc;
+}
 
 aside#tooltip {
   display: flex;
+  gap: 10px;
+}
+aside#tooltip img {
+  height: max-content;
 }
 
-body.theme-dark {
-  --input-background-color: var(--color-cool-4);
-  --input-border-color: transparent;
-  --input-text-color: var(--color-light-3);
-  --input-focus-outline-color: var(--color-cool-3);
+.underground.actor {
+  background: var(--background);
+}
+
+.underground.sheet nav.tabs [data-tab].active, 
+.underground.sheet .tabs [data-tab]:hover,
+.underground.sheet a:hover {
+  text-shadow: 0 0 10px var(--user-color);
+}
+
+.underground.sheet * {
+  scrollbar-color: var(--user-color) var(--color-scrollbar-track);
 }
 
 .underground.sheet {
-  border: solid 1px var(--color-text-primary);
+  border: solid 1px var(--background);
   border-radius: 10px;
+  background: unset;
 }
 
 .underground.sheet > header {
-  background: none;
-  border: none;
+  background-color: var(--user-color);
 }
-.underground.actor > header {
+.underground.character > header {
   position: absolute;
   width: 100%;
+  background: unset;
+  border: unset;
+  z-index: 1;
 }
-.underground.actor > header > h1 {
+.underground.character > header::before {
+  content: ":::";
+  color: var(--color-dark-1);
+}
+.underground.sheet > header > h1 {
+  color: var(--color-dark-1);
+  text-transform: uppercase;
+  font-weight: bold;
+}
+.underground.character > header > h1 {
   opacity: 0;
 }
 .underground.sheet > header > button {
   background: var(--background);
 }
+.underground.sheet > section {
+  background: var(--background);
+}
 
-.underground.sheet .window-content {
-  backdrop-filter: blur(10px);
+.underground.sheet {
+  backdrop-filter: blur(14px);
 }
 .underground.actor .window-content {
   display: grid;
   grid-template-columns: 3fr 7fr;
   grid-template-rows: auto auto 1fr;
   padding: 0;
+  backdrop-filter: unset;
+  position: relative;
 }
 
-.underground.sheet .window-content > header {
-  margin-top: 40px;
-  border-top: solid 1px var(--color-text-primary);
-  padding: 10px 10px 0 10px;
+.underground.actor .window-content > header {
+  padding: 15px 15px 0 15px;
+  margin-top: 10px;
 }
 .underground.sheet .window-content .title {
   font-size: 24px;
@@ -52,10 +84,20 @@ body.theme-dark {
   height: auto;
   font-family: Limelight, sans-serif;
   margin: 0;
+  text-shadow: rgb(240, 240, 240) 0px 0px 3px;
 }
 .underground.actor .window-content .title {
-  font-size: 32px;
-  line-height: 32px;
+  font-family: "Sedgwick Ave Display", cursive;
+  font-size: 50px;
+  line-height: 50px;
+}
+
+.underground.sheet .window-content section {
+  margin: 0 15px;
+}
+.underground.sheet .window-content section > *,
+.underground.settings .wrapper > * {
+  margin: 0 0 10px 0;
 }
 
 fieldset:disabled {
@@ -65,28 +107,38 @@ fieldset:disabled {
 .underground.sheet .window-content input.discover,
 .underground.sheet .window-content select.discover {
   background: none;
+  border-color: #00000000;
+  box-shadow: none;
+  transition: 0.1s;
 }
 .underground.sheet .window-content input.discover:hover,
 .underground.sheet .window-content select.discover:hover {
   background: var(--input-background-color);
+  border-color: var(--input-border-color);
 }
 
 .underground.sheet aside {
   grid-row: 1 / span 3;
 }
 .underground.actor aside {
-  border-right: solid 1px var(--color-text-primary);
+  background: color-mix(in srgb, var(--user-color) 50%, #000d)
 }
 .underground.actor aside > img {
-  border-bottom: 1px solid var(--color-text-primary);
+  border-bottom: solid 1px black;
+  width: 100%;
+  min-height: 50px;
+}
+.underground.sheet aside > img {
+  cursor: pointer;
 }
 .underground.actor aside > *:not(img) {
-  margin: 5px;
+  margin: 10px;
 }
 
 .underground.sheet .mask {
   visibility: hidden;
   text-align: center;
+  transition: 0.1s;
 }
 .underground.sheet .unmask:hover .mask {
   visibility: visible;
@@ -94,12 +146,13 @@ fieldset:disabled {
 
 .underground.sheet fieldset {
   border: solid 1px var(--color-fieldset-border);
+  margin: 0;
 }
 .underground.sheet fieldset + fieldset {
   margin-top: 10px;
 }
 .underground.sheet legend {
-  background: var(--color-text-primary);
+  background: var(--color-fieldset-border);
   color: var(--background);
   text-transform: uppercase;
   font-size: 14px;
@@ -111,19 +164,24 @@ fieldset:disabled {
 }
 .underground.sheet legend * {
   align-self: center;
+  padding: 0;
+  white-space: nowrap;
 }
-.underground.sheet legend .icon {
+.underground.sheet .window-content legend a {
+  font-size: 14px;
+}
+.underground.sheet legend .icon:not(:disabled) {
   background: var(--color-text-primary);
   color: var(--background);
   border-color: var(--background);
 }
-.underground.sheet legend .icon:hover {
+.underground.sheet legend .icon:not(:disabled):hover {
   background: var(--background);
   color: var(--color-text-primary);
 }
 
-.underground.sheet * {
-  font-size: var(--font-size-14);
+.underground.sheet .prosemirror menu, prose-mirror menu {
+  gap: 2px;
 }
 
 .underground.sheet label,
@@ -166,12 +224,33 @@ fieldset:disabled {
   margin: 2px 0;
 }
 
+.underground.sheet fieldset > ul {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.underground.sheet fieldset > ul > li {
+  white-space: nowrap;
+  list-style: none;
+}
+.underground.sheet fieldset > ul:not(.rows) > li {
+  display: inline;
+}
+.underground.sheet fieldset > ul:not(.rows) > li:not(:last-child)::after {
+  content: ",";
+  margin-left: -2px;
+  padding-right: 5px;
+}
+.underground.sheet fieldset > ul > li .icon {
+  padding: 0 5px;
+}
+
 .underground.sheet .flexrow,
 .underground.sheet .flexcol,
 .underground.sheet .padcol {
   align-items: baseline;
 }
-.underground.sheet .flexrow > *:not(hr),
+.underground.sheet .flexrow:not(legend) > *:not(hr),
 .underground.sheet .flexcol > *:not(hr),
 .underground.sheet .padcol > *:not(hr) {
   padding: 2px 5px;
@@ -179,6 +258,11 @@ fieldset:disabled {
 .underground.sheet .flexcol .flexrow {
   flex: 1;
   width: -webkit-fill-available;
+}
+.underground.dialog .flex60 {
+  flex-basis: 60px;
+  flex-grow: 0;
+  margin: 0;
 }
 .underground.sheet .flexrow.tight > *:not(.tag),
 .underground.sheet .flexcol.tight > *:not(.tag) {
@@ -189,6 +273,7 @@ fieldset:disabled {
   gap: 5px; 
 }
 
+.underground.sheet .flex0,
 .underground.sheet .flex0 label,
 .underground.sheet .flex0 .label {
   white-space: nowrap;
@@ -229,12 +314,14 @@ fieldset:disabled {
 }
 
 .underground.sheet .icon {
-  color: var(--color-text-primary);
-  border: solid 1px var(--color-text-primary);
   border-radius: 5px;
   align-self: center;
 }
-.underground.sheet .icon:hover {
+.underground.sheet .icon:not(:disabled) {
+  color: var(--color-text-primary);
+  border: solid 1px var(--color-text-primary);
+}
+.underground.sheet .icon:not(:disabled):hover {
   color: var(--background);
   background: var(--color-text-primary);
   transition: all 0.5s;
@@ -287,19 +374,18 @@ aside#tooltip .label {
   margin: 5px;
   padding: 0;
   height: auto;
-  text-shadow: none;
-}
-.underground.actor .attributes .rollable label,
-.underground.actor .attributes .rollable label:hover,
-.underground.actor .attributes .rollable .label,
-.underground.actor .attributes .rollable .label:hover {
-  text-shadow: none;
+  text-shadow: rgb(240, 240, 240) 0px 0px 3px;
+  box-shadow: rgb(240, 240, 240) 0px 0px 3px;
+  overflow: hidden;
 }
 .underground.actor .attributes .label {
   position: absolute;
-  bottom: 10px;
+  bottom: 5px;
   width: 100%;
   text-align: center;
+}
+.underground.character .attributes .label {
+  bottom: 10px;
 }
 .underground.actor .attributes .value {
   position: absolute;
@@ -307,6 +393,9 @@ aside#tooltip .label {
   width: 100%;
   height: 50%;
   text-align: center;
+  font-size: 24px;
+}
+.underground.character .attributes .value {
   font-size: 28px;
 }
 .underground.actor .attributes .rollable:hover {
@@ -316,7 +405,8 @@ aside#tooltip .label {
   transition: all 0.5s;
 }
 
-.underground.sheet .grid {
+.underground.sheet .grid,
+.underground.dialog .grid {
   display: grid;
   align-items: baseline;
 }
@@ -326,29 +416,26 @@ aside#tooltip .label {
 .underground.sheet .grid > i {
   justify-self: center;
 }
-.underground.actor .skills.tab > .flexrow,
-.underground.actor .enhancements.tab > .flexrow,
-.underground.actor .equipment.tab > .flexrow,
-.underground.sheet .effects.tab .wrapper .flexrow {
-  margin: 0 10px 10px 10px;
+.underground.sheet legend.flexrow,
+.underground.sheet .tab .flexrow:not(.tight) {
   gap: 5px;
 }
 .underground.actor .skills.tab .wrapper,
 .underground.actor .enhancements.tab .wrapper {
   overflow-y: auto;
-  max-height: 450px
+  max-height: 440px
 }
 .underground.actor .equipment.tab .wrapper {
   overflow-y: auto;
   max-height: 410px
 }
-.underground.actor .background.tab .wrapper {
+.underground.character .background.tab .wrapper {
   overflow-y: auto;
   max-height: 410px
 }
 .underground.actor .career.tab .wrapper {
   overflow-y: auto;
-  max-height: 290px
+  max-height: 295px
 }
 .underground.career.settings .wrapper {
   overflow-y: auto;
@@ -357,14 +444,33 @@ aside#tooltip .label {
 
 .underground.enhancement section.tab,
 .underground.weapon .wrapper,
-.underground.armor .wrapper,
-.underground.archetype .wrapper {
+.underground.armor .wrapper {
   overflow-y: auto;
   max-height: 230px
+}
+.underground.archetype .wrapper {
+  overflow-y: auto;
+  max-height: 240px
 }
 .underground.skill .wrapper {
   overflow-y: auto;
   max-height: 290px;
+}
+.underground.enhancement .modifiers.grid {
+  grid-template-columns: 3fr 2fr 2fr 2fr 2fr 2fr 1fr;
+  gap: 5px;
+}
+.underground.enhancement .modifiers.grid:not(.header) {
+  overflow-y: auto;
+  max-height: 130px;
+}
+.underground.enhancement.settings .wrapper {
+  overflow-y: auto;
+  max-height: 550px;
+}
+.underground.dialog .grid {
+  grid-template-columns: 60px 1fr;
+  align-items: flex-start;
 }
 .underground.item .grid,
 .underground.career.settings .grid {
@@ -394,6 +500,13 @@ aside#tooltip .label {
   max-height: 480px
 }
 
+.underground.npc .details.tab .wrapper,
+.underground.npc .background.tab .wrapper,
+.underground.npc .effects.tab .wrapper {
+  overflow-y: auto;
+  max-height: 380px
+}
+
 .underground.actor .career .unit.grid {
   grid-template-columns: 2fr 2fr 10fr 1fr;
   align-items: center;
@@ -404,13 +517,16 @@ aside#tooltip .label {
   font-size: 14px;
 }
 
-.underground.actor .skills.tab .columns {
+.underground.actor .tab .columns {
   column-count: 2;
-  margin: 0 10px;
+  column-gap: 10px;
 }
-.underground.actor .skills.tab .columns > * {
+.underground.actor .tab .columns > * {
   -webkit-column-break-inside: avoid;
   margin-bottom: 10px;
+}
+
+.underground.actor .skills.tab .columns > * {
   background: var(--table-row-color-odd);
   border: solid 1px var(--table-header-border-color);
   border-radius: 5px;
@@ -453,10 +569,10 @@ aside#tooltip .label {
   color: var(--background);
 }
 .underground.actor .skills.tab .columns .specialized .icon {
-  border-color: var(--color-text-accent);
+  border-color: var(--user-color);
 }
 .underground.actor .skills.tab .columns .specialized .icon:hover {
-  background: var(--color-text-accent);
+  background: var(--user-color);
 }
 .underground.actor .skills.tab .columns .tag {
   background: var(--color-text-subtle);
@@ -464,24 +580,21 @@ aside#tooltip .label {
   align-self: center;
 }
 .underground.actor .skills.tab .columns .skilled .tag {
-  background: var(--color-text-accent);
+  background: color-mix(in srgb, var(--user-color), var(--color-text-subtle));
   color: var(--background);
 }
 
-.underground.actor .enhancements.tab .wrapper,
-.underground.sheet .effects.tab .wrapper {
-  margin: 0 10px;
-}
-.underground.actor .enhancements.tab .wrapper > * {
+.underground.actor .enhancements.tab .wrapper > .item {
   -webkit-column-break-inside: avoid;
   margin-bottom: 10px;
   background: var(--table-row-color-odd);
   border: solid 1px var(--table-header-border-color);
   border-radius: 5px;
+  min-height: 40px;
 }
 .underground.actor .enhancements.tab .enhancement {
   display: grid;
-  grid-template-columns: 5fr 1fr 1fr 1fr 1fr 1fr;
+  grid-template-columns: 3fr 1fr 1fr 2fr 1fr 1fr 1fr 1fr;
   align-items: center;
 }
 .underground.actor .enhancements.tab .enhancement > * {
@@ -492,11 +605,13 @@ aside#tooltip .label {
 }
 .underground.actor .enhancements.tab .enhancement > *:not(:first-child) {
   text-align: center;
+  margin: 5px auto;
+}
+.underground.actor .enhancements.tab .enhancement > *:last-child {
+  width: 100%;
+  flex-direction: row-reverse;
 }
 
-.underground.actor .equipment.tab fieldset {
-  margin: 0 10px 10px 10px;
-}
 .underground.actor .equipment.tab fieldset > .item {
   -webkit-column-break-inside: avoid;
   margin-bottom: 10px;
@@ -505,30 +620,63 @@ aside#tooltip .label {
   border-radius: 5px;
   min-height: 40px;
 }
-.underground.actor .equipment.tab .item {
+.underground.actor .equipment.tab .item,
+.underground.npc .details.tab .item {
   display: grid;
   align-items: center;
 }
 .underground.actor .equipment.tab .weapon {
-  grid-template-columns: 4fr 1fr 1fr 2fr 2fr 1fr;
+  grid-template-columns: 8fr 2fr 2fr 5fr 4fr 2fr 2fr;
 }
-.underground.actor .equipment.tab .armor {
+.underground.npc .details.tab .weapon {
   grid-template-columns: 4fr 1fr 1fr 1fr;
 }
-.underground.actor .equipment.tab .item > * {
-  margin: 5px 10px;
+.underground.npc .details.tab .armor,
+.underground.npc .details.tab .ammo {
+  grid-template-columns: 4fr 1fr;
+}
+.underground.actor .equipment.tab .armor {
+  grid-template-columns: 6fr 4fr 4fr 3fr;
+}
+.underground.actor .equipment.tab .ammo {
+  grid-template-columns: 5fr 1fr 2fr 1fr;
+}
+.underground.actor .equipment.tab .item > *,
+.underground.npc .details.tab .item > * {
+  margin: 5px;
+}
+.underground.actor .equipment.tab .item > *.input,
+.underground.npc .details.tab .item > *.input {
+  padding: 0;
 }
 .underground.actor .equipment.tab .item * {
   align-self: center;
 }
-.underground.actor .equipment.tab .header > *:not(:nth-child(6n + 1)),
-.underground.actor .equipment.tab .item > *:not(:nth-child(6n + 1)) {
+.underground.actor .equipment.tab .weapon.header > *:not(:nth-child(7n + 1)),
+.underground.actor .equipment.tab .weapon.item > *:not(:nth-child(7n + 1)),
+.underground.npc .details.tab .weapon.header > *:not(:nth-child(4n + 1)),
+.underground.npc .details.tab .weapon.item > *:not(:nth-child(4n + 1)),
+.underground.actor .equipment.tab .armor.header > *:not(:nth-child(4n + 1)),
+.underground.actor .equipment.tab .armor.item > *:not(:nth-child(4n + 1)),
+.underground.npc .details.tab .armor.header > *:not(:nth-child(2n + 1)),
+.underground.npc .details.tab .armor.item > *:not(:nth-child(2n + 1)),
+.underground.actor .equipment.tab .ammo.header > *:not(:nth-child(4n + 1)),
+.underground.actor .equipment.tab .ammo.item > *:not(:nth-child(4n + 1)) {
   text-align: center;
+  margin: 5px auto;
 }
-
-.underground.actor .career > *,
-.underground.actor .background > * {
-  margin: 0 10px 10px 10px;
+.underground.actor .equipment.tab .weapon.header > *:nth-child(7n + 7),
+.underground.actor .equipment.tab .weapon.item > *:nth-child(7n + 7),
+.underground.npc .details.tab .weapon.header > *:nth-child(4n + 4),
+.underground.npc .details.tab .weapon.item > *:nth-child(4n + 4),
+.underground.actor .equipment.tab .armor.header > *:nth-child(4n + 4),
+.underground.actor .equipment.tab .armor.item > *:nth-child(4n + 4),
+.underground.npc .details.tab .armor.header > *:nth-child(2n + 2),
+.underground.npc .details.tab .armor.item > *:nth-child(2n + 2),
+.underground.actor .equipment.tab .ammo.header > *:nth-child(4n + 4),
+.underground.actor .equipment.tab .ammo.item > *:nth-child(4n + 4) {
+  width: 100%;
+  flex-direction: row-reverse;
 }
 
 .underground.settings .wrapper > .item {
@@ -600,10 +748,10 @@ aside#tooltip .label {
   transition: .4s;
 }
 .underground.sheet input:checked + .slider {
-  background-color: var(--color-text-accent);
+  background-color: var(--user-color);
 }
 .underground.sheet input:focus + .slider {
-  box-shadow: 0 0 1px var(--color-text-accent);
+  box-shadow: 0 0 1px var(--user-color);
 }
 .underground.sheet input:checked + .slider:before {
   -webkit-transform: translateX(26px);
@@ -738,4 +886,25 @@ aside#tooltip .label {
 .underground.chat .grade-f,
 .chat-log .grade-f {
   color: var(--underground-color-grade-f);
+}
+
+.underground.chat details {
+  border-top: 1px dotted black;
+  margin-top: 10px;
+}
+.underground.chat summary {
+  background: #ddddd2;
+  margin: -10px auto 0px;
+  width: fit-content;
+  padding: 0 5px;
+}
+.underground.chat details > *:not(summary) {
+  min-height: 32px;
+}
+.underground.chat details > *:not(.flexrow):not(summary) {
+  display: grid;
+  align-content: center;
+}
+.underground.chat details > *:not(:last-child) {
+  margin-bottom: 5px;
 }

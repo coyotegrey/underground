@@ -1,21 +1,4 @@
 <div>
-  <div class="flexrow">
-    <div class="flexcol unmask">
-      <div class="label">{{ localize "Archetype" }}</div>
-      {{#if system.archetype}}
-        <div class="flexrow loose">
-          <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.archetype._id}}">{{system.archetype.name}}</a>
-          <a class="mask flex0" title="{{ localize "Delete" }}"
-            data-action="delete" data-item-id="{{system.archetype._id}}"><i class="fas fa-trash"></i></a>
-        </div>
-      {{/if}}
-    </div>
-
-    <div></div>
-  </div>
-
-  <hr />
-
   <fieldset>
     <legend>Attributes</legend>
 
@@ -42,9 +25,9 @@
       <div class="flexcol">
         <label class="number" for="system.budget.recruiting">{{ localize "Recruiting" }}</label>
         <div class="flexrow">
-          <div class="flex0">$</div>
           <input name="system.budget.recruiting" type="number"
             value="{{system.budget.recruiting}}" placeholder="0" />
+          <div>x $100,000</div>
         </div>
       </div>
 
@@ -64,9 +47,9 @@
       <div class="flexcol">
         <label class="number" for="system.budget.geneticDesign">{{ localize "Genetic Design" }}</label>
         <div class="flexrow">
-          <div class="flex0">$</div>
           <input name="system.budget.geneticDesign" type="number" 
             value="{{system.budget.geneticDesign}}" placeholder="0" />
+          <div>x $100,000</div>
         </div>
       </div>
 

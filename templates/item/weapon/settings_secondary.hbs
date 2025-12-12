@@ -2,31 +2,44 @@
   <fieldset>
     <legend class="flexrow">
       <div>{{ localize "Secondary Attack(s)" }}</div>
-      <button type="button" class="icon fas fa-square-plus" 
-        data-tooltip="{{ localize "Create" }}" data-action="create"></button>
+      <a data-tooltip="{{ localize "Create" }}" data-action="create"
+        ><i class="fas fa-square-plus" ></i></a>
     </legend>
 
     <div class="wrapper">
       {{#each system.secondary}}
+        <input type="hidden" name="{{ concat "system.secondary." @index ".ammo.value" }}" value="{{this.ammo.value}}" />
         <div class="item secondary">
           <div class="flexrow">
             <div class="flexcol">
               <label for="{{ concat "system.secondary." @index ".name" }}">{{ localize "Name" }}</label>
               <input name="{{ concat "system.secondary." @index ".name" }}" type="text" value="{{this.name}}" placeholder="Name" />
             </div>
+          </div>
 
-            <div class="flexcol">
+          <div class="flexrow">
+            <div class="flexcol flex2">
               <label for="{{ concat "system.secondary." @index ".weaponType" }}">{{ localize "Type" }}</label>
               <select name="{{ concat "system.secondary." @index ".weaponType" }}">
                 {{selectOptions @root.weaponTypes selected=this.weaponType localize=true}}
               </select>
             </div>
 
-            <div class="flexcol">
+            <div class="flexcol flex2">
               <label for="{{ concat "system.secondary." @index ".skill" }}">{{ localize "Skill" }}</label>
               <select name="{{ concat "system.secondary." @index ".skill" }}">
-                {{selectOptions @root.skills selected=this.skill}}
+                {{selectOptions @root.skills selected=this.skill localize=true}}
               </select>
+            </div>
+
+            <div class="flexcol">
+              <label for="{{ concat "system.secondary." @index ".strength" }}">{{ localize "UNDERGROUND.Attribute.Strength.abbr" }}</label>
+              <input name="{{ concat "system.secondary." @index ".strength" }}" type="number" value="{{this.strength}}" placeholder="0" />
+            </div>
+
+            <div class="flexcol">
+              <label for="{{ concat "system.secondary." @index ".resilience" }}">{{ localize "UNDERGROUND.Attribute.Resilience.abbr" }}</label>
+              <input name="{{ concat "system.secondary." @index ".resilience" }}" type="number" value="{{this.resilience}}" placeholder="0" />
             </div>
 
             <div class="flexcol flex0">
@@ -39,34 +52,39 @@
 
           <div class="flexrow">
             <div class="flexcol flex0">
-              <label for="{{ concat "system.secondary." @index ".accuracy" }}">{{ localize "Accuracy" }}</label>
-              <input name="{{ concat "system.secondary." @index ".accuracy" }}" type="number" value="{{this.accuracy}}" placeholder="0" />
+              <label for="{{ concat "system.secondary." @index ".accuracy.base" }}">{{ localize "ACC" }}</label>
+              <input name="{{ concat "system.secondary." @index ".accuracy.base" }}" type="number" value="{{this.accuracy.base}}" placeholder="0" />
             </div>
 
             <div class="flexcol flex0">
-              <label for="{{ concat "system.secondary." @index ".penetration" }}">{{ localize "Penetration" }}</label>
-              <input name="{{ concat "system.secondary." @index ".penetration" }}" type="number" value="{{this.penetration}}" placeholder="1" />
+              <label for="{{ concat "system.secondary." @index ".penetration.base" }}">{{ localize "PEN" }}</label>
+              <input name="{{ concat "system.secondary." @index ".penetration.base" }}" type="number" value="{{this.penetration.base}}" placeholder="1" />
             </div>
 
             <div class="flexcol">
               <div class="label">{{ localize "Damage" }}</div>
               <div class="flexrow tight">
                 <select class="abbr" name="{{ concat "system.secondary." @index ".damage.d" }}">
-                  {{selectOptions @root.config.woundLevelAbbreviations selected=this.damage.d localize=true}}
+                  {{selectOptions @root.config.damage selected=this.damage.d localize=true}}
                 </select>
                 <div class="flex0">/</div>
                 <select class="abbr" name="{{ concat "system.secondary." @index ".damage.c" }}">
-                  {{selectOptions @root.config.woundLevelAbbreviations selected=this.damage.c localize=true}}
+                  {{selectOptions @root.config.damage selected=this.damage.c localize=true}}
                 </select>
                 <div class="flex0">/</div>
                 <select class="abbr" name="{{ concat "system.secondary." @index ".damage.b" }}">
-                  {{selectOptions @root.config.woundLevelAbbreviations selected=this.damage.b localize=true}}
+                  {{selectOptions @root.config.damage selected=this.damage.b localize=true}}
                 </select>
                 <div class="flex0">/</div>
                 <select class="abbr" name="{{ concat "system.secondary." @index ".damage.a" }}">
-                  {{selectOptions @root.config.woundLevelAbbreviations selected=this.damage.a localize=true}}
+                  {{selectOptions @root.config.damage selected=this.damage.a localize=true}}
                 </select>
               </div>
+            </div>
+
+            <div class="flexcol flex0">
+              <label for="{{ concat "system.secondary." @index ".blast.base" }}">{{ localize "Blast" }}</label>
+              <input name="{{ concat "system.secondary." @index ".blast.base" }}" type="number" value="{{this.blast.base}}" />
             </div>
           </div>
 
@@ -90,6 +108,14 @@
                   {{selectOptions @root.config.ammo selected=this.ammo.type}}
                 </select>
               </div>
+            </div>
+
+            <div class="flexcol">
+              <div class="label">+1</div>
+              <label class="switch">
+                <input name="{{ concat "system.secondary." @index ".ammo.plusOne" }}" type="checkbox" {{ checked this.ammo.plusOne }} />
+                <span class="slider"></span>
+              </label>
             </div>
 
             <div class="flexcol">

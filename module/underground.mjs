@@ -1,21 +1,24 @@
 import { UndergroundActor, UndergroundItem } from "./documents.mjs";
-import { UndergroundCharacterSheet } from "./actor-sheet.js";
+import { UndergroundToken } from "./ui.mjs";
+import { UndergroundCharacterSheet, UndergroundNPCSheet } from "./actor-sheet.mjs";
 import { 
   UndergroundArchetypeSheet, UndergroundFirmSheet, UndergroundUnitSheet, UndergroundTraitSheet,
   UndergroundSkillSheet, UndergroundEnhancementSheet, UndergroundGearSheet, UndergroundWeaponSheet,
-  UndergroundArmorSheet
-} from "./item-sheet.js";
+  UndergroundArmorSheet, UndergroundAmmoSheet
+} from "./item-sheet.mjs";
 import { 
   CharacterDataModel, NPCDataModel, FirmDataModel, UnitDataModel, ArchetypeDataModel, 
   TraitDataModel, SkillDataModel, EnhancementDataModel, GearDataModel, WeaponDataModel,
-  ArmorDataModel 
+  ArmorDataModel, AmmoDataModel
 } from "./data-models.mjs";
 import { UndergroundChatLog, UndergroundChatMessage } from "./chat.mjs";
+import { UndergroundRuler, UndergroundTokenRuler } from "./grid.mjs";
 import { UNDERGROUND } from "./config.mjs";
 
 Hooks.once("init", () => {
   // Add custom constants for configuration.
   CONFIG.UNDERGROUND = UNDERGROUND;
+  // CONFIG.debug.hooks = true;
 
   /**
    * Set an initiative formula for the system
@@ -29,11 +32,17 @@ Hooks.once("init", () => {
   // Configure custom Document implementations.
   CONFIG.Actor.documentClass = UndergroundActor;
   CONFIG.Item.documentClass = UndergroundItem;
+  CONFIG.Token.objectClass = UndergroundToken;
 
   // Register sheet application classes
   foundry.documents.collections.Actors.registerSheet("underground", UndergroundCharacterSheet, {
     label: "Character",
     types: ["character"],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Actors.registerSheet("underground", UndergroundNPCSheet, {
+    label: "NPC",
+    types: ["npc"],
     makeDefault: true,
   });
   foundry.documents.collections.Items.registerSheet("underground", UndergroundArchetypeSheet, {
@@ -81,8 +90,21 @@ Hooks.once("init", () => {
     types: ["armor"],
     makeDefault: true,
   });
+  foundry.documents.collections.Items.registerSheet("underground", UndergroundAmmoSheet, {
+    label: "Ammo",
+    types: ["ammo"],
+    makeDefault: true,
+  });
 
   // Register system settings
+  game.settings.register("underground", "highStrWeapons", {
+    name: "UNDERGROUND.Settings.HighStrWeapons.Name",
+    hint: "UNDERGROUND.Settings.HighStrWeapons.Hint",
+    default: true,
+    type: Boolean,
+    scope: "world",
+    config: true,
+  });
   game.settings.register("underground", "firmsCompendium", {
     name: "UNDERGROUND.Settings.FirmsPack.Name",
     hint: "UNDERGROUND.Settings.FirmsPack.Hint",
@@ -142,18 +164,21 @@ Hooks.once("init", () => {
     gear: GearDataModel,
     weapon: WeaponDataModel,
     armor: ArmorDataModel,
+    ammo: AmmoDataModel,
   };
 
   // Configure trackable attributes.
   CONFIG.Actor.trackableAttributes = {
     character: {
-      bar: ["resources.stress"],
+      bar: ["resources.stress", "resources.woundLevel"],
       value: ["karma"]
     }
   };
 
   CONFIG.ui.chat = UndergroundChatLog;
   CONFIG.ChatMessage.documentClass = UndergroundChatMessage;
+  CONFIG.Canvas.rulerClass = UndergroundRuler;
+  CONFIG.Token.rulerClass = UndergroundTokenRuler;
 
   CONFIG.statusEffects = [
     {
@@ -167,9 +192,21 @@ Hooks.once("init", () => {
       img: "icons/svg/jump.svg",
       changes: [
         {
-          key: "system.combat.difficulty",
+          key: "system.combat.evasion",
           mode: CONST.ACTIVE_EFFECT_MODES.ADD,
           value: "3"
+        }
+      ]
+    },
+    {
+      id: "recoil",
+      name: "UNDERGROUND.Effects.Recoil",
+      img: "icons/svg/downgrade.svg",
+      changes: [
+        {
+          key: "system.combat.recoil",
+          mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+          value: "2"
         }
       ]
     },
@@ -183,11 +220,61 @@ Hooks.once("init", () => {
       name: "UNDERGROUND.Effects.Unconscious",
       img: "icons/svg/unconscious.svg",
     },
+    {
+      id: "invisible",
+      name: "UNDERGROUND.Effects.Invisible",
+      img: "icons/svg/invisible.svg",
+      changes: [
+        {
+          key: "system.combat.visibility",
+          mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+          value: "3"
+        }
+      ]
+    },
   ];
 
+  // Preload Handlebars helpers & partials
+  registerHandlebarsHelpers();
+  preloadHandlebarsTemplates();
+});
+
+Hooks.once("ready", () => {
+  UndergroundChatLog.updateChatTargets();
+});
+
+["combatStart","combatRound","deleteCombat"].forEach((h) => {
+  Hooks.on(h, (combat, data) => {
+    for (const combatant of combat.turns) {
+      for (const item of combatant.actor.items) {
+        if (item.system.onCombatRound) {
+          item.system.onCombatRound(combat, data);
+        }
+      }
+    }
+  });
+});
+
+Hooks.on("controlToken", (_token, active) => {
+  UndergroundChatLog.updateChatTargets(active);
+});
+Hooks.on("targetToken", (user, _token, active) => {
+  if (user._id === game.user._id) {
+    UndergroundChatLog.updateChatTargets(active);
+  }
+});
+
+function registerHandlebarsHelpers() {
+  Handlebars.registerHelper("or", function(first, second) {
+    return first || second;
+  });
   Handlebars.registerHelper("cost", function(text) {
     const formatted = Handlebars.escapeExpression(text).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     const result = `\$${formatted}`;
+    return new Handlebars.SafeString(result);
+  });
+  Handlebars.registerHelper("modifier", function(number) {
+    const result = Math.sign(number) === -1 ? `- ${Math.abs(number)}` : `+ ${number}`;
     return new Handlebars.SafeString(result);
   });
   Handlebars.registerHelper("lower", function(text) {
@@ -213,14 +300,69 @@ Hooks.once("init", () => {
     let tooltip = `<div><div class='label'>${name}</div><div class='att-grid'>`;
     let total = 0;
     let totalLabel = game.i18n.localize("Total");
-    let plus = "";
+    let first = true;
     for (const [k, v] of Object.entries(values)) {
       const add = parseInt(v) || 0;
+      const plus = first || Math.sign(add) === -1 ? "" : "+";
       total += add;
       tooltip += `<div>${plus}${add}</div><div>${k}</div>`;
-      plus = "+";
+      first = false;
     }
     tooltip += `<div>${total}</div><div>${totalLabel}</div></div></div>`;
     return tooltip;
   });
-});
+  Handlebars.registerHelper("damageGrade", function(damage, grade) {
+    const damages = damage.split("/");
+    const grades = {
+      D: 0,
+      C: 1,
+      B: 2,
+      A: 3,
+    }
+    return damages[grades[grade]];
+  });
+  Handlebars.registerHelper("arrayFields", function(arrayName, field, index, ignore) {
+    const html = UndergroundUtils.formatArrayFields(arrayName, field, index, ignore);
+    return html;
+  });
+  Handlebars.registerHelper("multiple", function(text) {
+    const value = parseInt(text) || 0;
+    let multiple = "";
+    for (const [k,v] of Object.entries(CONFIG.UNDERGROUND.multiples)) {
+      const key = parseInt(k);
+      if (value >= key) multiple = v;
+    }
+    return multiple;
+  });
+}
+
+async function preloadHandlebarsTemplates() {
+  const partials = [
+    "systems/underground/templates/chat/parts/penetration.hbs",
+  ];
+
+  const paths = {};
+  for ( const path of partials ) {
+    paths[path.replace(".hbs", ".html")] = path;
+    paths[`underground.${path.split("/").pop().replace(".hbs", "")}`] = path;
+  }
+
+  return foundry.applications.handlebars.loadTemplates(paths);
+}
+
+// Example: "system.secondary." @index ".range.short"
+class UndergroundUtils {
+  static formatArrayFields(arrayName, field, index, ignore, path = "") {
+    let html = "";
+    for (const [k,v] of Object.entries(field)) {
+      const fieldPath = `${path}.${k}`;
+      if (ignore.includes(fieldPath)) continue;
+      if (v && typeof v === "object") {
+        html += UndergroundUtils.formatArrayFields(arrayName, v, index, ignore, fieldPath);
+      } else if (v) {
+        html += `<input type="hidden" name="system.${arrayName}.${index}${fieldPath}" value="${v}" />`;
+      }
+    }
+    return html;
+  }
+}

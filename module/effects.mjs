@@ -3,7 +3,7 @@
  * @param {MouseEvent} event      The left-click event on the effect control
  * @param {Actor|Item} owner      The owning document which manages this effect
  */
-export function onManageActiveEffect(event, target, owner) {
+export async function onManageActiveEffect(event, target, owner) {
   const effect = target.dataset.effectId
     ? owner.effects.get(target.dataset.effectId)
     : null;
@@ -24,7 +24,13 @@ export function onManageActiveEffect(event, target, owner) {
     case "effectEdit":
       return effect.sheet.render(true);
     case "effectDelete":
-      return effect.delete();
+      const proceed = await foundry.applications.api.DialogV2.confirm({
+        content: `Are you sure you want to delete ${effect.name}?`,
+        rejectClose: false,
+        modal: true
+      });
+      if (proceed) return effect.delete();
+      return;
     case "effectToggle":
       return effect.update({ disabled: !effect.disabled });
   }

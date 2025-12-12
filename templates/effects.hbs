@@ -4,14 +4,17 @@
       <fieldset>
         <legend class="flexrow">
           <div>{{ localize section.label }}</div>
-          <button type="button" class="icon fas fa-square-plus" 
-            data-tooltip="{{localize "DOCUMENT.Create" type="Effect"}}" data-parent-id="{{@root.document.id}}"
-            data-effect-type="{{section.type}}" data-action="effectCreate"></button>
+          <a data-tooltip="{{localize "DOCUMENT.Create" type="Effect"}}" data-parent-id="{{@root.document.id}}"
+            data-effect-type="{{section.type}}" data-action="effectCreate"><i class="fas fa-square-plus" ></i></a>
         </legend>
 
         {{#each section.effects as |effect|}}
-          <div class="flexrow">
-            <a data-action="effectEdit" data-item-id="{{effect.id}}" data-parent-id="{{effect.parent.id}}"
+          <div class="flexrow" draggable="true" 
+            data-effect-id="{{ effect.id }}" 
+            data-entry-id="{{ effect.id }}"
+            data-item-name="{{ effect.name }}"
+            {{#if effect.parentId}}data-parent-id="{{ effect.parentId }}"{{/if}}>
+            <a data-action="effectEdit" data-effect-id="{{effect.id}}" data-parent-id="{{effect.parent.id}}"
               data-tooltip="<img src='{{effect.img}}' width='60' />{{effect.enrichedDescription}}"
               >{{effect.name}} ({{effect.sourceName}})</a>
             <button type="button" 

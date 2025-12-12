@@ -1,0 +1,17 @@
+<div>
+  <fieldset>
+    <legend>Attributes</legend>
+
+    <div class="flexrow attributes">
+      {{#each system.attributes as |attribute key|}}
+        <div class="flexcol">
+          <label class="number" for="system.attributes.{{key}}.base">
+            {{localize (lookup @root.config.attributeAbbreviations key)}}
+          </label>
+          <input name="system.attributes.{{key}}.base" type="number" 
+            value="{{attribute.base}}" placeholder="0" />
+        </div>
+      {{/each}}
+    </div>
+  </fieldset>
+</div>

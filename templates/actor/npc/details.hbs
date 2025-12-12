@@ -1,0 +1,172 @@
+<section class="details tab {{tab.cssClass}}" data-group="primary" data-tab="details">
+  <div class="wrapper">
+    <fieldset>
+      <legend class="flexrow">
+        <div>{{ localize "Skills" }}</div>
+        <a data-tooltip="{{ localize "Create" }}" 
+          data-action="create" data-type="skill"
+          ><i class="fas fa-square-plus" ></i></a>
+      </legend>
+      
+      <div class="columns">
+        {{#each skills as |item key|}}
+          <div class="flexrow unmask">
+            <button type="button" class="icon" data-action="roll"
+              data-roll="{{item.system.rating}}"
+              data-label="{{item.displayName}} Challenge" 
+              data-tooltip="{{item.system.displayName}} {{item.system.rating}}" 
+              data-actor-id="{{@root.source._id}}"
+              >{{item.system.rating}}</button>
+            <a 
+              data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
+              data-action="edit" data-item-id="{{item._id}}">{{item.displayName}}</a>
+            <button type="button" class="icon fas fa-trash mask"
+              data-tooltip="{{ localize "Delete" }}" 
+              data-action="delete" data-item-id="{{item._id}}"></button>
+          </div>
+        {{/each}}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="flexrow">
+        <div>{{ localize "Enhancements" }}</div>
+        <a data-tooltip="{{ localize "Create" }}" 
+          data-action="create" data-type="enhancement"
+          ><i class="fas fa-square-plus" ></i></a>
+      </legend>
+
+      <div class="columns">
+        {{#each enhancements as |item key|}}
+          <div class="flexrow unmask">
+            <button type="button" class="icon" data-action="roll"
+              data-roll="{{item.system.rating.total}}"
+              data-label="{{item.name}} Challenge" 
+              data-tooltip="{{item.system.name}} {{item.system.rating.total}}" 
+              data-actor-id="{{@root.source._id}}"
+              >{{item.system.rating.total}}</button>
+            <a 
+              data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
+              data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
+            <button type="button" class="icon fas fa-trash mask"
+              data-tooltip="{{ localize "Delete" }}" 
+              data-action="delete" data-item-id="{{item._id}}"></button>
+          </div>
+        {{/each}}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="flexrow">
+        <div>{{ localize "Equipment" }}</div>
+        <a data-tooltip="{{ localize "Create" }}" 
+          data-action="create" data-type="gear"
+          ><i class="fas fa-square-plus" ></i></a>
+      </legend>
+
+      <div class="weapon grid header">
+        <div></div>
+        <div>{{ localize "To Hit" }}</div>
+        <div>{{ localize "Pen" }}</div>
+      </div>
+      {{#each weapons as |item key|}}
+        <div class="item weapon unmask">
+          <a 
+            data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
+            data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
+          <button type="button" class="rollable icon"
+            data-action="roll"
+            data-roll="{{item.system.rating}}"
+            data-label="{{item.name}} Challenge" 
+            data-difficulty-type="{{item.system.weaponType}}"
+            data-short-range="{{item.system.ammoRange.short}}"
+            data-medium-range="{{item.system.ammoRange.medium}}"
+            data-long-range="{{item.system.ammoRange.long}}"
+            data-modifiers="toHitMods"
+            data-penetration="{{item.system.penetration.total}}"
+            data-penetration-label="{{item.name}} {{ localize "Penetration Challenge" }}" 
+            {{#if item.system.ammoDamage.d}}
+              data-damage="{{item.system.ammoDamage.d}}/{{item.system.ammoDamage.c}}/{{item.system.ammoDamage.b}}/{{item.system.ammoDamage.a}}"
+              data-penetration-tooltip="<div class='abbr'>{{item.system.ammoDamage.d}}/{{item.system.ammoDamage.c}}/{{item.system.ammoDamage.b}}/{{item.system.ammoDamage.a}}</div>"
+            {{/if}}
+            {{#if item.system.longDamage}}
+              data-long-damage="{{item.system.longDamage.d}}/{{item.system.longDamage.c}}/{{item.system.longDamage.b}}/{{item.system.longDamage.a}}"
+              data-penetration-tooltip-long="<div class='abbr'>{{item.system.longDamage.d}}/{{item.system.longDamage.c}}/{{item.system.longDamage.b}}/{{item.system.longDamage.a}}</div>"
+            {{/if}}
+            {{#if item.system.blast.ammo}}
+              data-blast="{{item.system.blast.ammo}}"
+            {{/if}}
+            data-item-id="{{item._id}}" 
+            data-actor-id="{{@root.source._id}}"
+            {{#if item.exceedsStrength}}
+              data-tooltip="<i class='fa-solid fa-dumbbell'></i> {{@root.document.name}}'s {{ localize "Strength is too low!" }}" 
+              disabled
+            {{else}}
+              data-tooltip="{{ attributeTooltip (localize "Rating") item.breakdown }}"
+            {{/if}}
+            >{{item.system.rating}}</button>
+          <button type="button" class="rollable icon"
+            data-action="roll"
+            data-type="standard"
+            data-roll="{{item.system.penetration.total}}"
+            data-label="{{item.name}} {{ localize "Penetration Challenge" }}" 
+            data-difficulty-type="penetration"
+            data-modifiers="penetrationMods"
+            {{#if item.system.ammoDamage.d}}
+              data-damage="{{item.system.ammoDamage.d}}/{{item.system.ammoDamage.c}}/{{item.system.ammoDamage.b}}/{{item.system.ammoDamage.a}}"
+            {{/if}}
+            {{#if item.exceedsStrength}}
+              data-tooltip="<i class='fa-solid fa-dumbbell'></i> {{@root.document.name}}'s {{ localize "Strength is too low!" }}" 
+              disabled
+            {{else}}
+              data-tooltip="<div class='abbr'>{{item.system.ammoDamage.d}}/{{item.system.ammoDamage.c}}/{{item.system.ammoDamage.b}}/{{item.system.ammoDamage.a}}</div>"
+            {{/if}}
+            data-actor-id="{{@root.source._id}}"
+            >{{item.system.penetration.total}}</button>
+          <div class="flexrow">
+            <button type="button" class="icon fas fa-trash mask"
+              data-tooltip="{{ localize "Delete" }}" 
+              data-action="delete" data-item-id="{{item._id}}"></button>
+          </div>
+        </div>
+      {{/each}}
+      
+      {{#each armor as |item key|}}
+        <div class="item armor unmask">
+          <a 
+            data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
+            data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
+          <div class="flexrow">
+            <button type="button" class="icon fas fa-trash mask"
+              data-tooltip="{{ localize "Delete" }}" 
+              data-action="delete" data-item-id="{{item._id}}"></button>
+          </div>
+        </div>
+      {{/each}}
+
+      {{#each gear as |item key|}}
+        <div class="item gear unmask">
+          <a 
+            data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
+            data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
+          <button type="button" class="icon fas fa-trash mask"
+            data-tooltip="{{ localize "Delete" }}" 
+            data-action="delete" data-item-id="{{item._id}}"></button>
+        </div>
+      {{/each}}
+      
+      {{#each ammo as |item key|}}
+        <div class="item ammo unmask">
+          <a 
+            data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
+            data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
+          <div class="flexrow">
+            <button type="button" class="icon fas fa-trash mask"
+              data-tooltip="{{ localize "Delete" }}" 
+              data-action="delete" data-item-id="{{item._id}}"></button>
+          </div>
+        </div>
+      {{/each}}
+    </fieldset>
+  </div>
+</section>

@@ -1,0 +1,18 @@
+<div class="grid">
+  <aside>
+    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+  </aside>
+
+  <header class="padcol">
+    <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Name" />
+
+    <div class="flexcol">
+      <label for="system.monthlyIncome">{{ localize "Monthly Income" }}</label>
+      <div class="flexrow">
+        <div class="flex0">$</div>
+        <input name="system.monthlyIncome" type="number" 
+          value="{{system.monthlyIncome}}" placeholder="0" />
+      </div>
+    </div>
+  </header>
+</div>

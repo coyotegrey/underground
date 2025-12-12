@@ -1,0 +1,29 @@
+<section class="background tab {{tab.cssClass}}" data-group="primary" data-tab="background">
+  <div class="wrapper">
+    <fieldset>
+      <legend>{{ localize "Background" }}</legend>
+      <prose-mirror name="system.concept.biography" toggled="true" value="{{system.concept.biography}}">
+        {{{ enrichedBiography }}}
+      </prose-mirror>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ localize "Personality" }}</legend>
+      <prose-mirror name="system.personality" toggled="true" value="{{system.personality}}">
+        {{{ enrichedPersonality }}}
+      </prose-mirror>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ localize "Quote" }}</legend>
+      <input class="discover" name="system.quote" type="text" value="{{system.quote}}" placeholder="Quote" />
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ localize "Suggested Uses" }}</legend>
+      <prose-mirror name="system.suggestedUses" toggled="true" value="{{system.suggestedUses}}">
+        {{{ enrichedSuggestedUses }}}
+      </prose-mirror>
+    </fieldset>
+  </div>
+</section>

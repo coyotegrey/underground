@@ -44,7 +44,7 @@
                       {{selectOptions @root.yesNo selected=this.promotion}}
                     </select>
                   {{else}}
-                    <button type="button" class="icon fa-solid fa-dice"
+                    <button type="button" class="icon fa-solid fa-dice-d10"
                       data-action="rollPromotion" data-year="{{@index}}" data-tooltip="{{ localize "Roll Promotion (13+)" }}"
                       ></button>
                   {{/if}}
@@ -57,7 +57,7 @@
                   {{#if this.decoration}}
                     <input name="{{ concat "system.career.years." @index ".decoration" }}" type="text" value="{{this.decoration}}" />
                   {{else}}
-                    <button type="button" class="icon fa-solid fa-dice"
+                    <button type="button" class="icon fa-solid fa-dice-d10"
                       data-action="rollDecoration" data-year="{{@index}}" data-tooltip="{{ localize "Roll Decoration (12+)" }}"
                       ></button>
                   {{/if}}
@@ -70,7 +70,7 @@
                   {{#if this.contactTrophy}}
                     <input name="{{ concat "system.career.years." @index ".contactTrophy" }}" type="text" value="{{this.contactTrophy}}" />
                   {{else}}
-                    <button type="button" class="icon fa-solid fa-dice"
+                    <button type="button" class="icon fa-solid fa-dice-d10"
                       data-action="rollContactTrophy" data-year="{{@index}}" data-tooltip="{{ localize "Roll Contact/Trophy (16+)" }}"
                       ></button>
                   {{/if}}
@@ -85,7 +85,7 @@
                   {{#if this.flashback}}
                     <input name="{{ concat "system.career.years." @index ".flashback" }}" type="text" value="{{this.flashback}}" />
                   {{else}}
-                    <button type="button" class="icon fa-solid fa-dice"
+                    <button type="button" class="icon fa-solid fa-dice-d10"
                       data-action="rollFlashback" data-year="{{@index}}" data-tooltip="{{ localize "Roll Flashback (14+)" }}"
                       ></button>
                   {{/if}}
@@ -98,7 +98,7 @@
                   {{#if this.catastrophe}}
                     <input name="{{ concat "system.career.years." @index ".catastrophe" }}" type="text" value="{{this.catastrophe}}" />
                   {{else}}
-                    <button type="button" class="icon fa-solid fa-dice"
+                    <button type="button" class="icon fa-solid fa-dice-d10"
                       data-action="rollCatastrophe" data-year="{{@index}}" data-tooltip="{{ localize "Roll Catastrophe (17+)" }}"
                       ></button>
                   {{/if}}

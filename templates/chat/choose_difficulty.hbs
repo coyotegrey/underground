@@ -1,21 +1,46 @@
 <div class="flexcol loose">
-  {{#if options}}
-    <label for="difficulty">{{ localize "Difficulty" }}</label>
-    <select name="difficulty">
-      {{ selectOptions options selected=selected }}
-    </select>
-  {{/if}}
-
-  <label for="modifier">{{ localize "Modifiers" }}</label>
-  <div class="flexrow loose">
-    <input name="modifier" type="number" placeholder="0" />
-    <div class="flex3">{{ localize "Manual modifier" }}</div>
+  <div class="{{#if actor}}grid{{/if}}">
+    {{#if token}}
+      <img src="{{token.texture.baseTexture.resource.src}}" alt="{{token.name}}" width="60" />
+    {{/if}}
+    {{#if options}}
+      <div>
+        <label for="difficulty">{{ localize "Difficulty" }}</label>
+        <select name="difficulty">
+          {{ selectOptions options selected=selected }}
+        </select>
+      </div>
+    {{/if}}
   </div>
 
-  {{#each modifiers}}
+  <hr />
+
+  <fieldset>
+    <legend>{{ localize "Modifiers" }}</legend>
+
     <div class="flexrow loose">
-      <input name="modifier.{{@index}}" type="checkbox" class="flex0" />
-      <div>{{this.description}} ({{this.modifier}})</div>
+      <div class="flexcol loose">
+        <label for="modifier">{{ localize "Manual modifier" }}</label>
+        <input name="modifier" type="number" placeholder="0" />
+      </div>
     </div>
-  {{/each}}
+
+    {{#each modifiers}}
+      
+      {{#if this.hidden}}
+        <input name="modifier.{{@index}}" type="hidden" value="{{this.modifier}}" />
+      {{else}}
+        <div class="flexrow loose">
+          {{#if this.range}}
+            <select name="modifier.{{@index}}" class="flex60 mod-range">
+              {{selectOptions this.range selected=0}}
+            </select>
+          {{else}}
+            <input name="modifier.{{@index}}" type="checkbox" class="flex60" {{ checked this.selected }} />
+          {{/if}}
+          <div>{{this.description}} (<span class="modifier">{{this.modifier}}</span>)</div>
+        </div>
+      {{/if}}
+    {{/each}}
+  </fieldset>
 </div>

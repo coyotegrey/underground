@@ -1,0 +1,35 @@
+<section class="modifiers tab {{tab.cssClass}}" data-group="primary" data-tab="modifiers">
+  <div class="wrapper">
+    <fieldset>
+      <legend class="flexrow">
+        <div>{{ localize "Modifiers" }}</div>
+        <a data-tooltip="{{ localize "Create" }}" data-action="create"
+          ><i class="fas fa-square-plus"></i></a>
+      </legend>
+
+      <div class="modifiers grid header">
+        <div>{{ localize "Name" }}</div>
+        <div>{{ localize "Use Rating" }}</div>
+        <div>{{ localize "Modifier" }}</div>
+        <div>{{ localize "Target" }}</div>
+        <div>{{ localize "Type" }}</div>
+        <div>{{ localize "Reverse" }}</div>
+      </div>
+      <div class="modifiers grid">
+        {{#each system.modifiers}}
+          <input name="{{ concat "system.modifiers." @index ".name" }}" type="text" value="{{this.name}}" placeholder="Modifier" />
+          <input name="{{ concat "system.modifiers." @index ".useRating" }}" type="checkbox" {{ checked this.useRating }} />
+          <input name="{{ concat "system.modifiers." @index ".modifier" }}" type="number" value="{{this.modifier}}" />
+          <select name="{{ concat "system.modifiers." @index ".target" }}">
+            {{selectOptions @root.targets selected=this.target localize=true}}
+          </select>
+          <select name="{{ concat "system.modifiers." @index ".difficultyType" }}">
+            {{selectOptions @root.config.difficultyTypes selected=this.difficultyType localize=true}}
+          </select>
+          <input name="{{ concat "system.modifiers." @index ".reverse" }}" type="checkbox" {{ checked this.reverse }} />
+          <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{@index}}"><i class="fas fa-trash"></i></a>
+        {{/each}}
+      </div>
+    </fieldset>
+  </div>
+</section>

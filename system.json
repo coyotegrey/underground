@@ -15,7 +15,7 @@
   "version": "#{VERSION}#",
   "compatibility": {
     "minimum": 13,
-    "verified": "13.348"
+    "verified": "13.351"
   },
   "esmodules": ["module/underground.mjs"],
   "styles": ["styles/underground-styles.css"],
@@ -29,7 +29,7 @@
   "documentTypes": {
     "Actor": {
       "character": { "htmlFields": ["concept.biography"] },
-      "npc": { "htmlFields": ["background"] }
+      "npc": { "htmlFields": ["concept.biography", "personality", "suggestedUses"] }
     },
     "Item": {
       "firm": { "htmlFields": ["description"] },
@@ -40,7 +40,8 @@
       "enhancement": { "htmlFields": ["description", "bonus", "limitation"] },
       "gear": { "htmlFields": ["description"] },
       "weapon": { "htmlFields": ["description"] },
-      "armor": { "htmlFields": ["description"] }
+      "armor": { "htmlFields": ["description"] },
+      "ammo": { "htmlFields": ["description"] }
     }
   },
   "packs": [
@@ -99,7 +100,5 @@
   "grid": {
     "distance": 5,
     "units": "ft"
-  },
-  "primaryTokenAttribute": "health",
-  "secondaryTokenAttribute": "power"
+  }
 }

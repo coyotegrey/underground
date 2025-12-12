@@ -10,6 +10,22 @@
         data-tooltip="{{localize "Open Settings"}}" />
     </div>
 
+    <div class="flexrow">
+      {{#if system.boostedAttribute}}<div class="tag flex0">{{ localize "Boosted" }} {{localize (lookup config.attributes system.boostedAttribute)}}</div>{{/if}}
+      {{#if system.challenge}}<div class="tag flex0">{{ localize (lookup config.difficultyTypes system.challenge) }}</div>{{/if}}
+      {{#if system.challengeVs}}<div class="tag flex0">{{ localize "Vs." }} {{localize (lookup config.attributes system.challengeVs)}}</div>{{/if}}
+      {{#if system.difficulty}}<div class="tag flex0">{{ localize "Difficulty" }}</div>{{/if}}
+      {{#if system.duration}}<div class="tag flex0">{{ localize "Duration" }}</div>{{/if}}
+      {{#if system.ranged includeZero=true}}<div class="tag flex0">{{ localize "Distance" }}{{#if system.ranged}} ({{system.ranged}}){{/if}}</div>{{/if}}
+      {{#if system.multiple}}<div class="tag flex0">{{ localize "Multiple" }}</div>{{/if}}
+      {{#if system.armor}}<div class="tag flex0">{{ localize "Armor" }}</div>{{/if}}
+      {{#if system.adrenalineSurge}}<div class="tag flex0">{{ localize "Adrenaline Surge" }}</div>{{/if}}
+      {{#if system.painDampener}}<div class="tag flex0">{{ localize "Pain Dampener" }}</div>{{/if}}
+      {{#if system.reducedFatigue}}<div class="tag flex0">{{ localize "Reduced Fatigue" }}</div>{{/if}}
+      {{#if system.regeneration}}<div class="tag flex0">{{ localize "Regeneration" }}</div>{{/if}}
+      {{#if system.sizeReduction}}<div class="tag flex0">{{ localize "Size Reduction" }}</div>{{/if}}
+    </div>
+
     <div class="flexrow tight">
       <div class="flexcol">
         <div class="label">{{ localize "Base Cost" }}</div>
@@ -21,13 +37,11 @@
         <div>{{system.potency}}</div>
       </div>
 
-      <div class="flexcol">
+      <div class="flexcol flex0">
         <div class="label">{{ localize "Max" }}</div>
         <div>{{system.max}}</div>
       </div>
-    </div>
 
-    <div class="flexrow tight">
       <div class="flexcol">
         <div class="label">{{ localize "Stress" }}</div>
         <div>
@@ -41,41 +55,53 @@
         <div>{{ localize (lookup @root.config.psychoses system.psychosis) }}</div>
       </div>
     </div>
+
+    <div class="flexrow tight">
+      {{#if system.duration}}
+        <div class="flexcol">
+          <div class="label">{{ localize "Duration" }}</div>
+          <div>{{#with (lookup config.benchmarks system.rating.total) }}{{time}}{{/with}}</div>
+        </div>
+      {{/if}}
+
+      {{#if system.ranged includeZero=true}}
+        <div class="flexcol">
+          <div class="label">{{ localize "Range" }}</div>
+          <div>{{#with (lookup config.benchmarks system.rating.ranged) }}{{distance}}{{/with}}</div>
+        </div>
+      {{/if}}
+
+      {{#if system.multiple}}
+        <div class="flexcol">
+          <div class="label">{{ localize "Multiple" }}</div>
+          <div>{{multiple system.rating.total}}</div>
+        </div>
+      {{/if}}
+
+      {{#if system.damage.d}}
+        <div class="flexcol">
+          <div class="label">{{ localize "Damage" }}</div>
+          <div class="abbr">
+            {{system.damage.d}}/{{system.damage.c}}/{{system.damage.b}}/{{system.damage.a}}
+          </div>
+        </div>
+      {{/if}}
+
+      {{#if effect}}
+        <div class="flexcol" draggable="true" 
+            data-effect-id="{{ effect.id }}" 
+            data-entry-id="{{ effect.id }}"
+            data-item-name="{{ effect.name }}"
+            {{#if effect.parentId}}data-parent-id="{{ effect.parentId }}"{{/if}}>
+          <div class="label">{{ localize "Effect" }}</div>
+          <button type="button" 
+            data-action="effectEdit" 
+            data-effect-id="{{effect.id}}" 
+            data-parent-id="{{effect.parent.id}}"
+            data-tooltip="<img src='{{effect.img}}' width='60' />{{effect.enrichedDescription}}"
+            >{{effect.name}}</button>
+        </div>
+      {{/if}}
+    </div>
   </header>
-
-  {{!-- <nav class="tabs" data-group="primary-tabs">
-    <a class="item" data-tab="details">Details</a>
-    <a class="item" data-tab="bonusLimit">Bonus/Limitation</a>
-    <a class="item" data-tab="effects">Effects</a>
-  </nav>
-
-  <section class="content">
-    <div class="tab" data-tab="details" data-group="primary-tabs">
-      {{> "systems/underground/templates/item/parts/enhancement-details.hbs"}}
-    </div>
-
-    <div class="tab" data-tab="bonusLimit" data-group="primary-tabs">
-      <h2>Bonus</h2>
-      {{editor
-        enrichedBonus
-        target='system.bonus'
-        engine='prosemirror'
-        button=true
-        editable=editable
-      }}
-
-      <h2>Limitation</h2>
-      {{editor
-        enrichedLimitation
-        target='system.limitation'
-        engine='prosemirror'
-        button=true
-        editable=editable
-      }}
-    </div>
-
-    <div class="tab" data-tab="effects" data-group="primary-tabs">
-      {{> "systems/underground/templates/item/parts/item-effects.hbs"}}
-    </div>
-  </section> --}}
 </div>

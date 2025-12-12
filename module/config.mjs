@@ -1,6 +1,116 @@
 export const UNDERGROUND = {};
 
+UNDERGROUND.tokenRulerColors = {
+  move: 0xd6d0d0,
+  faster: 0x1ded83,
+  top: 0xf0b537,
+  beyond: 0xf75049,
+};
+
+UNDERGROUND.multiples = {
+  "-6": "x 1/4",
+  "-5": "x 1/3",
+  "-3": "x 1/2",
+  "+3": "x 2",
+  "+5": "x 3",
+  "+6": "x 4",
+  "+7": "x 5",
+  "+10": "x 10",
+  "+13": "x 20",
+  "+17": "x 50",
+  "+20": "x 100",
+  "+27": "x 500",
+  "+30": "x 1000",
+  "+40": "x 10,000",
+  "+50": "x 100,000",
+  "+60": "x 1,000,000"
+};
+
 UNDERGROUND.benchmarks = {
+  "-17": {
+    "weight": "2 lbs.",
+    "distance": "2 inches",
+    "time": "0.0625 second",
+    "volume": "1 cu. ft.",
+    "information": ""
+  },
+  "-16": {
+    "weight": "2 1/2 lbs.",
+    "distance": "3 inches",
+    "time": "0.09375 second",
+    "volume": "1 cu. ft.",
+    "information": ""
+  },
+  "-15": {
+    "weight": "3 lbs.",
+    "distance": "3 1/5 inches",
+    "time": "0.125 second",
+    "volume": "2 cu. ft.",
+    "information": ""
+  },
+  "-14": {
+    "weight": "3 1/2 lbs.",
+    "distance": "4 1/2 inches",
+    "time": "0.125 second",
+    "volume": "2 cu. ft.",
+    "information": ""
+  },
+  "-13": {
+    "weight": "5 lbs.",
+    "distance": "6 inches",
+    "time": "0.1875 second",
+    "volume": "3 cu. ft.",
+    "information": ""
+  },
+  "-12": {
+    "weight": "6 1/4 lbs.",
+    "distance": "7 1/2 inches",
+    "time": "0.25 second",
+    "volume": "3 cu. ft.",
+    "information": ""
+  },
+  "-11": {
+    "weight": "7 1/2 lbs.",
+    "distance": "9 inches",
+    "time": "0.25 second",
+    "volume": "4 cu. ft.",
+    "information": ""
+  },
+  "-10": {
+    "weight": "10 lbs.",
+    "distance": "1 feet",
+    "time": "0.375 second",
+    "volume": "5 cu. ft.",
+    "information": ""
+  },
+  "-9": {
+    "weight": "12.5 lbs.",
+    "distance": "1 1/4 feet",
+    "time": "0.5 second",
+    "volume": "6 cu. ft.",
+    "information": ""
+  },
+  "-8": {
+    "weight": "15 lbs.",
+    "distance": "1 1/2 feet",
+    "time": "0.5 second",
+    "volume": "8 cu. ft.",
+    "information": ""
+  },
+  "-7": {
+    "weight": "20 lbs.",
+    "distance": "2 feet",
+    "time": "0.75 second",
+    "volume": "10 cu. ft.",
+    "information": ""
+  },
+  "-6": {
+    "weight": "25 lbs.",
+    "distance": "2 1/2 feet",
+    "time": "1 second",
+    "volume": "13 cu. ft.",
+    "information": ""
+  },
   "-5": {
     "weight": "30 lbs.",
     "distance": "3 feet",
@@ -130,119 +240,119 @@ UNDERGROUND.benchmarks = {
   "13": {
     "weight": "1 ton",
     "distance": "200 feet",
-    "time": "1 1/4 minute (19)",
+    "time": "1 1/4 minutes (19)",
     "volume": "1,000 cu. ft.",
     "information": ""
   },
   "14": {
     "weight": "1 1/4 tons",
     "distance": "250 feet",
-    "time": "1 1/2 minute (23)",
+    "time": "1 1/2 minutes (23)",
     "volume": "1,200 cu. ft.",
     "information": ""
   },
   "15": {
     "weight": "1 1/2 tons (small car)",
     "distance": "100 yards",
-    "time": "2 minute (30)",
+    "time": "2 minutes (30)",
     "volume": "1,600 cu. ft. (store front)",
     "information": "Term paper"
   },
   "16": {
     "weight": "2 tons",
     "distance": "125 yards",
-    "time": "2 1/2 minute (38)",
+    "time": "2 1/2 minutes (38)",
     "volume": "2,000 cu. ft.",
     "information": ""
   },
   "17": {
     "weight": "2 1/2 tons (large car)",
     "distance": "150 yards",
-    "time": "3 minute (45)",
+    "time": "3 minutes (45)",
     "volume": "2,500 cu. ft.",
     "information": ""
   },
   "18": {
     "weight": "3 tons (elephant)",
     "distance": "200 yards",
-    "time": "4 minute (60)",
+    "time": "4 minutes (60)",
     "volume": "3,200 cu. ft. (studio apt.)",
     "information": "Short story"
   },
   "19": {
     "weight": "4 tons",
     "distance": "250 yards",
-    "time": "5 minute (75)",
+    "time": "5 minutes (75)",
     "volume": "4,000 cu. ft.",
     "information": ""
   },
   "20": {
     "weight": "5 tons",
     "distance": "300 yards",
-    "time": "6 minute (90)",
+    "time": "6 minutes (90)",
     "volume": "5,000 cu. ft.",
     "information": ""
   },
   "21": {
     "weight": "6 tons",
     "distance": "400 yards",
-    "time": "8 minute (120)",
+    "time": "8 minutes (120)",
     "volume": "6,400 cu. ft. (small apt.)",
     "information": "64K memory"
   },
   "22": {
     "weight": "8 tons (semi-truck)",
     "distance": "45661 yards",
-    "time": "10 minute (150)",
+    "time": "10 minutes (150)",
     "volume": "8,000 cu. ft.",
     "information": ""
   },
   "23": {
     "weight": "10 tons",
     "distance": "600 yards",
-    "time": "12 minute (180)",
+    "time": "12 minutes (180)",
     "volume": "10,000 cu. ft.",
     "information": ""
   },
   "24": {
     "weight": "12 tons (light tank)",
     "distance": "800 yards",
-    "time": "16 minute (225)",
+    "time": "16 minutes (225)",
     "volume": "12,500 cu. ft. (house)",
     "information": "Novella"
   },
   "25": {
     "weight": "16 tons",
     "distance": "1/2 mile",
-    "time": "20 minute (300)",
+    "time": "20 minutes (300)",
     "volume": "15,000 cu. ft.",
     "information": ""
   },
   "26": {
     "weight": "20 tons",
     "distance": "1200 yards",
-    "time": "24 minute (360)",
+    "time": "24 minutes (360)",
     "volume": "20,000 cu. ft.",
     "information": ""
   },
   "27": {
     "weight": "25 tons (DC-9 airplane)",
     "distance": "1600 yards",
-    "time": "30 minute (450)",
+    "time": "30 minutes (450)",
     "volume": "25,000 cu. ft. (2 flat)",
     "information": "Paperback novel"
   },
   "28": {
     "weight": "32 tons (battle tank)",
     "distance": "1 mile",
-    "time": "40 minute (600)",
+    "time": "40 minutes (600)",
     "volume": "30,000 cu. ft.",
     "information": ""
   },
   "29": {
     "weight": "40 tons",
     "distance": "1 1/4 miles",
-    "time": "48 minute (720)",
+    "time": "48 minutes (720)",
     "volume": "40,000 cu. ft.",
     "information": ""
   },
@@ -288,6 +398,503 @@ UNDERGROUND.benchmarks = {
     "volume": "150,000 cu. ft. (warehouse)",
     "information": ""
   },
+  "36": {
+    "weight": "200 tons",
+    "distance": "6 miles",
+    "time": "4 hours (3600)",
+    "volume": "200,000 cu. ft.",
+    "information": "War and Peace"
+  },
+  "37": {
+    "weight": "250 tons",
+    "distance": "8 miles",
+    "time": "5 hours (4500)",
+    "volume": "240,000 cu. ft.",
+    "information": ""
+  },
+  "38": {
+    "weight": "300 tons",
+    "distance": "10 miles",
+    "time": "6 hours (5400)",
+    "volume": "300,000 cu. ft.",
+    "information": ""
+  },
+  "33": {
+    "weight": "100 tons",
+    "distance": "3 miles",
+    "time": "2 hours (1800)",
+    "volume": "100,000 cu. ft.",
+    "information": "1 megabyte"
+  },
+  "34": {
+    "weight": "125 tons (Boeing 747 plane)",
+    "distance": "4 miles",
+    "time": "2 1/2 hours (2250)",
+    "volume": "120,000 cu. ft.",
+    "information": ""
+  },
+  "35": {
+    "weight": "150 tons",
+    "distance": "5 miles",
+    "time": "3 hours (2700)",
+    "volume": "150,000 cu. ft. (warehouse)",
+    "information": ""
+  },
+  "36": {
+    "weight": "200 tons",
+    "distance": "6 miles",
+    "time": "4 hours (3600)",
+    "volume": "200,000 cu. ft.",
+    "information": "War and Peace"
+  },
+  "37": {
+    "weight": "250 tons",
+    "distance": "8 miles",
+    "time": "5 hours (4500)",
+    "volume": "240,000 cu. ft.",
+    "information": ""
+  },
+  "38": {
+    "weight": "300 tons",
+    "distance": "10 miles",
+    "time": "6 hours (5400)",
+    "volume": "300,000 cu. ft.",
+    "information": ""
+  },
+  "39": {
+    "weight": "400 tons (Freighter)",
+    "distance": "12 miles",
+    "time": "8 hours (7200)",
+    "volume": "400,000 cu. ft.",
+    "information": ""
+  },
+  "40": {
+    "weight": "500 tons",
+    "distance": "16 miles",
+    "time": "10 hours (9000)",
+    "volume": "480,000 cu. ft.",
+    "information": ""
+  },
+  "41": {
+    "weight": "600 tons",
+    "distance": "20 miles",
+    "time": "12 hours (10800)",
+    "volume": "600,000 cu. ft. (8 story building)",
+    "information": ""
+  },
+  "42": {
+    "weight": "800 tons (Destroyer)",
+    "distance": "24 miles",
+    "time": "16 hours (14400)",
+    "volume": "800,000 cu. ft.",
+    "information": ""
+  },
+  "43": {
+    "weight": "1000 tons",
+    "distance": "32 miles",
+    "time": "20 hours (18000)",
+    "volume": "960,000 cu. ft.",
+    "information": ""
+  },
+  "44": {
+    "weight": "1200 tons",
+    "distance": "40 miles",
+    "time": "1 day",
+    "volume": "1,200,000 cu. ft.",
+    "information": ""
+  },
+  "45": {
+    "weight": "1600 tons (small building)",
+    "distance": "48 miles",
+    "time": "1 1/4 days",
+    "volume": "1,600,000 cu. ft.",
+    "information": ""
+  },
+  "46": {
+    "weight": "2000 tons",
+    "distance": "64 miles",
+    "time": "1 1/2 days",
+    "volume": "1,920,000 cu. ft.",
+    "information": ""
+  },
+  "47": {
+    "weight": "2400 tons",
+    "distance": "80 miles",
+    "time": "2 days",
+    "volume": "2,400,000 cu. ft.",
+    "information": ""
+  },
+  "48": {
+    "weight": "3200 tons",
+    "distance": "96 miles",
+    "time": "2 1/2 days",
+    "volume": "3,200,000 cu. ft.",
+    "information": "Encyclopedias"
+  },
+  "49": {
+    "weight": "4000 tons",
+    "distance": "128 miles",
+    "time": "3 days",
+    "volume": "3,840,000 cu. ft.",
+    "information": ""
+  },
+  "50": {
+    "weight": "4800 tons",
+    "distance": "160 miles",
+    "time": "4 days",
+    "volume": "4,800,000 cu. ft.",
+    "information": ""
+  },
+  "51": {
+    "weight": "6400 tons",
+    "distance": "192 miles",
+    "time": "5 days",
+    "volume": "6,400,000 cu. ft.",
+    "information": ""
+  },
+  "52": {
+    "weight": "8000 tons",
+    "distance": "256 miles",
+    "time": "6 days",
+    "volume": "7,680,000 cu. ft.",
+    "information": ""
+  },
+  "53": {
+    "weight": "9600 tons",
+    "distance": "320 miles",
+    "time": "8 days",
+    "volume": "9,600,000 cu. ft.",
+    "information": ""
+  },
+  "54": {
+    "weight": "12800 tons",
+    "distance": "384 miles",
+    "time": "10 days",
+    "volume": "12,800,000 cu. ft.",
+    "information": ""
+  },
+  "55": {
+    "weight": "16000 tons",
+    "distance": "512 miles",
+    "time": "12 days",
+    "volume": "15,360,000 cu. ft.",
+    "information": ""
+  },
+  "56": {
+    "weight": "19200 tons",
+    "distance": "640 miles",
+    "time": "16 days",
+    "volume": "19,200,000 cu. ft. (skyscraper)",
+    "information": ""
+  },
+  "57": {
+    "weight": "25600 tons",
+    "distance": "768 miles",
+    "time": "20 days",
+    "volume": "25,600,000 cu. ft.",
+    "information": ""
+  },
+  "58": {
+    "weight": "32000 tons",
+    "distance": "1024 miles",
+    "time": "24 days",
+    "volume": "30,720,000 cu. ft.",
+    "information": ""
+  },
+  "59": {
+    "weight": "38400 tons",
+    "distance": "1280 miles",
+    "time": "1 month",
+    "volume": "38,400,000 cu. ft.",
+    "information": ""
+  },
+  "60": {
+    "weight": "51200 tons",
+    "distance": "1536 miles",
+    "time": "1 1/4 months",
+    "volume": "51,200,000 cu. ft.",
+    "information": ""
+  },
+  "61": {
+    "weight": "64000 tons",
+    "distance": "2048 miles",
+    "time": "1 1/2 months",
+    "volume": "61,440,000 cu. ft.",
+    "information": ""
+  },
+  "62": {
+    "weight": "76800 tons",
+    "distance": "2560 miles",
+    "time": "2 months",
+    "volume": "76,800,000 cu. ft.",
+    "information": ""
+  },
+  "63": {
+    "weight": "102400 tons",
+    "distance": "3072 miles",
+    "time": "2 1/2 months",
+    "volume": "102,400,000 cu. ft.",
+    "information": ""
+  },
+  "64": {
+    "weight": "128000 tons",
+    "distance": "4096 miles",
+    "time": "3 months",
+    "volume": "122,880,000 cu. ft.",
+    "information": ""
+  },
+  "65": {
+    "weight": "153600 tons",
+    "distance": "5120 miles",
+    "time": "4 months",
+    "volume": "153,600,000 cu. ft.",
+    "information": ""
+  },
+  "66": {
+    "weight": "204800 tons",
+    "distance": "6144 miles",
+    "time": "5 months",
+    "volume": "204,800,000 cu. ft.",
+    "information": ""
+  },
+  "67": {
+    "weight": "256000 tons",
+    "distance": "8192 miles",
+    "time": "6 months",
+    "volume": "245,760,000 cu. ft.",
+    "information": ""
+  },
+  "68": {
+    "weight": "307200 tons",
+    "distance": "10240 miles",
+    "time": "8 months",
+    "volume": "307,200,000 cu. ft.",
+    "information": ""
+  },
+  "69": {
+    "weight": "409600 tons",
+    "distance": "12288 miles",
+    "time": "10 months",
+    "volume": "409,600,000 cu. ft.",
+    "information": ""
+  },
+  "70": {
+    "weight": "512000 tons",
+    "distance": "16384 miles",
+    "time": "1 year",
+    "volume": "491,520,000 cu. ft.",
+    "information": ""
+  },
+  "71": {
+    "weight": "614400 tons",
+    "distance": "20480 miles",
+    "time": "1 1/4 years",
+    "volume": "614,400,000 cu. ft.",
+    "information": ""
+  },
+  "72": {
+    "weight": "819200 tons",
+    "distance": "24576 miles",
+    "time": "1 1/2 years",
+    "volume": "819,200,000 cu. ft.",
+    "information": ""
+  },
+  "73": {
+    "weight": "1024000 tons",
+    "distance": "32768 miles",
+    "time": "2 years",
+    "volume": "983,040,000 cu. ft.",
+    "information": ""
+  },
+  "74": {
+    "weight": "1228800 tons",
+    "distance": "40960 miles",
+    "time": "2 1/2 years",
+    "volume": "1,228,800,000 cu. ft.",
+    "information": ""
+  },
+  "75": {
+    "weight": "1638400 tons",
+    "distance": "49152 miles",
+    "time": "3 years",
+    "volume": "1,638,400,000 cu. ft.",
+    "information": ""
+  },
+  "76": {
+    "weight": "2048000 tons",
+    "distance": "65536 miles",
+    "time": "4 years",
+    "volume": "1,966,080,000 cu. ft.",
+    "information": ""
+  },
+  "77": {
+    "weight": "2457600 tons",
+    "distance": "81920 miles",
+    "time": "5 years",
+    "volume": "2,457,600,000 cu. ft.",
+    "information": ""
+  },
+  "78": {
+    "weight": "3276800 tons",
+    "distance": "98304 miles",
+    "time": "6 years",
+    "volume": "3,276,800,000 cu. ft.",
+    "information": ""
+  },
+  "79": {
+    "weight": "4096000 tons",
+    "distance": "131072 miles",
+    "time": "8 years",
+    "volume": "3,932,160,000 cu. ft.",
+    "information": ""
+  },
+  "80": {
+    "weight": "4915200 tons",
+    "distance": "163840 miles",
+    "time": "10 years",
+    "volume": "4,915,200,000 cu. ft.",
+    "information": ""
+  },
+  "81": {
+    "weight": "6553600 tons",
+    "distance": "196608 miles",
+    "time": "12 years",
+    "volume": "6,553,600,000 cu. ft.",
+    "information": ""
+  },
+  "82": {
+    "weight": "8192000 tons",
+    "distance": "262144 miles",
+    "time": "16 years",
+    "volume": "7,864,320,000 cu. ft.",
+    "information": ""
+  },
+  "83": {
+    "weight": "9830400 tons",
+    "distance": "327680 miles",
+    "time": "20 years",
+    "volume": "9,830,400,000 cu. ft.",
+    "information": ""
+  },
+  "84": {
+    "weight": "13107200 tons",
+    "distance": "393216 miles",
+    "time": "24 years",
+    "volume": "13,107,200,000 cu. ft.",
+    "information": ""
+  },
+  "85": {
+    "weight": "16384000 tons",
+    "distance": "524288 miles",
+    "time": "32 years",
+    "volume": "15,728,640,000 cu. ft.",
+    "information": ""
+  },
+  "86": {
+    "weight": "19660800 tons",
+    "distance": "655360 miles",
+    "time": "40 years",
+    "volume": "19,660,800,000 cu. ft.",
+    "information": ""
+  },
+  "87": {
+    "weight": "26214400 tons",
+    "distance": "786432 miles",
+    "time": "48 years",
+    "volume": "26,214,400,000 cu. ft.",
+    "information": ""
+  },
+  "88": {
+    "weight": "32768000 tons",
+    "distance": "1048576 miles",
+    "time": "64 years",
+    "volume": "31,457,280,000 cu. ft.",
+    "information": ""
+  },
+  "89": {
+    "weight": "39321600 tons",
+    "distance": "1310720 miles",
+    "time": "80 years",
+    "volume": "39,321,600,000 cu. ft.",
+    "information": ""
+  },
+  "90": {
+    "weight": "52428800 tons",
+    "distance": "1572864 miles",
+    "time": "96 years",
+    "volume": "52,428,800,000 cu. ft.",
+    "information": ""
+  },
+  "91": {
+    "weight": "65536000 tons",
+    "distance": "2097152 miles",
+    "time": "128 years",
+    "volume": "62,914,560,000 cu. ft.",
+    "information": ""
+  },
+  "92": {
+    "weight": "78643200 tons",
+    "distance": "2621440 miles",
+    "time": "160 years",
+    "volume": "78,643,200,000 cu. ft.",
+    "information": ""
+  },
+  "93": {
+    "weight": "104857600 tons",
+    "distance": "3145728 miles",
+    "time": "192 years",
+    "volume": "104,857,600,000 cu. ft.",
+    "information": ""
+  },
+  "94": {
+    "weight": "131072000 tons",
+    "distance": "4194304 miles",
+    "time": "256 years",
+    "volume": "125,829,120,000 cu. ft.",
+    "information": ""
+  },
+  "95": {
+    "weight": "157286400 tons",
+    "distance": "5242880 miles",
+    "time": "320 years",
+    "volume": "157,286,400,000 cu. ft.",
+    "information": ""
+  },
+  "96": {
+    "weight": "209715200 tons",
+    "distance": "6291456 miles",
+    "time": "384 years",
+    "volume": "209,715,200,000 cu. ft.",
+    "information": ""
+  },
+  "97": {
+    "weight": "262144000 tons",
+    "distance": "8388608 miles",
+    "time": "512 years",
+    "volume": "251,658,240,000 cu. ft.",
+    "information": ""
+  },
+  "98": {
+    "weight": "314572800 tons",
+    "distance": "10485760 miles",
+    "time": "640 years",
+    "volume": "314,572,800,000 cu. ft.",
+    "information": ""
+  },
+  "99": {
+    "weight": "419430400 tons",
+    "distance": "12582912 miles",
+    "time": "768 years",
+    "volume": "419,430,400,000 cu. ft.",
+    "information": ""
+  },
+  "100": {
+    "weight": "524288000 tons",
+    "distance": "16777216 miles",
+    "time": "1024 years",
+    "volume": "503,316,480,000 cu. ft.",
+    "information": ""
+  }
 };
 
 UNDERGROUND.attributes = {
@@ -310,6 +917,17 @@ UNDERGROUND.attributeAbbreviations = {
   aura: "UNDERGROUND.Attribute.Aura.abbr",
 };
 
+UNDERGROUND.attributeBonus = {
+  4: 1,
+  8: 2,
+  12: 3,
+  15: 4,
+  18: 5,
+  20: 6,
+  21: 7,
+  22: 8,
+};
+
 UNDERGROUND.woundLevels = {
   ok: "UNDERGROUND.WoundLevel.OK.long",
   lw: "UNDERGROUND.WoundLevel.LW.long",
@@ -326,6 +944,83 @@ UNDERGROUND.woundLevelAbbreviations = {
   hw: "UNDERGROUND.WoundLevel.HW.abbr",
   in: "UNDERGROUND.WoundLevel.IN.abbr",
   kl: "UNDERGROUND.WoundLevel.KL.abbr",
+};
+
+UNDERGROUND.woundLevelValues = {
+  ok: 0,
+  lw: 1,
+  mw: 2,
+  hw: 3,
+  in: 4,
+  kl: 5,
+};
+
+UNDERGROUND.damage = {
+  "": "",
+  lw: "UNDERGROUND.WoundLevel.LW.abbr",
+  mw: "UNDERGROUND.WoundLevel.MW.abbr",
+  hw: "UNDERGROUND.WoundLevel.HW.abbr",
+  in: "UNDERGROUND.WoundLevel.IN.abbr",
+  kl: "UNDERGROUND.WoundLevel.KL.abbr",
+  stn: "UNDERGROUND.WoundLevel.STN.abbr",
+  ko: "UNDERGROUND.WoundLevel.KO.abbr",
+};
+
+UNDERGROUND.woundLevelAdded = {
+  ok: {
+    ok: "ok",
+    lw: "lw",
+    mw: "mw",
+    hw: "hw",
+    in: "in",
+    kl: "kl"
+  },
+  lw: {
+    ok: "lw",
+    lw: "mw",
+    mw: "hw",
+    hw: "in",
+    in: "kl",
+    kl: "kl"
+  },
+  mw: {
+    ok: "mw",
+    lw: "hw",
+    mw: "in",
+    hw: "kl",
+    in: "kl",
+    kl: "kl"
+  },
+  hw: {
+    ok: "hw",
+    lw: "in",
+    mw: "kl",
+    hw: "kl",
+    in: "kl",
+    kl: "kl"
+  },
+  in: {
+    ok: "in",
+    lw: "kl",
+    mw: "kl",
+    hw: "kl",
+    in: "kl",
+    kl: "kl"
+  }
+};
+
+UNDERGROUND.recover = {
+  lw: 3,
+  mw: 6,
+  hw: 9,
+  in: 12,
+};
+
+UNDERGROUND.recoverWoundLevel = {
+  lw: "ok",
+  mw: "lw",
+  hw: "mw",
+  in: "hw",
 };
 
 UNDERGROUND.psychoses = {
@@ -362,14 +1057,14 @@ UNDERGROUND.medicationSideEffects = {
 }
 
 UNDERGROUND.boostedHeightWeight = {
-  15: { height: "6'8", weight: "280 lbs." },
-  17: { height: "7'0", weight: "310 lbs." },
-  19: { height: "7'6", weight: "360 lbs." },
-  21: { height: "8'0", weight: "420 lbs." },
-  23: { height: "9'0", weight: "555 lbs." },
-  25: { height: "10'0", weight: "710 lbs." },
-  27: { height: "12'0", weight: "850 lbs." },
-  29: { height: "14'0", weight: "1200 lbs." },
+  15: { height: "6'8", weight: "280 lbs.", rating: -2 },
+  17: { height: "7'0", weight: "310 lbs.", rating: -1 },
+  19: { height: "7'6", weight: "360 lbs.", rating: -1 },
+  21: { height: "8'0", weight: "420 lbs.", rating: -1 },
+  23: { height: "9'0", weight: "555 lbs.", rating: -1 },
+  25: { height: "10'0", weight: "710 lbs.", rating: 0 },
+  27: { height: "12'0", weight: "850 lbs.", rating: 1 },
+  29: { height: "14'0", weight: "1200 lbs.", rating: 1 },
 };
 
 UNDERGROUND.enhancementCosts = {
@@ -469,8 +1164,8 @@ UNDERGROUND.weaponRates = Object.fromEntries([
   "", "1(3)", "1(2)", "1", "1/2", "1/3", "1/4", "1/5",
 ].map(k => [k, k]));
 UNDERGROUND.ammo = Object.fromEntries([
-  "", ".22", "9mm", "10mm", "12mm", ".50", "15mm", "20mm", "25mm", "30mm",
-  "FT", "Taser", "GL", "8 ga.", "10 ga.", "12 ga."
+  "", ".22", "9mm", "10mm", "12mm", "12.5mm", ".50", "15mm", "20mm", "25mm", "30mm",
+  "40mm", "50mm", "FT", "Taser", "GL", "8 ga.", "10 ga.", "12 ga.", "Bolt", "PA"
 ].map(k => [k, k]));
 
 UNDERGROUND.difficulty = {
@@ -491,6 +1186,22 @@ UNDERGROUND.difficultyReverse = Object.fromEntries(
     .entries(UNDERGROUND.difficulty)
     .map(([key, value]) => [value, key])
 );
+
+UNDERGROUND.difficultyTypes = {
+  "": "",
+  "pf": "Pass/Fail",
+  "standard": "Standard",
+  "ranged": "Ranged",
+  "melee": "Melee",
+  "handToHand": "Hand to Hand",
+  "penetration": "Penetration",
+  "difficulty": "Difficulty",
+};
+UNDERGROUND.difficultyVs = {
+  "": "Default",
+  "intellect": "Intellect",
+  "willpower": "Willpower",
+}
 
 UNDERGROUND.stressRecovery = {
   f: 1,
@@ -524,5 +1235,46 @@ UNDERGROUND.stressRecoveryMods = [
   {
     modifier: "+3",
     description: "Character spent the majority of the last 12 hours in an anxiety-filled setting (Los Angeles, on a battlefield, etc).",
+  },
+];
+
+UNDERGROUND.toHitMods = [
+  {
+    modifier: "+2",
+    description: "Attacker moved at jog SPD this Turn",
+  },
+  {
+    modifier: "+3",
+    description: "Attacker moved at run SPD this Turn",
+  },
+  {
+    modifier: "+3",
+    description: "Target is moving at run SPD this Turn",
+  },
+  {
+    modifier: "+6",
+    description: "Called Shot",
+  },
+  {
+    modifier: "-2",
+    description: "Blindside Bonus",
+  },
+  {
+    modifier: "+3",
+    description: "Natural Darkness",
+  },
+];
+
+UNDERGROUND.penetrationMods = [
+  {
+    modifier: "-6",
+    description: "Called Shot",
+  },
+];
+
+UNDERGROUND.recoveryMods = [
+  {
+    modifier: "-3",
+    description: "Medical Treatment",
   },
 ];

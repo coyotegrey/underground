@@ -15,7 +15,9 @@
       "MW": { "long": "Medium Wound", "abbr": "mw" },
       "HW": { "long": "Heavy Wound", "abbr": "hw" },
       "IN": { "long": "Incapacitated", "abbr": "in" },
-      "KL": { "long": "Killed", "abbr": "kl" }
+      "KL": { "long": "Killed", "abbr": "kl" },
+      "STN": { "long": "Stun", "abbr": "stn" },
+      "KO": { "long": "Knockout", "abbr": "ko" }
     },
     "Psychosis": {
       "Catatonia": "Catatonia",
@@ -98,7 +100,9 @@
       "OnlyOneUnit": "Only one Unit is allowed.",
       "OnlyOneArchetype": "Only one Archetype is allowed.",
       "DuplicateSkill": "Only one of each skill is allowed.",
-      "CareerUnitRequired": "Unit required to roll for military career."
+      "CareerUnitRequired": "Unit required to roll for military career.",
+      "BeyondRange": "Target is beyond long range.",
+      "AmmoReload": "Not enough ammo."
     },
 
     "Tab": {
@@ -109,6 +113,7 @@
       "background": "Background",
       "details": "Details",
       "bonusLimit": "Bonus/Limitation",
+      "modifiers": "Modifiers",
       "effects": "Effects",
       "main": "Main",
       "secondary": "Secondary"
@@ -118,10 +123,16 @@
       "Dead": "Dead",
       "Stunned": "Stunned",
       "Unconscious": "Unconscious",
-      "Evading": "Evading"
+      "Evading": "Evading",
+      "Recoil": "Recoil",
+      "Invisible": "Invisible"
     },
 
     "Settings": {
+      "HighStrWeapons": {
+        "Name": "Usable High Strength Weapons",
+        "Hint": "From Fully Strapped Always Packed page 80. Allow characters to use weapons up to 2 STR points higher than their STR."
+      },
       "FirmsPack": {
         "Name": "Firms Pack",
         "Hint": "The compendium pack used for conflict firms."
@@ -160,7 +171,8 @@
       "enhancement": "Enhancement",
       "gear": "Gear",
       "weapon": "Weapon",
-      "armor": "Armor"
+      "armor": "Armor",
+      "ammo": "Ammo"
     }
   }
 }

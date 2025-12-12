@@ -10,51 +10,56 @@
     <div class="flexcol flex2">
       <label for="system.skill">{{ localize "Skill" }}</label>
       <select name="system.skill">
-        {{selectOptions skills selected=system.skill}}
+        {{selectOptions skills selected=system.skill localize=true}}
       </select>
     </div>
 
     <div class="flexcol">
-      <label for="system.strength">{{ localize "UNDERGROUND.Attribute.Strength.long" }}</label>
+      <label for="system.strength">{{ localize "UNDERGROUND.Attribute.Strength.abbr" }}</label>
       <input name="system.strength" type="number" value="{{system.strength}}" placeholder="0" />
     </div>
 
     <div class="flexcol">
-      <label for="system.resilience">{{ localize "UNDERGROUND.Attribute.Resilience.long" }}</label>
+      <label for="system.resilience">{{ localize "UNDERGROUND.Attribute.Resilience.abbr" }}</label>
       <input name="system.resilience" type="number" value="{{system.resilience}}" placeholder="0" />
     </div>
   </div>
 
   <div class="flexrow">
     <div class="flexcol flex0">
-      <label for="system.accuracy">{{ localize "Accuracy" }}</label>
-      <input name="system.accuracy" type="number" value="{{system.accuracy}}" placeholder="0" />
+      <label for="system.accuracy.base">{{ localize "ACC" }}</label>
+      <input name="system.accuracy.base" type="number" value="{{system.accuracy.base}}" placeholder="0" />
     </div>
 
     <div class="flexcol flex0">
-      <label for="system.penetration">{{ localize "Penetration" }}</label>
-      <input name="system.penetration" type="number" value="{{system.penetration}}" placeholder="1" />
+      <label for="system.penetration.base">{{ localize "PEN" }}</label>
+      <input name="system.penetration.base" type="number" value="{{system.penetration.base}}" placeholder="1" />
     </div>
 
     <div class="flexcol">
       <div class="label">{{ localize "Damage" }}</div>
       <div class="flexrow tight">
         <select class="abbr" name="system.damage.d">
-          {{selectOptions @root.config.woundLevelAbbreviations selected=system.damage.d localize=true}}
+          {{selectOptions @root.config.damage selected=system.damage.d localize=true}}
         </select>
         <div class="flex0">/</div>
         <select class="abbr" name="system.damage.c">
-          {{selectOptions @root.config.woundLevelAbbreviations selected=system.damage.c localize=true}}
+          {{selectOptions @root.config.damage selected=system.damage.c localize=true}}
         </select>
         <div class="flex0">/</div>
         <select class="abbr" name="system.damage.b">
-          {{selectOptions @root.config.woundLevelAbbreviations selected=system.damage.b localize=true}}
+          {{selectOptions @root.config.damage selected=system.damage.b localize=true}}
         </select>
         <div class="flex0">/</div>
         <select class="abbr" name="system.damage.a">
-          {{selectOptions @root.config.woundLevelAbbreviations selected=system.damage.a localize=true}}
+          {{selectOptions @root.config.damage selected=system.damage.a localize=true}}
         </select>
       </div>
+    </div>
+
+    <div class="flexcol flex0">
+      <label for="system.blast.base">{{ localize "Blast" }}</label>
+      <input name="system.blast.base" type="number" value="{{system.blast.base}}" />
     </div>
   </div>
 
@@ -78,6 +83,14 @@
           {{selectOptions @root.config.ammo selected=system.ammo.type}}
         </select>
       </div>
+    </div>
+
+    <div class="flexcol">
+      <div class="label">+1</div>
+      <label class="switch">
+        <input name="system.ammo.plusOne" type="checkbox" {{ checked system.ammo.plusOne }} />
+        <span class="slider"></span>
+      </label>
     </div>
 
     <div class="flexcol">

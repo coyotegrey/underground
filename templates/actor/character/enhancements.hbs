@@ -1,6 +1,8 @@
 <section class="enhancements tab {{tab.cssClass}}" data-group="primary" data-tab="enhancements">
   <div class="flexrow">
     <div></div>
+    <button type="button" class="icon fas fa-square-plus flex0" data-action="create" data-type="enhancement"
+      data-tooltip="{{ localize "Create" }}" />
     {{#if sortEnhancementsAlpha}}
       <button type="button" class="icon fa-solid fa-arrow-down-wide-short flex0" data-action="enhancementSortToggle" 
         data-tooltip="{{localize "Sort by Rating"}}" />
@@ -11,27 +13,102 @@
   </div>
 
   <div class="wrapper">
+    <div class="enhancement grid header">
+      <div></div>
+      <div>{{ localize "Rating" }}</div>
+      <div>{{ localize "Pen" }}</div>
+      <div>{{ localize "Effect" }}</div>
+      <div>{{ localize "Stress" }}</div>
+      <div>{{ localize "Bon" }}</div>
+      <div>{{ localize "Lim" }}</div>
+    </div>
     {{#each enhancements as |item id|}}
-      <div class="enhancement unmask">
+      <div class="item enhancement unmask" draggable="true" data-item-id="{{item._id}}">
         <a data-action="edit" data-item-id="{{item._id}}" 
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}">{{item.name}}</a>
-        <button type="button" class="rollable icon"
-          data-action="roll"
-          data-roll="{{item.system.rating.total}}"
-          data-label="{{item.name}} Challenge" 
-          title="{{item.name}} {{item.system.rating.total}}" 
-          >{{item.system.rating.total}}</button>
-        {{#if item.system.stress.continuous}}
-          <div class="flexrow tight number">
-            <i class="fa-solid fa-bolt flex0"></i>
-            <div>{{item.system.stress.total}} (C)</div>
-          </div>
+        {{#if item.system.challenge}}
+          <button type="button" class="rollable icon"
+            data-action="roll"
+            {{#if (equal item.system.challenge "standard")}}
+              data-type="standard"
+            {{/if}}
+            {{#if (equal item.system.challenge "handToHand")}}
+              data-roll="{{@root.system.combat.punch.rating}}"
+              data-tooltip="{{item.name}} {{@root.system.combat.punch.rating}}"
+            {{else}}
+              data-roll="{{item.system.rating.total}}"
+              data-tooltip="{{item.name}} {{item.system.rating.total}}"
+            {{/if}}
+            data-label="{{item.name}} Challenge" 
+            data-difficulty-type="{{item.system.challenge}}"
+            {{#if item.system.challengeVs}}
+              data-difficulty-subtype="{{item.system.challengeVs}}"
+            {{/if}}
+            data-modifiers="{{item.system.modifierGroup}}"
+            {{#if item.system.damage.d}}
+              data-penetration="{{item.system.rating.total}}"
+              data-penetration-label="{{item.name}} {{ localize "Penetration Challenge" }}" 
+              data-penetration-tooltip="<div class='abbr'>{{item.system.damage.d}}/{{item.system.damage.c}}/{{item.system.damage.b}}/{{item.system.damage.a}}</div>"
+              data-damage="{{item.system.damage.d}}/{{item.system.damage.c}}/{{item.system.damage.b}}/{{item.system.damage.a}}"
+            {{/if}}
+            data-actor-id="{{@root.source._id}}"
+            data-item-id="{{item._id}}" 
+            >{{#if (equal item.system.challenge "handToHand")}}{{@root.system.combat.punch.rating}}{{else}}{{item.system.rating.total}}{{/if}}</button>
         {{else}}
-        <a class="flexrow tight number" data-tooltip="{{ localize "Add Stress" }}" data-action="addStress" 
-          data-value="{{item.system.stress.total}}">
-          <i class="fa-solid fa-bolt flex0"></i>
-          <div>{{item.system.stress.total}}</div>
-        </a>
+          <div class="number flex0">
+            {{item.system.rating.total}}
+            {{#if item.system.boostedAttribute}}
+              ({{modifier item.system.attributeBonus}})
+            {{/if}}
+          </div>
+        {{/if}}
+        {{#if item.system.damage.d}}
+          <button type="button" class="rollable icon"
+            data-action="roll"
+            data-type="standard"
+            data-roll="{{item.system.rating.total}}"
+            data-label="{{item.name}} {{ localize "Penetration Challenge" }}" 
+            data-difficulty-type="penetration"
+            {{#if item.system.willpower}}
+              data-difficulty-subtype="will"
+            {{/if}}
+            data-damage="{{item.system.damage.d}}/{{item.system.damage.c}}/{{item.system.damage.b}}/{{item.system.damage.a}}"
+            data-tooltip="<div class='abbr'>{{item.system.damage.d}}/{{item.system.damage.c}}/{{item.system.damage.b}}/{{item.system.damage.a}}</div>"
+            data-actor-id="{{@root.source._id}}"
+            >{{item.system.rating.total}}</button>
+        {{else}}
+          <div></div>
+        {{/if}}
+        <div>
+          {{#if item.system.armor}}
+            <i class="fa-solid fa-shield" data-tooltip="{{ localize "Armor" }}"></i>
+          {{/if}}
+          {{#if item.system.duration}}
+            {{#with (lookup @root.config.benchmarks item.system.rating.total) }}{{time}}{{/with}}
+          {{/if}}
+          {{#if item.system.reducedFatigue}}
+            {{#with (lookup @root.config.benchmarks @root.system.movement.fatigue) }}{{time}}{{/with}}
+          {{/if}}
+          {{#if item.system.regeneration}}
+            {{#with (lookup @root.config.benchmarks @root.system.recovery) }}{{time}}{{/with}}
+          {{/if}}
+          {{#if item.system.ranged includeZero=true}}
+            {{#with (lookup @root.config.benchmarks item.system.rating.ranged) }}{{distance}}{{/with}}
+          {{/if}}
+          {{#if system.multiple}}{{multiple system.rating.total}}{{/if}}
+        </div>
+        {{#if item.system.stress.continuous}}
+          <div class="number">{{item.system.stress.total}} (C)</div>
+        {{else}}
+          {{#if item.system.stress.total}}
+            <button type="button" class="icon" 
+              data-tooltip="{{ localize "Add Stress" }}" 
+              data-action="addStress" 
+              data-value="{{item.system.stress.total}}"
+              >{{item.system.stress.total}}</button>
+          {{else}}
+            <div>0</div>
+          {{/if}}
         {{/if}}
         {{#if item.system.bonusSelected}}
           <div class="number" data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedBonus}}">

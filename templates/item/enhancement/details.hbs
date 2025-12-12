@@ -12,14 +12,14 @@
         <label for="system.rating.surgery">{{ localize "Surgery" }}</label>
         <div class="flexrow">
           <a class="flex0"
-            data-action="install" data-roll="{{surgeonRating}}"
+            data-action="roll" data-roll="{{surgeonRating}}"
             data-label="{{document.name}} Install Challenge"
             data-difficulty="4"
             data-difficulty-label="{{ lookup @root.config.difficultyReverse 4 }} (4)"
             data-type="standard"
             data-fumble="{{ localize "Genetic Accident" }}"
             data-update="system.rating.surgery"
-            data-id="{{source._id}}"
+            data-item-id="{{source._id}}"
             data-actor-id="{{actorId}}"
             data-tooltip="{{localize "Install Enhancement"}} ({{surgeonRating}})"
             ><i class="fa-solid fa-user-doctor"></i></a>
@@ -38,6 +38,13 @@
         <label for="system.rating.total">{{ localize "Total" }}</label>
         <div class="flexrow"><input name="system.rating.total" type="number" value="{{system.rating.total}}" disabled /></div>
       </div>
+
+      {{!-- {{#if system.boostedAttribute}}
+        <div class="flexcol">
+          <label for="system.attributeBonus">{{ localize "Bonus" }}</label>
+          <div class="flexrow"><input name="system.attributeBonus" type="number" value="{{system.attributeBonus}}" disabled /></div>
+        </div>
+      {{/if}} --}}
     </div>
   </fieldset>
 
@@ -54,13 +61,13 @@
         <label for="system.stress.reconditioning">{{ localize "Reconditioning" }}</label>
         <div class="flexrow">
           <a class="flex0"
-            data-action="recondition" data-roll="{{counselorRating}}"
+            data-action="roll" data-roll="{{counselorRating}}"
             data-label="{{document.name}} Reconditioning Challenge"
             data-difficulty="9"
             data-difficulty-label="{{ lookup @root.config.difficultyReverse 9 }} (9)"
             data-type="standard"
             data-update="system.stress.reconditioning"
-            data-id="{{source._id}}"
+            data-item-id="{{source._id}}"
             data-actor-id="{{actorId}}"
             data-tooltip="{{localize "Reconditioning"}} ({{counselorRating}})"
             ><i class="fa-solid fa-brain"></i></a>
@@ -82,14 +89,14 @@
 
     <div class="flexrow">
       {{#if system.bonus}}
-        <div class="flexcol">
+        <div class="flexcol flex0">
           <label for="system.bonusSelected">{{ localize "Bonus" }}</label>
           <input name="system.bonusSelected" type="checkbox" {{ checked system.bonusSelected }} />
         </div>
       {{/if}}
 
       {{#if system.limitation}}
-        <div class="flexcol">
+        <div class="flexcol flex0">
           <label for="system.limitationSelected">{{ localize "Limitation" }}</label>
           <input name="system.limitationSelected" type="checkbox" {{ checked system.limitationSelected }} />
         </div>

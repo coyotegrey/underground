@@ -1,8 +1,15 @@
 <aside>
-  <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+  <img src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img" />
 
   <div class="flexrow">
     <div class="flexcol">
+      <label class="number" for="system.attributes.resilience.armor">{{ localize "Armor" }}</label>
+      <input type="number" name="system.attributes.resilience.armor"
+        data-tooltip="{{ attributeTooltip (localize "Armor") armorBreakdown }}" 
+        disabled value="{{system.attributes.resilience.armor}}" />
+    </div>
+
+    <div class="flexcol flex2">
       <label class="number" for="system.combat.initiative.total">{{ localize "Initiative" }}</label>
       <input type="number" name="system.combat.initiative.total"
         data-tooltip="{{ attributeTooltip (localize "Initiative") initiativeBreakdown }}" 
@@ -11,7 +18,7 @@
 
     <div class="flexcol flex0">
       <div class="label number">&nbsp;</div>
-      <button type="button" class="icon fa-solid fa-dice" data-action="initiative" 
+      <button type="button" class="icon fa-solid fa-dice-d10" data-action="initiative" 
         data-tooltip="{{localize "Roll Initiative"}}" />
     </div>
   </div>
@@ -24,13 +31,48 @@
       </select>
     </div>
 
-    {{#unless (equal system.woundLevel "ok") }}
+    {{#unless stunned }}
       <div class="flexcol flex0">
         <div class="label number">&nbsp;</div>
-        <button type="button" class="icon fa-solid fa-kit-medical" data-action="recovery" 
-          data-tooltip="{{localize "Recovery"}}" />
+        <button type="button" class="icon fa-solid fa-bolt" data-action="roll" 
+          data-roll="{{system.attributes.resilience.total}}"
+          data-label="{{document.name}} Stun Challenge"
+          data-difficulty="0"
+          data-difficulty-label="{{ lookup @root.config.difficultyReverse 0 }} (0)"
+          data-fail-update="stunned"
+          data-actor-id="{{source._id}}"
+          data-tooltip="{{localize "Resist Stun"}} ({{system.attributes.resilience.total}})" />
       </div>
     {{/unless}}
+
+    {{#unless unconscious }}
+      <div class="flexcol flex0">
+        <div class="label number">&nbsp;</div>
+        <button type="button" class="icon fa-solid fa-face-eyes-xmarks" data-action="roll" 
+          data-roll="{{system.attributes.resilience.total}}"
+          data-label="{{document.name}} Knockout Challenge"
+          data-difficulty="3"
+          data-difficulty-label="{{ lookup @root.config.difficultyReverse 3 }} (3)"
+          data-fail-update="unconscious"
+          data-actor-id="{{source._id}}"
+          data-tooltip="{{localize "Resist Knockout"}} ({{system.attributes.resilience.total}})" />
+      </div>
+    {{/unless}}
+
+    {{#if wounded }}
+      <div class="flexcol flex0">
+        <div class="label number">&nbsp;</div>
+        <button type="button" class="icon fa-solid fa-kit-medical" data-action="roll" 
+          data-roll="{{system.attributes.resilience.total}}"
+          data-label="{{document.name}} {{localize "Recover from"}} {{ localize (lookup config.woundLevels system.woundLevel) }}"
+          data-difficulty="{{recoverDifficulty}}"
+          data-difficulty-label="{{ lookup @root.config.difficultyReverse recoverDifficulty }} ({{recoverDifficulty}})"
+          data-modifiers="recoveryMods"
+          data-update="recover"
+          data-actor-id="{{source._id}}"
+          data-tooltip="{{localize "Recover from"}} {{ localize (lookup config.woundLevels system.woundLevel) }} ({{system.attributes.resilience.total}} / every {{#with (lookup @root.config.benchmarks system.recovery) }}{{time}}{{/with}})" />
+      </div>
+    {{/if}}
   </div>
 
   {{#if boosted}}
@@ -51,19 +93,20 @@
       {{#unless (less system.resources.stress.value system.resources.stress.max) }}
         <div class="flexcol flex0">
           <div class="label">&nbsp;</div>
-          <button type="button" class="icon fa-solid fa-face-angry" data-action="stressControl" 
+          <button type="button" class="icon fa-solid fa-triangle-exclamation" data-action="roll" 
             data-roll="{{system.attributes.willpower.total}}"
             data-label="{{document.name}} Stress Control Challenge"
             data-difficulty="3"
             data-difficulty-label="{{ lookup @root.config.difficultyReverse 3 }} (3)"
-            data-tooltip="{{localize "Control Stress"}} ({{system.attributes.willpower.total}})" />
+            data-tooltip="{{localize "Control Stress"}} ({{system.attributes.willpower.total}})" 
+            data-actor-id="{{source._id}}" />
         </div>
       {{/unless}}
 
       {{#if (greater system.resources.stress.value 0) }}
         <div class="flexcol flex0">
           <div class="label">&nbsp;</div>
-          <button type="button" class="icon fa-solid fa-face-smile" data-action="stressRecovery" 
+          <button type="button" class="icon fa-solid fa-face-smile" data-action="roll" 
             data-roll="{{system.attributes.willpower.total}}"
             data-label="{{document.name}} Stress Recovery Challenge"
             data-difficulty="0"
@@ -82,7 +125,7 @@
         <label for="system.career.psychosis">{{ localize "Psychosis" }}</label>
         <select name="system.career.psychosis" 
           data-tooltip="{{ localize "Suggested:" }} {{ localize (lookup @root.config.psychoses system.career.suggestedPsychosis) }}">
-          {{selectOptions @root.config.psychoses selected=system.career.psychosis localize=true}}
+          {{selectOptions @root.psychoses selected=system.career.psychosis localize=true}}
         </select>
       </div>
     </div>
@@ -97,7 +140,7 @@
 
       <div class="flexcol flex0">
         <div class="label">&nbsp;</div>
-        <button type="button" class="icon fa-solid fa-capsules" data-action="medication"
+        <button type="button" class="icon fa-solid fa-capsules" data-action="roll"
           data-roll="{{system.attributes.willpower.total}}"
           data-label="{{document.name}} Anti-Stress Medication Challenge"
           data-difficulty="0"
@@ -134,7 +177,8 @@
     <div class="flexcol">
       <label class="number" for="system.movement.top">{{ localize "Top" }}</label>
       <input type="number" name="system.movement.top"
-        data-tooltip="{{#with (lookup @root.config.benchmarks system.movement.top) }}{{distance}}{{/with}}" 
+        data-tooltip="{{#with (lookup @root.config.benchmarks system.movement.top) }}{{distance}}{{/with}} for 
+          {{#with (lookup @root.config.benchmarks system.movement.fatigue) }}{{time}}{{/with}}" 
         disabled value="{{system.movement.top}}" />
     </div>
   </div>

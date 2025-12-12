@@ -1,9 +1,11 @@
-<div>
-  <div class="flexrow">
-    <div class="flexcol">
-      <label for="name">{{ localize "Name" }}</label>
-      <input name="name" type="text" value="{{document.name}}" placeholder="Name" />
-    </div>
+<div class="wrapper">
+  <div class="flexcol">
+    <label for="name">{{ localize "Name" }}</label>
+    <input name="name" type="text" value="{{document.name}}" placeholder="Name" />
+  </div>
+
+  <fieldset>
+    <legend>{{ localize "Enhancement Details" }}</legend>
 
     <div class="flexcol">
       <label for="system.psychosis">{{ localize "Psychosis" }}</label>
@@ -11,32 +13,157 @@
         {{selectOptions @root.config.psychoses selected=system.psychosis localize=true}}
       </select>
     </div>
-  </div>
 
-  <div class="flexrow">
-    <div class="flexcol">
-      <label for="system.cost.base">{{ localize "Base Cost" }}</label>
-      <input name="system.cost.base" type="number" value="{{system.cost.base}}" placeholder="5" />
+    <div class="flexrow">
+      <div class="flexcol">
+        <label for="system.cost.base">{{ localize "Base Cost" }}</label>
+        <input name="system.cost.base" type="number" value="{{system.cost.base}}" placeholder="5" />
+      </div>
+
+      <div class="flexcol">
+        <label for="system.potency">{{ localize "Potency" }}</label>
+        <input name="system.potency" type="number" value="{{system.potency}}" placeholder="1" />
+      </div>
+
+      <div class="flexcol">
+        <label for="system.max">{{ localize "Max" }}</label>
+        <input name="system.max" type="number" value="{{system.max}}" placeholder="1" />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.stress.rating">{{ localize "Stress" }}</label>
+        <input name="system.stress.rating" type="number" value="{{system.stress.rating}}" placeholder="4" />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.stress.continuous">{{ localize "Continuous" }}</label>
+        <input name="system.stress.continuous" type="checkbox" {{ checked system.stress.continuous }} />
+      </div>
     </div>
 
-    <div class="flexcol">
-      <label for="system.potency">{{ localize "Potency" }}</label>
-      <input name="system.potency" type="number" value="{{system.potency}}" placeholder="1" />
-    </div>
+    <div class="flexrow">
+      <div class="flexcol">
+        <label for="system.challenge">{{ localize "Challenge" }}</label>
+        <select name="system.challenge">
+          {{selectOptions @root.config.difficultyTypes selected=system.challenge localize=true}}
+        </select>
+      </div>
 
-    <div class="flexcol">
-      <label for="system.max">{{ localize "Max" }}</label>
-      <input name="system.max" type="number" value="{{system.max}}" placeholder="1" />
+      <div class="flexcol">
+        <label for="system.challengeVs">{{ localize "Versus" }}</label>
+        <select name="system.challengeVs">
+          {{selectOptions @root.config.difficultyVs selected=system.challengeVs localize=true}}
+        </select>
+      </div>
     </div>
+  </fieldset>
 
+  <fieldset>
+    <legend>{{ localize "Enhancement Properties" }}</legend>
+
+    <div class="flexrow">
+      <div class="flexcol flex0">
+        <label for="system.armor">{{ localize "Armor" }}</label>
+        <input name="system.armor" type="checkbox" {{ checked system.armor }} />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.difficulty">{{ localize "Difficulty" }}</label>
+        <input name="system.difficulty" type="checkbox" {{ checked system.difficulty }} />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.duration">{{ localize "Duration" }}</label>
+        <input name="system.duration" type="checkbox" {{ checked system.duration }} />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.multiple">{{ localize "Multiple" }}</label>
+        <input name="system.multiple" type="checkbox" {{ checked system.multiple }} />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ localize "Range" }}</legend>
     <div class="flexcol flex0">
-      <label for="system.stress.rating">{{ localize "Stress" }}</label>
-      <input name="system.stress.rating" type="number" value="{{system.stress.rating}}" placeholder="4" />
+      <label for="system.ranged">{{ localize "Ranged" }}</label>
+      <input name="system.ranged" type="number" value="{{system.ranged}}" />
     </div>
+  </fieldset>
 
-    <div class="flexcol flex0">
-      <label for="system.stress.continuous">{{ localize "Continuous" }}</label>
-      <input name="system.stress.continuous" type="checkbox" {{ checked system.stress.continuous }} />
+  <fieldset>
+    <legend>{{ localize "Damage" }}</legend>
+    <div class="flexrow">
+      <div class="flexcol">
+        <div class="label">{{ localize "Damage" }}</div>
+        <div class="flexrow tight">
+          <select class="abbr" name="system.damage.d">
+            {{selectOptions @root.config.damage selected=system.damage.d localize=true}}
+          </select>
+          <div class="flex0">/</div>
+          <select class="abbr" name="system.damage.c">
+            {{selectOptions @root.config.damage selected=system.damage.c localize=true}}
+          </select>
+          <div class="flex0">/</div>
+          <select class="abbr" name="system.damage.b">
+            {{selectOptions @root.config.damage selected=system.damage.b localize=true}}
+          </select>
+          <div class="flex0">/</div>
+          <select class="abbr" name="system.damage.a">
+            {{selectOptions @root.config.damage selected=system.damage.a localize=true}}
+          </select>
+        </div>
+      </div>
     </div>
-  </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ localize "Effect" }}</legend>
+
+    <div class="flexcol">
+      <label for="system.effect">{{ localize "Effect" }}</label>
+      <select name="system.effect">
+        {{selectOptions @root.effectList selected=system.effect}}
+      </select>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ localize "Special Enhancements" }}</legend>
+
+    <div class="flexrow">
+      <div class="flexcol flex0">
+        <label for="system.boostedAttribute">{{ localize "Attribute" }}</label>
+        <select name="system.boostedAttribute">
+          {{selectOptions @root.attributes selected=system.boostedAttribute localize=true}}
+        </select>
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.adrenalineSurge">{{ localize "Adrenaline Surge" }}</label>
+        <input name="system.adrenalineSurge" type="checkbox" {{ checked system.adrenalineSurge }} />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.painDampener">{{ localize "Pain Dampener" }}</label>
+        <input name="system.painDampener" type="checkbox" {{ checked system.painDampener }} />
+      </div>
+      
+      <div class="flexcol flex0">
+        <label for="system.reducedFatigue">{{ localize "Reduced Fatigue" }}</label>
+        <input name="system.reducedFatigue" type="checkbox" {{ checked system.reducedFatigue }} />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.regeneration">{{ localize "Regeneration" }}</label>
+        <input name="system.regeneration" type="checkbox" {{ checked system.regeneration }} />
+      </div>
+
+      <div class="flexcol flex0">
+        <label for="system.sizeReduction">{{ localize "Size Reduction" }}</label>
+        <input name="system.sizeReduction" type="checkbox" {{ checked system.sizeReduction }} />
+      </div>
+    </div>
+  </fieldset>
 </div>

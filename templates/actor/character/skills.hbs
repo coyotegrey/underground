@@ -23,7 +23,7 @@
         <div class="skill {{#if item.system.skilled}}skilled{{/if}}">
           <div class="flexrow">
             <div class="flexrow">
-              <a class="flex0" title="{{ localize "Edit" }}" 
+              <a class="flex0"
                   data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
               <div class="tag flex0">
                 {{ localize (lookup @root.config.attributeAbbreviations item.system.attribute) }}
@@ -33,22 +33,26 @@
               <button type="button" class="rollable icon"
                 data-action="roll"
                 data-roll="{{item.system.rating}}"
+                data-skill="{{item.name}}"
                 data-label="{{item.name}}{{#unless item.system.skilled}} (unskilled){{/unless}} Challenge" 
-                title="{{item.system.name}} {{item.system.rating}}" 
+                data-tooltip="{{item.system.name}} {{item.system.rating}}" 
+                data-actor-id="{{@root.source._id}}"
                 >{{item.system.rating}}</button>
             {{/unless}}
           </div>
           <div class="specialties">
             {{#if displaySpecialties}}
               {{#each item.system.specialties}}
-                {{#if this.active}}
+                {{#if (or this.active @root.displayFullSkills)}}
                   <div class="flexrow specialty{{#if this.specialized}} specialized{{/if}}{{#if this.unskilledRoll}} unskilled{{/if}}">
                     <div>{{this.name}}</div>
                     <button type="button" class="rollable icon"
                       data-action="roll"
                       data-roll="{{this.rating}}"
+                      data-skill="{{this.name}}"
                       data-label="{{this.name}}{{#if this.unskilledRoll}} (unskilled){{/if}} Challenge" 
-                      title="{{this.name}} {{this.rating}}" 
+                      data-tooltip="{{this.name}} {{this.rating}}" 
+                      data-actor-id="{{@root.source._id}}"
                       >{{this.rating}}</button>
                   </div>
                 {{/if}}

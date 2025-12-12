@@ -3,7 +3,7 @@
     <div class="flexcol">
       <label for="system.concept.age">{{ localize "Age" }}</label>
       <input name="system.concept.age" type="text" 
-        value="{{system.concept.age}}" placeholder="Based on Military service" />
+        value="{{system.concept.age}}" />
     </div>
 
     <div class="flexcol">
@@ -41,14 +41,14 @@
 
       <ol>
         {{#each traits as |item id|}}
-          <li class="flexrow">
+          <li class="flexrow unmask">
             <div class="flexrow">
               <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
               {{#if item.system.limiting}}
                 <div class="flex0 tag">limiting</div>
               {{/if}}
             </div>
-            <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{item._id}}"><i class="fas fa-trash"></i></a>
+            <a class="flex0 mask" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{item._id}}"><i class="fas fa-trash"></i></a>
           </li>
         {{/each}}
       </ol>
@@ -64,14 +64,14 @@
 
       <ol>
         {{#each codes as |item id|}}
-          <li class="flexrow">
+          <li class="flexrow unmask">
             <div class="flexrow">
               <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
               {{#if item.system.limiting}}
                 <div class="flex0 tag">limiting</div>
               {{/if}}
             </div>
-            <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{item._id}}"><i class="fas fa-trash"></i></a>
+            <a class="flex0 mask" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{item._id}}"><i class="fas fa-trash"></i></a>
           </li>
         {{/each}}
       </ol>
@@ -98,6 +98,8 @@
             <div class="input">{{{system.archetype.system.boons}}}</div>
           </div>
 
+          <a class="mask flex0" title="{{ localize "Edit" }}"
+              data-action="edit" data-item-id="{{system.archetype._id}}"><i class="fas fa-edit"></i></a>
           <a class="mask flex0" title="{{ localize "Delete" }}"
               data-action="delete" data-item-id="{{system.archetype._id}}"><i class="fas fa-trash"></i></a>
         {{else}}

@@ -1,0 +1,13 @@
+<div class="flexrow loose">
+  <img src="{{token.texture.baseTexture.resource.src}}" alt="{{token.name}}" width="32" class="flex0" />
+  <div>{{token.name}}</div>
+  <div class="flex0">
+    <button type="button" disabled>
+      {{#if target}}
+        <i class="fa-solid fa-bullseye"></i>
+      {{else}}
+        <i class="fa-solid fa-hexagon-image"></i>
+      {{/if}}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+<div class="chat-card">
+  <div>{{actor.name}}'s Wound Level increases from {{ localize oldWound }} 
+    to {{ localize newWound }}.</div>
+  <button type="button" 
+    data-tooltip="{{ localize "Add Stress" }}" 
+    data-action="addStress" 
+    data-value="1"
+    data-actor-id="{{token.id}}"
+    ><i class="fa-solid fa-bolt"></i> {{ localize "Add Stress" }}</button>
+  {{#if stun}}
+    <button type="button" 
+      data-action="roll"
+      data-roll="{{actor.system.attributes.resilience.total}}"
+      data-label="{{actor.name}} Stun Challenge"
+      data-difficulty="0"
+      data-difficulty-label="{{ lookup @root.config.difficultyReverse 0 }} (0)"
+      data-fail-update="stunned"
+      data-actor-id="{{actor._id}}"
+      data-tooltip="{{localize "Resist Stun"}} ({{actor.system.attributes.resilience.total}})"
+      ><i class="fa-solid fa-burst"></i> {{ localize "Resist Stun" }}</button>
+  {{/if}}
+</div>
