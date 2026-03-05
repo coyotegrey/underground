@@ -1,8 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Limelight&family=Sedgwick+Ave+Display&display=swap');
 
-.theme-light .underground.sheet,
-.theme-light .underground.sheet * {
+.theme-light .underground.sheet {
   --background: #d8d6cc;
+}
+
+body.theme-dark .underground.sheet input[type="checkbox"] {
+  --checkbox-checked-color: var(--user-color);
 }
 
 aside#tooltip {
@@ -14,7 +17,7 @@ aside#tooltip img {
 }
 
 .underground.actor {
-  background: var(--background);
+  background: color-mix(in srgb, var(--user-color) 10%, var(--background));
 }
 
 .underground.sheet nav.tabs [data-tab].active, 
@@ -28,7 +31,7 @@ aside#tooltip img {
 }
 
 .underground.sheet {
-  border: solid 1px var(--background);
+  border: solid 2px var(--user-color);
   border-radius: 10px;
   background: unset;
 }
@@ -104,6 +107,11 @@ fieldset:disabled {
   opacity: 0.5;
 }
 
+.underground.sheet .window-content aside input:not(:disabled),
+.underground.sheet .window-content aside select:not(:disabled) {
+  background: color-mix(in srgb, var(--input-background-color) 50%, var(--user-color));
+}
+
 .underground.sheet .window-content input.discover,
 .underground.sheet .window-content select.discover {
   background: none;
@@ -121,10 +129,21 @@ fieldset:disabled {
   grid-row: 1 / span 3;
 }
 .underground.actor aside {
-  background: color-mix(in srgb, var(--user-color) 50%, #000d)
+  background: color-mix(in srgb, var(--user-color) 10%, #0000);
+  background: linear-gradient(
+    to bottom, 
+    color-mix(in srgb, var(--user-color) 5%, #0000), 
+    color-mix(in srgb, var(--user-color) 20%, #0000)
+  );
+  border-right: solid 1px var(--user-color);
+}
+.underground.actor aside *:not(input):not(select) {
+  color: color-mix(in srgb, var(--color-text-primary) 50%, var(--user-color));
 }
 .underground.actor aside > img {
-  border-bottom: solid 1px black;
+  border-bottom: 1px solid black;
+  margin-bottom: 20px;
+  background: var(--background);
   width: 100%;
   min-height: 50px;
 }
@@ -181,7 +200,7 @@ fieldset:disabled {
 }
 
 .underground.sheet .prosemirror menu, prose-mirror menu {
-  gap: 2px;
+  gap: 0;
 }
 
 .underground.sheet label,
@@ -374,7 +393,7 @@ aside#tooltip .label {
   margin: 5px;
   padding: 0;
   height: auto;
-  text-shadow: rgb(240, 240, 240) 0px 0px 3px;
+  text-shadow: rgb(240, 240, 240) 0px 0px 2px;
   box-shadow: rgb(240, 240, 240) 0px 0px 3px;
   overflow: hidden;
 }

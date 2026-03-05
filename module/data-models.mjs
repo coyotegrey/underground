@@ -436,9 +436,9 @@ export class FirmDataModel extends ItemDataModel {
     if (allowed === false) return false;
 
     if (!this.parent.actor) return true;
-    const units = this.parent.actor.items.filter((i) => i.type === "unit");
-    if (units.length > 0) {
-      ui.notifications.warn("UNDERGROUND.Validation.OnlyOneUnit", {localize: true,});
+    const firms = this.parent.actor.items.filter((i) => i.type === "firm");
+    if (firms.length > 0) {
+      ui.notifications.warn("UNDERGROUND.Validation.OnlyOneFirm", {localize: true,});
       return false;
     }
   }
@@ -902,7 +902,7 @@ export class WeaponDataModel extends GearDataModel {
       secondary.penetration.total = secondary.penetration.base;
       secondary.ammoDamage = secondary.damage;
       secondary.ammoRange = secondary.range;
-      secondary.blast.ammo = this.blast.base;
+      secondary.blast.ammo = secondary.blast.base;
     }
   }
 

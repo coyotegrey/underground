@@ -243,6 +243,18 @@ Hooks.once("ready", () => {
   UndergroundChatLog.updateChatTargets();
 });
 
+Hooks.on("renderGamePause", (app, html) => {
+  if ( Hooks.events.renderGamePause.length > 1 ) return;
+  // html.classList.add("dnd5e2");
+  // const container = document.createElement("div");
+  // container.classList.add("flexcol");
+  // container.append(...html.children);
+  // html.append(container);
+  const img = html.querySelector("img");
+  img.src = "systems/underground/assets/icons/peace.svg";
+  // img.className = "";
+});
+
 ["combatStart","combatRound","deleteCombat"].forEach((h) => {
   Hooks.on(h, (combat, data) => {
     for (const combatant of combat.turns) {
