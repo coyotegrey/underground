@@ -3,17 +3,42 @@
     <legend>Details</legend>
 
     <div class="flexrow">
-      <div class="flexcol flex0">
-        <label for="system.rating">{{ localize "Worn" }}</label>
-        <input name="system.worn" type="checkbox" {{ checked system.worn }} />
-      </div>
+      {{ formGroup
+        systemFields.worn
+        label="Worn"
+        value=system.worn
+        localize=true
+        classes="flexcol flex0"
+      }}
+
+      {{#if system.uses.max}}
+        <div class="flexcol">
+          <label for="system.uses.value">{{ localize "Uses" }}</label>
+          <div class="flexrow">
+            {{ formInput
+              systemFields.uses.fields.value
+              value=system.uses.value
+            }}
+            <div class="flex0">/</div>
+            {{ formInput
+              systemFields.uses.fields.max
+              value=system.uses.max
+              disabled=true
+            }}
+          </div>
+        </div>
+      {{/if}}
     </div>
   </fieldset>
 
   <fieldset>
-    <legend>Description</legend>
-    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
-      {{{ enrichedDescription }}}
-    </prose-mirror>
+    <legend>{{ localize "Description" }}</legend>
+    {{ formInput
+      systemFields.description
+      value=system.description
+      enriched=enrichedDescription
+      toggled=true
+      disabled=(not editable)
+    }}
   </fieldset>
 </div>

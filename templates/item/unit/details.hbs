@@ -2,9 +2,13 @@
   <hr />
 
   <fieldset>
-    <legend>Description</legend>
-    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
-      {{{ enrichedDescription }}}
-    </prose-mirror>
+    <legend>{{ localize "Description" }}</legend>
+    {{ formInput
+      systemFields.description
+      value=system.description
+      enriched=enrichedDescription
+      toggled=true
+      disabled=(not editable)
+    }}
   </fieldset>
 </div>

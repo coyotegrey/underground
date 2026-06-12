@@ -1,11 +1,17 @@
 <div class="grid">
   <aside>
-    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+    <img src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img" />
   </aside>
 
   <header class="padcol">
-    <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Name" />
-
+    {{ formInput
+      document.schema.fields.name
+      value=document.name
+      localize=true
+      placeholder="Name"
+      classes="title discover"
+    }}
+    
     <div class="flexcol">
       <label for="system.firm">{{ localize "Conflict Firm" }}</label>
       <select class="discover" name="system.firm">

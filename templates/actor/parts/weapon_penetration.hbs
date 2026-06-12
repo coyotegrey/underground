@@ -1,0 +1,23 @@
+<button type="button" class="rollable icon"
+  data-action="roll"
+  data-type="standard"
+  data-roll="{{item.penetration.total}}"
+  data-label="{{name}} {{ localize "Penetration Challenge" }}" 
+  data-difficulty-type="penetration"
+  data-modifiers="penetrationMods"
+  {{#if item.ammoDamage.d}}
+    data-damage="{{item.ammoDamage.d}}/{{item.ammoDamage.c}}/{{item.ammoDamage.b}}/{{item.ammoDamage.a}}"
+  {{/if}}
+  {{#if item.longDamage}}
+    data-long-damage="{{item.longDamage.d}}/{{item.longDamage.c}}/{{item.longDamage.b}}/{{item.longDamage.a}}"
+  {{/if}}
+  {{#if exceedsStrength}}
+    data-tooltip="<i class='fa-solid fa-dumbbell'></i> {{@root.document.name}}'s {{ localize "Strength is too low!" }}" 
+    disabled
+  {{else if item.longDamage}}
+    data-tooltip="<div class='abbr'>{{item.longDamage.d}}/{{item.longDamage.c}}/{{item.longDamage.b}}/{{item.longDamage.a}}</div>"
+  {{else if item.ammoDamage.d}}
+    data-tooltip="<div class='abbr'>{{item.ammoDamage.d}}/{{item.ammoDamage.c}}/{{item.ammoDamage.b}}/{{item.ammoDamage.a}}</div>"
+  {{/if}}
+  data-item-id="{{_id}}"
+  >{{item.penetration.total}}</button>

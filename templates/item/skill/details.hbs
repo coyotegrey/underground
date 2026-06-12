@@ -6,32 +6,51 @@
       <div class="flexcol flex0">
         <div class="label">{{ localize "Skilled" }}</div>
         <label class="switch">
-          <input name="system.skilled" type="checkbox" {{ checked system.skilled }} />
+          {{ formInput
+            systemFields.skilled
+            value=system.skilled
+          }}
           <span class="slider"></span>
         </label>
       </div>
 
-      <div class="flexcol flex0">
-        <label for="system.add.base">{{ localize "Add" }}</label>
-        <input name="system.add.base" type="number" value="{{system.add.base}}" placeholder="0" 
-          {{#unless system.skilled}}disabled{{/unless}} />
-      </div>
+      {{ formGroup
+        systemFields.add.fields.base
+        label="Add"
+        value=system.add.base
+        localize=true
+        placeholder="0"
+        disabled=(not system.skilled)
+        classes="flexcol flex0"
+      }}
 
-      <div class="flexcol flex0">
-        <label for="system.add.improvement">{{ localize "Improvement" }}</label>
-        <input name="system.add.improvement" type="number" value="{{system.add.improvement}}" placeholder="0" 
-          {{#unless system.skilled}}disabled{{/unless}} />
-      </div>
+      {{ formGroup
+        systemFields.add.fields.improvement
+        label="Improvement"
+        value=system.add.improvement
+        localize=true
+        placeholder="0"
+        disabled=(not system.skilled)
+        classes="flexcol flex0"
+      }}
 
-      <div class="flexcol flex0">
-        <label for="system.rating">{{ localize "Rating" }}</label>
-        <input name="system.rating" type="number" value="{{system.rating}}" disabled />
-      </div>
+      {{ formGroup
+        systemFields.rating
+        label="Rating"
+        value=system.rating
+        localize=true
+        disabled=true
+        classes="flexcol flex0"
+      }}
 
-      <div class="flexcol flex0">
-        <label for="system.cost.base">{{ localize "Cost" }}</label>
-        <input name="system.cost.base" type="number" value="{{system.cost.base}}" disabled />
-      </div>
+      {{ formGroup
+        systemFields.cost.fields.base
+        label="Cost"
+        value=system.cost.base
+        localize=true
+        disabled=true
+        classes="flexcol flex0"
+      }}
     </div>
   </fieldset>
 
@@ -41,17 +60,19 @@
     <div class="flexrow">
       {{#if displaySpecialties}}
         {{#each system.specialties}}
-          <div class="flexcol flex0">
-            <label for="{{ concat "system.specialties." @index ".specialized" }}">{{this.name}}</label>
-            {{#if @root.system.skilled}}
-              <input name="{{ concat "system.specialties." @index ".specialized" }}" type="checkbox" {{ checked this.specialized }}/>
-            {{else}}
-              <input disabled type="checkbox" {{ checked this.specialized }}/>
-              <input name="{{ concat "system.specialties." @index ".specialized" }}" type="hidden" value="{{this.specialized}}" />
-            {{/if}}
-            <input name="{{ concat "system.specialties." @index ".name" }}" type="hidden" value="{{this.name}}" />
-            <input name="{{ concat "system.specialties." @index ".unskilled" }}" type="hidden" value="{{ this.unskilled }}" />
-          </div>
+          {{ formGroup
+            @root.systemFields.specialties.element.fields.specialized
+            label=this.name
+            name=(concat "system.specialties." @index ".specialized") 
+            value=this.specialized
+            localize=true
+            classes="flexcol flex0"
+          }}
+          {{#unless @root.system.skilled}}
+            <input name="{{ concat "system.specialties." @index ".specialized" }}" type="hidden" value="{{this.specialized}}" />
+          {{/unless}}
+          <input name="{{ concat "system.specialties." @index ".name" }}" type="hidden" value="{{this.name}}" />
+          <input name="{{ concat "system.specialties." @index ".unskilled" }}" type="hidden" value="{{ this.unskilled }}" />
         {{/each}}
       {{/if}}
     </div>
@@ -59,9 +80,13 @@
   </fieldset>
 
   <fieldset>
-    <legend>Description</legend>
-    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
-      {{{ enrichedDescription }}}
-    </prose-mirror>
+    <legend>{{ localize "Description" }}</legend>
+    {{ formInput
+      systemFields.description
+      value=system.description
+      enriched=enrichedDescription
+      toggled=true
+      disabled=(not editable)
+    }}
   </fieldset>
 </div>

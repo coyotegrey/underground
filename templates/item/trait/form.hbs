@@ -1,37 +1,57 @@
 <div class="grid">
   <aside>
-    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+    <img src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img" />
   </aside>
   
   <header>
-    <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Name" />
+    {{ formInput
+      document.schema.fields.name
+      value=document.name
+      localize=true
+      placeholder="Name"
+      classes="title discover"
+    }}
   </header>
 
-  <div class="wrapper">
+  <div>
     <div class="flexrow">
-      <div class="flexcol">
-        <label for="system.code" class="number">{{ localize "Code" }}</label>
-        <input name="system.code" type="checkbox" {{ checked system.code }} />
-      </div>
+      {{ formGroup
+        systemFields.code
+        label="Code"
+        value=system.code
+        localize=true
+        classes="flexcol"
+      }}
 
-      <div class="flexcol">
-        <label for="system.limiting" class="number">{{ localize "Limiting" }}</label>
-        <input name="system.limiting" type="checkbox" {{ checked system.limiting }} />
-      </div>
+      {{ formGroup
+        systemFields.limiting
+        label="Limiting"
+        value=system.limiting
+        localize=true
+        classes="flexcol"
+      }}
 
-      <div class="flexcol flex2">
-        <label for="system.recruitmentPoints" class="number">{{ localize "Recruitment Points" }}</label>
-        <input name="system.recruitmentPoints" type="number"
-          value="{{system.recruitmentPoints}}" disabled />
-      </div>
+      {{ formGroup
+        systemFields.recruitmentPoints
+        label="Recruitment Points"
+        value=system.recruitmentPoints
+        localize=true
+        disabled=true
+        classes="flexcol flex2"
+      }}
     </div>
 
     <hr />
+
     <fieldset>
-    <legend>Description</legend>
-      <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
-        {{{ enrichedDescription }}}
-      </prose-mirror>
+    <legend>{{ localize "Description" }}</legend>
+      {{ formInput
+        systemFields.description
+        value=system.description
+        enriched=enrichedDescription
+        toggled=true
+        disabled=(not editable)
+      }}
     </fieldset>
   </div>
 </div>

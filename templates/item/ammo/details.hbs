@@ -3,17 +3,25 @@
     <legend>Details</legend>
 
     <div class="flexrow">
-      <div class="flexcol flex0">
-        <label for="system.quantity">{{ localize "Quantity" }}</label>
-        <input name="system.quantity" type="number" value="{{system.quantity}}" placeholder="0" />
-      </div>
+      {{ formGroup
+        systemFields.quantity
+        label="Quantity"
+        value=system.quantity
+        localize=true
+        placeholder="0"
+        classes="flexcol flex0"
+      }}
     </div>
   </fieldset>
 
   <fieldset>
-    <legend>Description</legend>
-    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
-      {{{ enrichedDescription }}}
-    </prose-mirror>
+    <legend>{{ localize "Description" }}</legend>
+    {{ formInput
+      systemFields.description
+      value=system.description
+      enriched=enrichedDescription
+      toggled=true
+      disabled=(not editable)
+    }}
   </fieldset>
 </div>

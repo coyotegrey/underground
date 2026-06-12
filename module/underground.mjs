@@ -1,23 +1,40 @@
 import { UndergroundActor, UndergroundItem } from "./documents.mjs";
 import { UndergroundToken } from "./ui.mjs";
-import { UndergroundCharacterSheet, UndergroundNPCSheet } from "./actor-sheet.mjs";
+import {
+  UndergroundCharacterSheet, UndergroundNPCSheet
+} from "./actor-sheet.mjs";
 import { 
   UndergroundArchetypeSheet, UndergroundFirmSheet, UndergroundUnitSheet, UndergroundTraitSheet,
-  UndergroundSkillSheet, UndergroundEnhancementSheet, UndergroundGearSheet, UndergroundWeaponSheet,
-  UndergroundArmorSheet, UndergroundAmmoSheet
+  UndergroundSkillSheet, UndergroundEnhancementSheet, UndergroundWeaponSheet,
+  UndergroundArmorSheet, UndergroundAmmoSheet, UndergroundGearSheet, UndergroundComputerSheet,
+  UndergroundProgramSheet
 } from "./item-sheet.mjs";
 import { 
   CharacterDataModel, NPCDataModel, FirmDataModel, UnitDataModel, ArchetypeDataModel, 
   TraitDataModel, SkillDataModel, EnhancementDataModel, GearDataModel, WeaponDataModel,
-  ArmorDataModel, AmmoDataModel
+  ArmorDataModel, AmmoDataModel, ComputerDataModel, ProgramDataModel
 } from "./data-models.mjs";
 import { UndergroundChatLog, UndergroundChatMessage } from "./chat.mjs";
-import { UndergroundRuler, UndergroundTokenRuler } from "./grid.mjs";
+import { UndergroundRolls } from "./rolls.mjs";
+import { UndergroundCombat } from "./combat.mjs";
+import { createMacro, itemMacroHandler } from "./macros.mjs";
+import { UndergroundRegion, UndergroundRuler, UndergroundTokenRuler } from "./grid.mjs";
 import { UNDERGROUND } from "./config.mjs";
+import { registerHandlebarsHelpers, preloadHandlebarsTemplates } from "./handlebars.mjs";
 
 Hooks.once("init", () => {
+  console.log(` ____ ___           .___                                                 .___
+|    |   \\____    __| _/___________  ___________  ____  __ __  ____    __| _/
+|    |   /    \\  / __ |/ __ \\_  __ \\/ ___\\_  __ \\/  _ \\|  |  \\/    \\  / __ | 
+|    |  /   |  \\/ /_/ \\  ___/|  | \\/ /_/  >  | \\(  <_> )  |  /   |  \\/ /_/ | 
+|______/|___|  /\\____ |\\___  >__|  \\___  /|__|   \\____/|____/|___|  /\\____ | 
+             \\/      \\/    \\/     /_____/                         \\/      \\/ `);
+
   // Add custom constants for configuration.
   CONFIG.UNDERGROUND = UNDERGROUND;
+  game.underground = {
+    itemMacroHandler
+  };
   // CONFIG.debug.hooks = true;
 
   /**
@@ -25,7 +42,7 @@ Hooks.once("init", () => {
    * @type {String}
    */
   CONFIG.Combat.initiative = {
-    formula: '1d10 + @combat.initiative.total + (@attributes.speed.total / 10) + (@attributes.dexterity.total / 100) + (@attributes.intellect.total / 1000)',
+    formula: '1d10 + @combat.initiative.total',
     decimals: 3,
   };
 
@@ -33,18 +50,36 @@ Hooks.once("init", () => {
   CONFIG.Actor.documentClass = UndergroundActor;
   CONFIG.Item.documentClass = UndergroundItem;
   CONFIG.Token.objectClass = UndergroundToken;
+  CONFIG.ui.chat = UndergroundChatLog;
+  CONFIG.ChatMessage.documentClass = UndergroundChatMessage;
+  CONFIG.Combat.documentClass = UndergroundCombat;
+  CONFIG.Region.objectClass = UndergroundRegion;
+  CONFIG.Canvas.rulerClass = UndergroundRuler;
+  CONFIG.Token.rulerClass = UndergroundTokenRuler;
 
   // Register sheet application classes
   foundry.documents.collections.Actors.registerSheet("underground", UndergroundCharacterSheet, {
-    label: "Character",
+    label: "UNDERGROUND.UI.DefaultSheet",
     types: ["character"],
     makeDefault: true,
+    themes: {
+      patriot: "UNDERGROUND.UI.PatriotTheme",
+      cyberpunk: "UNDERGROUND.UI.CyberpunkTheme",
+      cyberpunk2: "UNDERGROUND.UI.Cyberpunk2Theme",
+      underground: "UNDERGROUND.UI.UndergroundTheme",
+      ami: "UNDERGROUND.UI.AmiTheme",
+      twd: "UNDERGROUND.UI.TwdTheme",
+      dhi: "UNDERGROUND.UI.DhiTheme",
+      sgm: "UNDERGROUND.UI.SgmTheme",
+      user: "UNDERGROUND.UI.UserTheme",
+    },
   });
   foundry.documents.collections.Actors.registerSheet("underground", UndergroundNPCSheet, {
     label: "NPC",
     types: ["npc"],
     makeDefault: true,
   });
+
   foundry.documents.collections.Items.registerSheet("underground", UndergroundArchetypeSheet, {
     label: "Archetype",
     types: ["archetype"],
@@ -95,8 +130,27 @@ Hooks.once("init", () => {
     types: ["ammo"],
     makeDefault: true,
   });
+  foundry.documents.collections.Items.registerSheet("underground", UndergroundComputerSheet, {
+    label: "Computer",
+    types: ["computer"],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Items.registerSheet("underground", UndergroundProgramSheet, {
+    label: "Program",
+    types: ["program"],
+    makeDefault: true,
+  });
 
   // Register system settings
+  game.settings.register("underground", "rulerUnits", {
+    name: "UNDERGROUND.Settings.RulerUnits.Name",
+    hint: "UNDERGROUND.Settings.RulerUnits.Hint",
+    default: true,
+    type: Boolean,
+    scope: "user",
+    config: true,
+    requiresReload: true,
+  });
   game.settings.register("underground", "highStrWeapons", {
     name: "UNDERGROUND.Settings.HighStrWeapons.Name",
     hint: "UNDERGROUND.Settings.HighStrWeapons.Hint",
@@ -112,6 +166,7 @@ Hooks.once("init", () => {
     type: String,
     scope: "world",
     config: true,
+    requiresReload: true,
   });
   game.settings.register("underground", "defaultSkills", {
     name: "UNDERGROUND.Settings.DefaultSkills.Name",
@@ -131,6 +186,7 @@ Hooks.once("init", () => {
     type: String,
     scope: "world",
     config: true,
+    requiresReload: true,
   });
   game.settings.register("underground", "martialArtsSkill", {
     name: "UNDERGROUND.Settings.MartialArtsSkill.Name",
@@ -139,6 +195,7 @@ Hooks.once("init", () => {
     type: String,
     scope: "world",
     config: true,
+    requiresReload: true,
   });
   game.settings.register("underground", "tablesCompendium", {
     name: "UNDERGROUND.Settings.TablesPack.Name",
@@ -147,6 +204,7 @@ Hooks.once("init", () => {
     type: String,
     scope: "world",
     config: true,
+    requiresReload: true,
   });
 
   // Configure System Data Models.
@@ -155,16 +213,18 @@ Hooks.once("init", () => {
     npc: NPCDataModel,
   };
   CONFIG.Item.dataModels = {
-    firm: FirmDataModel,
-    unit: UnitDataModel,
-    archetype: ArchetypeDataModel,
-    trait: TraitDataModel,
-    skill: SkillDataModel,
-    enhancement: EnhancementDataModel,
-    gear: GearDataModel,
-    weapon: WeaponDataModel,
-    armor: ArmorDataModel,
     ammo: AmmoDataModel,
+    archetype: ArchetypeDataModel,
+    armor: ArmorDataModel,
+    computer: ComputerDataModel,
+    enhancement: EnhancementDataModel,
+    firm: FirmDataModel,
+    gear: GearDataModel,
+    program: ProgramDataModel,
+    skill: SkillDataModel,
+    trait: TraitDataModel,
+    unit: UnitDataModel,
+    weapon: WeaponDataModel,
   };
 
   // Configure trackable attributes.
@@ -175,59 +235,54 @@ Hooks.once("init", () => {
     }
   };
 
-  CONFIG.ui.chat = UndergroundChatLog;
-  CONFIG.ChatMessage.documentClass = UndergroundChatMessage;
-  CONFIG.Canvas.rulerClass = UndergroundRuler;
-  CONFIG.Token.rulerClass = UndergroundTokenRuler;
-
   CONFIG.statusEffects = [
     {
       id: "dead",
-      name: "UNDERGROUND.Effects.Dead",
+      name: "UNDERGROUND.ActiveEffect.Dead",
       img: "icons/svg/skull.svg",
     },
     {
       id: "evading",
-      name: "UNDERGROUND.Effects.Evading",
+      name: "UNDERGROUND.ActiveEffect.Evading",
       img: "icons/svg/jump.svg",
       changes: [
         {
           key: "system.combat.evasion",
-          mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+          type: "add",
           value: "3"
         }
       ]
     },
     {
       id: "recoil",
-      name: "UNDERGROUND.Effects.Recoil",
+      name: "UNDERGROUND.ActiveEffect.Recoil",
       img: "icons/svg/downgrade.svg",
       changes: [
         {
           key: "system.combat.recoil",
-          mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+          type: "add",
           value: "2"
         }
       ]
     },
     {
       id: "stunned",
-      name: "UNDERGROUND.Effects.Stunned",
+      name: "UNDERGROUND.ActiveEffect.Stunned",
       img: "icons/svg/daze.svg",
     },
     {
       id: "unconscious",
-      name: "UNDERGROUND.Effects.Unconscious",
+      name: "UNDERGROUND.ActiveEffect.Unconscious",
       img: "icons/svg/unconscious.svg",
     },
     {
       id: "invisible",
-      name: "UNDERGROUND.Effects.Invisible",
+      name: "UNDERGROUND.ActiveEffect.Invisible",
       img: "icons/svg/invisible.svg",
       changes: [
         {
           key: "system.combat.visibility",
-          mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+          type: "add",
           value: "3"
         }
       ]
@@ -240,7 +295,13 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
-  UndergroundChatLog.updateChatTargets();
+  UndergroundRolls.updateChatTargets();
+  Hooks.on("hotbarDrop", (bar, data, slot) => {
+    if ( ["Item"].includes(data.type) ) {
+      createMacro(data, slot);
+      return false;
+    }
+  });
 });
 
 Hooks.on("renderGamePause", (app, html) => {
@@ -267,114 +328,11 @@ Hooks.on("renderGamePause", (app, html) => {
   });
 });
 
-Hooks.on("controlToken", (_token, active) => {
-  UndergroundChatLog.updateChatTargets(active);
+Hooks.on("controlToken", (_token, _active) => {
+  UndergroundRolls.updateChatTargets(_active);
 });
-Hooks.on("targetToken", (user, _token, active) => {
+Hooks.on("targetToken", (user, _token, _targeted) => {
   if (user._id === game.user._id) {
-    UndergroundChatLog.updateChatTargets(active);
+    UndergroundRolls.updateChatTargets();
   }
 });
-
-function registerHandlebarsHelpers() {
-  Handlebars.registerHelper("or", function(first, second) {
-    return first || second;
-  });
-  Handlebars.registerHelper("cost", function(text) {
-    const formatted = Handlebars.escapeExpression(text).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    const result = `\$${formatted}`;
-    return new Handlebars.SafeString(result);
-  });
-  Handlebars.registerHelper("modifier", function(number) {
-    const result = Math.sign(number) === -1 ? `- ${Math.abs(number)}` : `+ ${number}`;
-    return new Handlebars.SafeString(result);
-  });
-  Handlebars.registerHelper("lower", function(text) {
-    return new Handlebars.SafeString(text.toString().toLowerCase());
-  });
-  Handlebars.registerHelper("add", function(text, value) {
-    const result = (parseInt(text) || 0) + (parseInt(value) || 0);
-    return new Handlebars.SafeString(result.toString());
-  });
-  Handlebars.registerHelper("notNone", function(text) {
-    return text && text !== "None";
-  });
-  Handlebars.registerHelper("equal", function(text, value) {
-    return text === value;
-  });
-  Handlebars.registerHelper("greater", function(text, value) {
-    return (parseInt(text) || 0) > (parseInt(value) || 0);
-  });
-  Handlebars.registerHelper("less", function(text, value) {
-    return (parseInt(text) || 0) < (parseInt(value) || 0);
-  });
-  Handlebars.registerHelper("attributeTooltip", function(name, values) {
-    let tooltip = `<div><div class='label'>${name}</div><div class='att-grid'>`;
-    let total = 0;
-    let totalLabel = game.i18n.localize("Total");
-    let first = true;
-    for (const [k, v] of Object.entries(values)) {
-      const add = parseInt(v) || 0;
-      const plus = first || Math.sign(add) === -1 ? "" : "+";
-      total += add;
-      tooltip += `<div>${plus}${add}</div><div>${k}</div>`;
-      first = false;
-    }
-    tooltip += `<div>${total}</div><div>${totalLabel}</div></div></div>`;
-    return tooltip;
-  });
-  Handlebars.registerHelper("damageGrade", function(damage, grade) {
-    const damages = damage.split("/");
-    const grades = {
-      D: 0,
-      C: 1,
-      B: 2,
-      A: 3,
-    }
-    return damages[grades[grade]];
-  });
-  Handlebars.registerHelper("arrayFields", function(arrayName, field, index, ignore) {
-    const html = UndergroundUtils.formatArrayFields(arrayName, field, index, ignore);
-    return html;
-  });
-  Handlebars.registerHelper("multiple", function(text) {
-    const value = parseInt(text) || 0;
-    let multiple = "";
-    for (const [k,v] of Object.entries(CONFIG.UNDERGROUND.multiples)) {
-      const key = parseInt(k);
-      if (value >= key) multiple = v;
-    }
-    return multiple;
-  });
-}
-
-async function preloadHandlebarsTemplates() {
-  const partials = [
-    "systems/underground/templates/chat/parts/penetration.hbs",
-  ];
-
-  const paths = {};
-  for ( const path of partials ) {
-    paths[path.replace(".hbs", ".html")] = path;
-    paths[`underground.${path.split("/").pop().replace(".hbs", "")}`] = path;
-  }
-
-  return foundry.applications.handlebars.loadTemplates(paths);
-}
-
-// Example: "system.secondary." @index ".range.short"
-class UndergroundUtils {
-  static formatArrayFields(arrayName, field, index, ignore, path = "") {
-    let html = "";
-    for (const [k,v] of Object.entries(field)) {
-      const fieldPath = `${path}.${k}`;
-      if (ignore.includes(fieldPath)) continue;
-      if (v && typeof v === "object") {
-        html += UndergroundUtils.formatArrayFields(arrayName, v, index, ignore, fieldPath);
-      } else if (v) {
-        html += `<input type="hidden" name="system.${arrayName}.${index}${fieldPath}" value="${v}" />`;
-      }
-    }
-    return html;
-  }
-}

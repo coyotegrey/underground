@@ -1,3 +1,5 @@
+import { UndergroundRolls } from "./rolls.mjs";
+
 export const UNDERGROUND = {};
 
 UNDERGROUND.tokenRulerColors = {
@@ -1161,10 +1163,10 @@ UNDERGROUND.weaponTypes = {
   handToHand: "UNDERGROUND.WeaponType.HandToHand",
 };
 UNDERGROUND.weaponRates = Object.fromEntries([
-  "", "1(3)", "1(2)", "1", "1/2", "1/3", "1/4", "1/5",
+  "1(3)", "1(2)", "1", "1/2", "1/3", "1/4", "1/5",
 ].map(k => [k, k]));
 UNDERGROUND.ammo = Object.fromEntries([
-  "", ".22", "9mm", "10mm", "12mm", "12.5mm", ".50", "15mm", "20mm", "25mm", "30mm",
+  ".22", "9mm", "10mm", "12mm", "12.5mm", ".50", "15mm", "20mm", "25mm", "30mm",
   "40mm", "50mm", "FT", "Taser", "GL", "8 ga.", "10 ga.", "12 ga.", "Bolt", "PA"
 ].map(k => [k, k]));
 
@@ -1188,19 +1190,18 @@ UNDERGROUND.difficultyReverse = Object.fromEntries(
 );
 
 UNDERGROUND.difficultyTypes = {
-  "": "",
-  "pf": "Pass/Fail",
-  "standard": "Standard",
-  "ranged": "Ranged",
-  "melee": "Melee",
-  "handToHand": "Hand to Hand",
-  "penetration": "Penetration",
-  "difficulty": "Difficulty",
+  pf: "Pass/Fail",
+  standard: "Standard",
+  ranged: "Ranged",
+  melee: "Melee",
+  handToHand: "Hand to Hand",
+  penetration: "Penetration",
+  difficulty: "Difficulty",
 };
 UNDERGROUND.difficultyVs = {
   "": "Default",
-  "intellect": "Intellect",
-  "willpower": "Willpower",
+  intellect: "Intellect",
+  willpower: "Willpower",
 }
 
 UNDERGROUND.stressRecovery = {
@@ -1221,60 +1222,174 @@ UNDERGROUND.medicationEffect = {
 
 UNDERGROUND.stressRecoveryMods = [
   {
-    modifier: "-3",
+    modifier: -3,
     description: "No strenuous activity since Stress sustained (ie. no fighting, strenuous physical activity, or anxiety)",
   },
   {
-    modifier: "-3",
+    modifier: -3,
     description: "Character spent the majority of the last 12 hours in a serene setting (in the country, a quiet suburb, etc).",
   },
   {
-    modifier: "-3",
+    modifier: -3,
     description: "During the last 12 hours, a character with the Psychology/Therapy Specialty successfully attended to the character attempting the Recovery",
   },
   {
-    modifier: "+3",
+    modifier: 3,
     description: "Character spent the majority of the last 12 hours in an anxiety-filled setting (Los Angeles, on a battlefield, etc).",
   },
 ];
 
 UNDERGROUND.toHitMods = [
   {
-    modifier: "+2",
+    modifier: 2,
     description: "Attacker moved at jog SPD this Turn",
   },
   {
-    modifier: "+3",
+    modifier: 3,
     description: "Attacker moved at run SPD this Turn",
   },
   {
-    modifier: "+3",
+    modifier: 3,
     description: "Target is moving at run SPD this Turn",
   },
   {
-    modifier: "+6",
+    modifier: 6,
     description: "Called Shot",
   },
   {
-    modifier: "-2",
+    modifier: -2,
     description: "Blindside Bonus",
   },
   {
-    modifier: "+3",
+    modifier: 3,
     description: "Natural Darkness",
   },
 ];
 
 UNDERGROUND.penetrationMods = [
   {
-    modifier: "-6",
+    modifier: -6,
     description: "Called Shot",
   },
 ];
 
 UNDERGROUND.recoveryMods = [
   {
-    modifier: "-3",
+    modifier: -3,
     description: "Medical Treatment",
   },
 ];
+
+UNDERGROUND.modifierConditions = [
+  {
+    condition: (options) => options.actor?.system.difficulty,
+    modifier: (options) => options.actor.system.difficulty,
+    description: "UNDERGROUND.UI.ActorDifficultyModifier",
+    selected: (options) => options.difficultyType !== UndergroundRolls.DIFFICULTY_TYPES.PENETRATION,
+  },
+  {
+    condition: (options) => options.actor?.system.woundLevel === UndergroundRolls.WOUND_TYPES.LIGHT && !options.painDampener,
+    modifier: (options) => 1,
+    description: "UNDERGROUND.UI.LightWoundModifier",
+    selected: (options) => options.difficultyType !== UndergroundRolls.DIFFICULTY_TYPES.PENETRATION,
+  },
+  {
+    condition: (options) => options.actor?.system.woundLevel === UndergroundRolls.WOUND_TYPES.MEDIUM,
+    modifier: (options) => options.painDampener ? 1 : 2,
+    description: "UNDERGROUND.UI.MediumWoundModifier",
+    selected: (options) => options.difficultyType !== UndergroundRolls.DIFFICULTY_TYPES.PENETRATION,
+  },
+  {
+    condition: (options) => options.actor?.system.woundLevel === UndergroundRolls.WOUND_TYPES.HEAVY,
+    modifier: (options) => options.painDampener ? 2 : 3,
+    description: "UNDERGROUND.UI.HeavyWoundModifier",
+    selected: (options) => options.difficultyType !== UndergroundRolls.DIFFICULTY_TYPES.PENETRATION,
+  },
+  {
+    condition: (options) => options.actor?.system.woundLevel === UndergroundRolls.WOUND_TYPES.INCAPACITATED  && options.painDampener,
+    modifier: (options) => 3,
+    description: "UNDERGROUND.UI.IncapacitatedModifier",
+    selected: (options) => options.difficultyType !== UndergroundRolls.DIFFICULTY_TYPES.PENETRATION,
+  },
+  {
+    condition: (options) => options.difficultyType === UndergroundRolls.DIFFICULTY_TYPES.RANGED && options.actor?.system.combat.recoil,
+    modifier: (options) => options.actor.system.combat.recoil,
+    description: "UNDERGROUND.UI.RecoilModifier",
+    selected: (options) => options.type === "toHitMods",
+  },
+  {
+    condition: (options) => options.opponent?.system.combat.evasion,
+    modifier: (options) => options.opponent.system.combat.evasion,
+    description: "UNDERGROUND.UI.EvadingModifier",
+    selected: (options) => options.type === "toHitMods",
+  },
+  {
+    condition: (options) => options.opponent?.system.combat.visibility,
+    modifier: (options) => options.opponent.system.combat.visibility,
+    description: "UNDERGROUND.UI.VisibilityModifier",
+    selected: (options) => options.type === "toHitMods",
+  },
+  {
+    condition: (options) => options.actor?.statuses.has("poisoned"),
+    modifier: (options) => 1,
+    description: "UNDERGROUND.UI.PoisonedModifier",
+    selected: (options) => true,
+  },
+  {
+    condition: (options) => options.shotsPerTurn > 1,
+    modifier: (options) => 1 - (parseInt(options.shotsFired) || 1),
+    description: "UNDERGROUND.UI.ShotsModifier",
+    range: (options) => Object.fromEntries([...Array(options.shotsPerTurn).keys()].map(k => [-k, k+1])),
+    shots: (options) => options.difficultyType === UndergroundRolls.DIFFICULTY_TYPES.RANGED,
+    selected: (options) => 1 - (parseInt(options.shotsFired) || 1),
+  },
+  {
+    condition: (options) => options.shotsPerTurn > 1 && options.difficultyType === UndergroundRolls.DIFFICULTY_TYPES.RANGED,
+    modifier: (options) => 0,
+    description: "UNDERGROUND.UI.TargetsModifier",
+    range: (options) => Object.fromEntries([...Array(options.shotsPerTurn).keys()].map(k => [k*3, k+1])),
+    selected: (options) => false,
+  },
+  {
+    condition: (options) => options.shotsPerTurn === 1,
+    modifier: (options) => 0,
+    description: "UNDERGROUND.UI.ShotsModifier",
+    range: (options) => Object.fromEntries([...Array(options.shotsPerTurn).keys()].map(k => [-k, k+1])),
+    shots: (options) => options.difficultyType === UndergroundRolls.DIFFICULTY_TYPES.RANGED,
+    hidden: (options) => true,
+    selected: (options) => false,
+  },
+  {
+    condition: (options) => options.range === UndergroundRolls.RANGES.LONG,
+    modifier: (options) => 6,
+    description: "UNDERGROUND.UI.LongRangeModifier",
+    selected: (options) => options.type === "toHitMods",
+  },
+  {
+    condition: (options) => options.range === UndergroundRolls.RANGES.MEDIUM,
+    modifier: (options) => 3,
+    description: "UNDERGROUND.UI.MediumRangeModifier",
+    selected: (options) => options.type === "toHitMods",
+  },
+];
+
+UNDERGROUND.defaultImages = {
+  Actor: {
+    character: "systems/dnd5e/icons/svg/actors/character.svg",
+    npc: "systems/dnd5e/icons/svg/actors/npc.svg",
+  },
+  Item: {
+    ammo: "systems/underground/assets/icons/bullet.svg",
+    archetype: "systems/underground/assets/icons/archetype.svg",
+    armor: "systems/underground/assets/icons/armor.svg",
+    computer: "systems/underground/assets/icons/computer.svg",
+    enhancement: "systems/underground/assets/icons/dna.svg",
+    firm: "systems/underground/assets/icons/triangle.svg",
+    gear: "icons/svg/pill.svg",
+    program: "systems/underground/assets/icons/program.svg",
+    skill: "icons/svg/book.svg",
+    trait: "systems/underground/assets/icons/shield.svg",
+    unit: "systems/underground/assets/icons/circle.svg",
+    weapon: "systems/underground/assets/icons/gun.svg",
+  }
+};

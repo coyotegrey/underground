@@ -1,6 +1,6 @@
 <div class="grid">
   <aside>
-    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+    <img src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img" />
   </aside>
 
   <header class="padcol">
@@ -25,19 +25,30 @@
     <hr />
 
     <div class="flexrow tight">
-      <div class="flexcol">
-        <div class="label">{{ localize "UNDERGROUND.Attribute.Strength.long" }}</div>
-        <div>{{system.strength}}</div>
-      </div>
+      {{#if system.strength}}
+        <div class="flexcol">
+          <div class="label">{{ localize "UNDERGROUND.Attribute.Strength.long" }}</div>
+          <div>{{system.strength}}</div>
+        </div>
+      {{/if}}
 
-      <div class="flexcol">
-        <div class="label">{{ localize "UNDERGROUND.Attribute.Resilience.long" }}</div>
-        <div>+{{system.resilience}}</div>
-      </div>
+      {{#if system.resilience}}
+        <div class="flexcol">
+          <div class="label">{{ localize "UNDERGROUND.Attribute.Resilience.long" }}</div>
+          <div>+{{system.resilience}}</div>
+        </div>
+      {{/if}}
+
+      {{#if system.difficulty}}
+        <div class="flexcol">
+          <div class="label">{{ localize "Difficulty" }}</div>
+          <div>+{{system.difficulty}}</div>
+        </div>
+      {{/if}}
 
       <div class="flexcol">
         <div class="label">{{ localize "Combinable?" }}</div>
-        <div>{{#if system.combinale}}Yes{{else}}No{{/if}}</div>
+        <div>{{#if system.combinable}}Yes{{else}}No{{/if}}</div>
       </div>
     </div>
   </header>

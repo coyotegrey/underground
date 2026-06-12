@@ -1,3 +1,6 @@
+import { UndergroundRolls } from "./rolls.mjs";
+import { getDamageLine, getDamageLineHtml } from "./utils.mjs";
+
 export class UndergroundActor extends Actor {
   prepareDerivedData() {
     super.prepareDerivedData();
@@ -58,6 +61,209 @@ export class UndergroundActor extends Actor {
       }
     }
   }
+
+  applyRecoil() {
+    this.toggleStatusEffect("recoil", {active: true});
+  }
 }
 
-export class UndergroundItem extends Item {}
+export class UndergroundItem extends Item {
+
+  async _preCreate(data, options, user) {
+    if ((await super._preCreate(data, options, user)) === false) return false;
+
+    // Configure default image
+    if (!this.type in CONFIG.UNDERGROUND.defaultImages.Item) return;
+    if (this.img !== "icons/svg/item-bag.svg") return;
+    const img = CONFIG.UNDERGROUND.defaultImages.Item[this.type];
+
+    this.updateSource({ img });
+  }
+
+  async roll(options={}) {
+    if (!this.actor) return;
+
+    const { specialtyId, secondaryId } = options;
+    let dataset = {
+      itemId: this._id
+    };
+
+    if (this.type === "skill") {
+
+      const specialty = specialtyId ? this.system.specialties[specialtyId] : null;
+      const unskilled = specialty?.unskilledRoll || !specialty && !this.system.skilled ?
+        game.i18n.localize("UNDERGROUND.UI.UnskilledLabel") : "";
+      const label = game.i18n.format("UNDERGROUND.UI.ChallengeLabel", {
+        name: specialty ? `${specialty?.name}${unskilled}` : `${this.name}${unskilled}`
+      });
+
+      dataset = {...dataset, ...{
+        roll: specialty ? specialty.rating : this.system.rating,
+        skill: specialty ? specialty.name : this.name,
+        label,
+      }};
+
+    } else if (this.type === "enhancement") {
+
+      const label = game.i18n.format("UNDERGROUND.UI.ChallengeLabel", {
+        name: this.name
+      });
+
+      dataset = {...dataset,
+        label,
+        roll: this.system.challenge === CONFIG.UNDERGROUND.difficultyTypes.handToHand ?
+          this.actor.system.combat.punch.rating :
+          this.system.rating.total,
+        difficultyType: this.system.challenge,
+        difficultySubtype: this.system.challengeVs,
+        modifiers: this.system.modifierGroup,
+        shortRange: this.system.rating.ranged,
+      };
+
+      if (this.system.damage.d) {
+        dataset = {...dataset,
+          penetration: this.system.rating.total,
+          penetrationLabel: game.i18n.format("UNDERGROUND.UI.PenetrationChallengeLabel", { name: this.name }),
+          penetrationTooltip: getDamageLineHtml(this.system.damage),
+          damage: getDamageLine(this.system.damage),
+        };
+      }
+
+      if (this.system.thrown) {
+        dataset.thrown = this.system.rating.total;
+      }
+
+      if (this.system.challenge === UndergroundRolls.ROLL_TYPES.STANDARD) {
+        dataset.type = UndergroundRolls.ROLL_TYPES.STANDARD;
+      }
+
+    } else if (this.type === "weapon") {
+
+      const secondary = secondaryId ? this.system.secondary[secondaryId] : null;
+
+      const label = game.i18n.format("UNDERGROUND.UI.ChallengeLabel", {
+        name: secondary?.name || this.name
+      });
+      const penetrationLabel = game.i18n.format("UNDERGROUND.UI.PenetrationChallengeLabel", {
+        name: secondary?.name || this.name
+      });
+
+      dataset = {...dataset,
+        label, penetrationLabel, secondaryId,
+        roll: secondary?.rating || this.system.rating,
+        difficultyType: secondary?.weaponType || this.system.weaponType,
+        modifiers: "toHitMods",
+        shortRange: secondary?.ammoRange.short || this.system.ammoRange.short,
+        mediumRange: secondary?.ammoRange.medium || this.system.ammoRange.medium,
+        longRange: secondary?.ammoRange.long || this.system.ammoRange.long,
+        penetration: secondary?.penetration.total || this.system.penetration.total,
+      };
+
+      if (secondary?.damage.d) {
+        dataset = {...dataset,
+          penetrationTooltip: getDamageLineHtml(this.system.ammoDamage),
+          damage: getDamageLine(this.system.ammoDamage),
+        };
+      } else if (!secondary && this.system.damage.d) {
+        dataset = {...dataset,
+          penetrationTooltip: getDamageLineHtml(this.system.damage),
+          damage: getDamageLine(this.system.damage),
+        };
+      }
+
+      if (secondary?.longDamage) {
+        dataset = {...dataset,
+          penetrationTooltip: getDamageLineHtml(secondary.longDamage),
+          damage: getDamageLine(secondary.longDamage),
+        };
+      } else if (!secondary && this.system.longDamage) {
+        dataset = {...dataset,
+          penetrationTooltip: getDamageLineHtml(this.system.longDamage),
+          damage: getDamageLine(this.system.longDamage),
+        };
+      }
+
+      if (secondary?.blast?.ammo) {
+        dataset.blast = secondary.blast.ammo;
+      } else if (!secondary && this.system.blast?.ammo) {
+        dataset.blast = this.system.blast.ammo;
+      }
+
+      if (secondary?.recoil) {
+        dataset.recoil = true;
+      } else if (!secondary && this.system.recoil) {
+        dataset.recoil = true;
+      }
+
+    }
+
+    UndergroundRolls.rollHandler.bind(this, new PointerEvent("pointerdown"), { dataset })();
+  }
+
+  async rollPenetration(options={}) {
+    if (!this.actor) return;
+
+    const { secondaryId, shotsFired } = options;
+    let dataset = {
+      itemId: this._id,
+      type: UndergroundRolls.ROLL_TYPES.STANDARD,
+      difficultyType: UndergroundRolls.DIFFICULTY_TYPES.PENETRATION,
+      modifiers: "penetrationMods",
+      secondaryId, shotsFired
+    };
+
+    if (this.type === "enhancement") {
+
+      const label = game.i18n.format("UNDERGROUND.UI.PenetrationChallengeLabel", {
+        name: this.name
+      });
+
+      dataset = {...dataset,
+        label,
+        roll: this.system.rating.total,
+        damage: `${this.system.damage.d}/${this.system.damage.c}/${this.system.damage.b}/${this.system.damage.a}`,
+      };
+
+      if (this.system.willpower) {
+        dataset.difficulty = "willpower";
+      }
+
+    } else if (this.type === "weapon") {
+
+      const secondary = secondaryId ? this.system.secondary[secondaryId] : null;
+
+      const label = game.i18n.format("UNDERGROUND.UI.PenetrationChallengeLabel", {
+        name: secondary?.name || this.name
+      });
+
+      dataset = {...dataset,
+        label,
+        roll: secondary?.penetration.total || this.system.penetration.total,
+      };
+
+      if (secondary?.ammoDamage.d) {
+        dataset.damage = getDamageLine(secondary.ammoDamage);
+      } else if (!secondary && this.system.ammoDamage.d) {
+        dataset.damage = getDamageLine(this.system.ammoDamage);
+      }
+
+      if (secondary?.longDamage) {
+        dataset.damageLong = getDamageLine(secondary.longDamage);
+      } else if (!secondary && this.system.longDamage) {
+        dataset.damageLong = getDamageLine(this.system.longDamage);
+      }
+    }
+
+    UndergroundRolls.rollHandler.bind(this, new PointerEvent("pointerdown"), { dataset })();
+  }
+
+  shotsPerTurn(secondaryId) {
+    const rate = secondaryId && secondaryId >= 0 ?
+      this.system.secondary[secondaryId].rate :
+      this.system.rate;
+    if (this.type !== "weapon") return;
+    if (!rate) return 0;
+    return rate.includes("1/") ? parseInt(rate.replace("1/","")) : 1;
+  }
+
+}

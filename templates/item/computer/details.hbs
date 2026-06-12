@@ -1,0 +1,61 @@
+<div>
+  <hr />
+
+  {{#if document.parent}}
+    <fieldset>
+      <legend>{{ localize "Programs" }}</legend>
+
+      <div class="program grid header">
+        <div></div>
+        <div></div>
+        <div>{{ localize "Memory" }}</div>
+      </div>
+
+      {{#each programs as |item id|}}
+        <div class="item program grid">
+          <a data-action="edit" data-item-id="{{item._id}}"><img src="{{item.img}}" alt="{{item.name}}" /></a>
+          <a data-action="edit" data-item-id="{{item._id}}" class="a"
+            data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}">{{item.name}}</a>
+          <div>{{item.system.memory}}</div>
+          {{#if (installed @root.system.programs item.id)}}
+            <button class="icon fa-solid fa-arrow-up-from-square" data-action="delete"
+              data-item-id="{{item.id}}"
+              data-tooltip="{{ localize "Uninstall" }}"
+              ></button>
+          {{else}}
+            <button class="icon fa-solid fa-arrow-down-to-square" data-action="create"
+              data-item-id="{{item.id}}"
+              data-tooltip="{{ localize "Install" }}"
+              ></button>
+          {{/if}}
+          {{#if (installed @root.system.programs item.id)}}
+            {{#if (running @root.system.programs item.id)}}
+              <button class="icon fa-solid fa-stop" data-action="activate"
+                data-item-id="{{item.id}}"
+                data-tooltip="{{ localize "Unload" }}"
+                ></button>
+            {{else}}
+              <button class="icon fa-solid fa-play" data-action="activate"
+                data-item-id="{{item.id}}"
+                data-tooltip="{{ localize "Load" }}"
+                ></button>
+            {{/if}}
+          {{else}}
+            <div></div>
+          {{/if}}
+        </div>
+      {{/each}}
+    </fieldset>
+  {{/if}}
+
+  <fieldset>
+    <legend>{{ localize "Description" }}</legend>
+    {{ formInput
+      systemFields.description
+      value=system.description
+      enriched=enrichedDescription
+      toggled=true
+      disabled=(not editable)
+    }}
+  </fieldset>
+</div>

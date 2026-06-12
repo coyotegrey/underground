@@ -1,15 +1,25 @@
 <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="bonusLimit">
-  <fieldset>
-    <legend>Bonus</legend>
-    <prose-mirror name="system.bonus" toggled="true" value="{{system.bonus}}">
-      {{{ enrichedBonus }}}
-    </prose-mirror>
-  </fieldset>
+  <div class="wrapper">
+    <fieldset>
+      <legend>Bonus</legend>
+      {{ formInput
+        systemFields.bonus
+        value=system.bonus
+        enriched=enrichedBonus
+        toggled=true
+        disabled=(not editable)
+      }}
+    </fieldset>
 
-  <fieldset>
-    <legend>Limitation</legend>
-    <prose-mirror name="system.limitation" toggled="true" value="{{system.limitation}}">
-      {{{ enrichedLimitation }}}
-    </prose-mirror>
-  </fieldset>
+    <fieldset>
+      <legend>Limitation</legend>
+      {{ formInput
+        systemFields.limitation
+        value=system.limitation
+        enriched=enrichedLimitation
+        toggled=true
+        disabled=(not editable)
+      }}
+    </fieldset>
+  </div>
 </section>

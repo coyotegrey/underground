@@ -1,6 +1,6 @@
 <div class="grid">
   <aside>
-    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+    <img src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img" />
   </aside>
 
   <header class="padcol">
@@ -10,8 +10,11 @@
       <label for="system.monthlyIncome">{{ localize "Monthly Income" }}</label>
       <div class="flexrow">
         <div class="flex0">$</div>
-        <input name="system.monthlyIncome" type="number" 
-          value="{{system.monthlyIncome}}" placeholder="0" />
+        {{ formInput
+          systemFields.monthlyIncome
+          value=system.monthlyIncome
+          placeholder="0"
+        }}
       </div>
     </div>
   </header>

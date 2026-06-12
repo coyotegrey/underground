@@ -7,12 +7,126 @@ import { UndergroundRolls } from "./rolls.mjs";
 const { DocumentSheetV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
-export class UndergroundArchetypeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+class UndergroundItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+
+  constructor(options = {}) {
+    super(options);
+    this._dragDrop = this.#createDragDropHandlers();
+  }
+
+  #createDragDropHandlers() {
+    return this.options.dragDrop.map((d) => {
+      d.permissions = {
+        dragstart: this._canDragStart.bind(this),
+        drop: this._canDragDrop.bind(this),
+      };
+      d.callbacks = {
+        dragstart: this._onDragStart.bind(this),
+        dragover: this._onDragOver.bind(this),
+        drop: this._onDrop.bind(this),
+      };
+      return new foundry.applications.ux.DragDrop(d);
+    });
+  }
+
+  get dragDrop() {
+    return this._dragDrop;
+  }
+
+  _dragDrop;
+  _settingSheet;
+
+  get item() {
+    return this.document;
+  }
+
+  _onRender(context, options) {
+    this._dragDrop.forEach((d) => d.bind(this.element));
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const itemData = this.document.toObject(false);
+
+    context.config = CONFIG.UNDERGROUND;
+    context.system = itemData.system;
+    context.systemFields = this.document.system.schema.fields;
+    context.flags = itemData.flags;
+    context.actor = this.item?.actor;
+
+    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
+      this.item.system.description
+    );
+
+    // Prepare active effects for easier access
+    context.effects = prepareActiveEffectCategories(this.item.effects);
+
+    return context;
+  }
+
+  static effectHandler(event, target) {
+    const document =
+      target.dataset.parentId === this.item.id
+        ? this.item
+        : this.item.items.get(target.dataset.parentId);
+    onManageActiveEffect(event, target, document);
+  }
+
+  static async settingsHandler(event, target) {
+    await this.settingSheet.render({ force: true });
+  }
+
+  static async itemFormHandler(event, form, formData) {
+    await this.item.update(formData.object);
+  }
+
+  _canDragStart(selector) {
+    return this.isEditable;
+  }
+  _canDragDrop(selector) {
+    return this.isEditable;
+  }
+  _onDragStart(event) {}
+  _onDragOver(event) {}
+
+  async _onDrop(event) {
+    const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
+
+    switch (data.type) {
+      case "Item":
+        this._onDropItem(event, data);
+        break;
+      
+      case "Effect":
+        this._onDropEffect(event, data);
+        break;
+    }
+  }
+
+  async _onDropItem(event, data) {
+    return false;
+  }
+
+  async _onDropEffect(event, data) {
+    const effect = await ActiveEffect.implementation.fromDropData(data);
+    if (!effect) return false;
+
+    const effectData = effect.toObject();
+    const sameEffect = this.item.effects.find(i => i.id === effectData._id);
+    if (!sameEffect) {
+      return this.item.createEmbeddedDocuments("ActiveEffect", [effectData]);
+    }
+
+    return false;
+  }
+}
+
+export class UndergroundArchetypeSheet extends UndergroundItemSheet {
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundArchetypeSheet.itemFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -29,7 +143,8 @@ export class UndergroundArchetypeSheet extends HandlebarsApplicationMixin(ItemSh
       effectCreate: UndergroundArchetypeSheet.effectHandler,
       effectEdit: UndergroundArchetypeSheet.effectHandler,
       effectDelete: UndergroundArchetypeSheet.effectHandler,
-    }
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -57,80 +172,35 @@ export class UndergroundArchetypeSheet extends HandlebarsApplicationMixin(ItemSh
     },
   };
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
     context.tabs = this._prepareTabs("primary");
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
 
-    context.system = itemData.system;
-    context.flags = itemData.flags;
-
-    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-      this.item.system.description
-    );
     context.enrichedBoons = await foundry.applications.ux.TextEditor.enrichHTML(
       this.item.system.boons,
     );
-
-    if (itemData.system.effect) {
-      const effect = this.item.effects.find((i) => i._id === itemData.system.effect);
-      if (effect) {
-        context.effect = effect;
-      }
-    }
-
-    // Prepare active effects for easier access
-    context.effects = prepareActiveEffectCategories(this.item.effects);
 
     return context;
   }
 
   async _preparePartContext(partId, context) {
-    switch (partId) {
-      case "details":
-      case "effects":
-        context.tab = context.tabs[partId];
-        break;
-      default:
-    }
+    context.tab = context.tabs[partId];
+    
     return context;
   }
-
-  static effectHandler(event, target) {
-    const document =
-      target.dataset.parentId === this.item.id
-        ? this.item
-        : this.item.items.get(target.dataset.parentId);
-    onManageActiveEffect(event, target, document);
-  }
-
-  static async itemFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
-
 }
 
-export class UndergroundFirmSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+export class UndergroundFirmSheet extends UndergroundItemSheet {
 
   get settingSheet() {
-    return (this.#settingSheet ??= UndergroundFirmSettingsSheet ? new UndergroundFirmSettingsSheet({ document: this.document }) : null);
+    return (this._settingSheet ??= UndergroundFirmSettingsSheet ? new UndergroundFirmSettingsSheet({ document: this.document }) : null);
   }
-
-  #settingSheet;
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundFirmSheet.itemFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -144,7 +214,8 @@ export class UndergroundFirmSheet extends HandlebarsApplicationMixin(ItemSheetV2
     },
     actions: {
       openSettings: UndergroundFirmSheet.settingsHandler,
-    }
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -157,43 +228,20 @@ export class UndergroundFirmSheet extends HandlebarsApplicationMixin(ItemSheetV2
     },
   }
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
-
-    context.system = itemData.system;
-    context.flags = itemData.flags;
-
-    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-      this.item.system.description
-    );
 
     return context;
   }
-
-  static async settingsHandler(event, target) {
-    await this.settingSheet.render({ force: true });
-  }
-
-  static async itemFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
 }
 
-export class UndergroundUnitSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+export class UndergroundUnitSheet extends UndergroundItemSheet {
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundUnitSheet.itemFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -205,6 +253,7 @@ export class UndergroundUnitSheet extends HandlebarsApplicationMixin(ItemSheetV2
       width: 550,
       height: 480,
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -217,24 +266,9 @@ export class UndergroundUnitSheet extends HandlebarsApplicationMixin(ItemSheetV2
     },
   }
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
-
-    context.system = itemData.system;
-    context.flags = itemData.flags;
-
-    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-      this.item.system.description
-    );
 
     const firms = {"": ""};
     const firmsPack = game.settings.get("underground", "firmsCompendium");
@@ -251,19 +285,14 @@ export class UndergroundUnitSheet extends HandlebarsApplicationMixin(ItemSheetV2
 
     return context;
   }
-
-  static async itemFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
-
 }
 
-export class UndergroundTraitSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+export class UndergroundTraitSheet extends UndergroundItemSheet {
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundTraitSheet.itemFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -273,8 +302,9 @@ export class UndergroundTraitSheet extends HandlebarsApplicationMixin(ItemSheetV
     },
     position: {
       width: 550,
-      height: 480,
+      height: "auto",
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -283,46 +313,24 @@ export class UndergroundTraitSheet extends HandlebarsApplicationMixin(ItemSheetV
     },
   }
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
-
-    context.system = itemData.system;
-    context.flags = itemData.flags;
-
-    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-      this.item.system.description
-    );
 
     return context;
   }
-
-  static async itemFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
-
 }
 
-export class UndergroundSkillSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+export class UndergroundSkillSheet extends UndergroundItemSheet {
 
   get settingSheet() {
-    return (this.#settingSheet ??= UndergroundSkillSettingsSheet ? new UndergroundSkillSettingsSheet({ document: this.document }) : null);
+    return (this._settingSheet ??= UndergroundSkillSettingsSheet ? new UndergroundSkillSettingsSheet({ document: this.document }) : null);
   }
-
-  #settingSheet;
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundSkillSheet.itemFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -336,7 +344,8 @@ export class UndergroundSkillSheet extends HandlebarsApplicationMixin(ItemSheetV
     },
     actions: {
       openSettings: UndergroundSkillSheet.settingsHandler,
-    }
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -349,24 +358,9 @@ export class UndergroundSkillSheet extends HandlebarsApplicationMixin(ItemSheetV
     },
   }
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
-
-    context.system = itemData.system;
-    context.flags = itemData.flags;
-
-    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-      this.item.system.description
-    );
 
     context.displaySpecialties = itemData.system.specialties.length > 1;
     let unskilled = itemData.system.specialties.filter((i) => i.unskilled);
@@ -387,54 +381,18 @@ export class UndergroundSkillSheet extends HandlebarsApplicationMixin(ItemSheetV
 
     return context;
   }
-
-  static async settingsHandler(event, target) {
-    await this.settingSheet.render({ force: true });
-  }
-
-  static async itemFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
-
 }
 
-export class UndergroundEnhancementSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
-
-  constructor(options = {}) {
-    super(options);
-    this.#dragDrop = this.#createDragDropHandlers();
-  }
-
-  #createDragDropHandlers() {
-    return this.options.dragDrop.map((d) => {
-      d.permissions = {
-        dragstart: this._canDragStart.bind(this),
-        drop: this._canDragDrop.bind(this),
-      };
-      d.callbacks = {
-        dragstart: this._onDragStart.bind(this),
-        dragover: this._onDragOver.bind(this),
-        drop: this._onDrop.bind(this),
-      };
-      return new foundry.applications.ux.DragDrop(d);
-    });
-  }
-
-  get dragDrop() {
-    return this.#dragDrop;
-  }
+export class UndergroundEnhancementSheet extends UndergroundItemSheet {
 
   get settingSheet() {
-    return (this.#settingSheet ??= UndergroundEnhancementSettingsSheet ? new UndergroundEnhancementSettingsSheet({ document: this.document }) : null);
+    return (this._settingSheet ??= UndergroundEnhancementSettingsSheet ? new UndergroundEnhancementSettingsSheet({ document: this.document }) : null);
   }
-
-  #dragDrop;
-  #settingSheet;
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundEnhancementSheet.itemFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -492,30 +450,11 @@ export class UndergroundEnhancementSheet extends HandlebarsApplicationMixin(Item
     },
   };
 
-  get item() {
-    return this.document;
-  }
-
-  _onRender(context, options) {
-    this.#dragDrop.forEach((d) => d.bind(this.element));
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
     context.tabs = this._prepareTabs("primary");
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
 
-    context.system = itemData.system;
-    context.flags = itemData.flags;
-
-    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-      this.item.system.description
-    );
     context.enrichedBonus = await foundry.applications.ux.TextEditor.enrichHTML(
       this.item.system.bonus,
     );
@@ -559,66 +498,27 @@ export class UndergroundEnhancementSheet extends HandlebarsApplicationMixin(Item
     }
     context.targets = targets;
 
-    if (itemData.system.effect) {
-      const effect = this.item.effects.find((i) => i._id === itemData.system.effect);
-      if (effect) {
-        context.effect = effect;
-      }
-    }
-
-    // Prepare active effects for easier access
-    context.effects = prepareActiveEffectCategories(this.item.effects);
-
     return context;
   }
 
   async _preparePartContext(partId, context) {
-    switch (partId) {
-      case "details":
-      case "bonusLimit":
-      case "modifiers":
-      case "effects":
-        context.tab = context.tabs[partId];
-        break;
-      default:
-    }
+    context.tab = context.tabs[partId];
+    
     return context;
-  }
-
-  static effectHandler(event, target) {
-    const document =
-      target.dataset.parentId === this.item.id
-        ? this.item
-        : this.item.items.get(target.dataset.parentId);
-    onManageActiveEffect(event, target, document);
   }
 
   static async createHandler(event, target) {
     let created = this.item.system.modifiers;
     created.push({name: ""});
-    this.document.update({"system.modifiers": created});
+    await this.document.update({"system.modifiers": created});
   }
 
   static async deleteHandler(event, target) {
     let deleted = this.item.system.modifiers;
     deleted.splice(target.dataset.itemId, 1);
-    this.document.update({"system.modifiers": deleted});
+    await this.document.update({"system.modifiers": deleted});
   }
 
-  static async settingsHandler(event, target) {
-    await this.settingSheet.render({ force: true });
-  }
-
-  static async itemFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
-
-  _canDragStart(selector) {
-    return this.isEditable;
-  }
-  _canDragDrop(selector) {
-    return this.isEditable;
-  }
   _onDragStart(event) {
     const el = event.currentTarget;
     if ("link" in event.target.dataset) return;
@@ -631,47 +531,18 @@ export class UndergroundEnhancementSheet extends HandlebarsApplicationMixin(Item
       event.dataTransfer.setData("text/plain", JSON.stringify(dragData));
     }
   }
-  _onDragOver(event) {}
-
-  async _onDrop(event) {
-    const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
-
-    switch (data.type) {
-        case "Effect":
-          this._onDropEffect(event, data);
-          break;
-    }
-  }
-
-  async _onDropEffect(event, data) {
-    const effect = await ActiveEffect.implementation.fromDropData(data);
-    if (!effect) return false;
-
-    const effectData = effect.toObject();
-    const sameEffect = this.item.effects.find(i => i.id === effectData._id);
-    if (!sameEffect) {
-      return this.item.createEmbeddedDocuments("ActiveEffect", [effectData]);
-    }
-
-    return false;
-  }
-
 }
 
-export class UndergroundGearSheet extends HandlebarsApplicationMixin(ItemSheetV2) {}
-
-export class UndergroundWeaponSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+export class UndergroundWeaponSheet extends UndergroundItemSheet {
 
   get settingSheet() {
-    return (this.#settingSheet ??= UndergroundWeaponSettingsSheet ? new UndergroundWeaponSettingsSheet({ document: this.document }) : null);
+    return (this._settingSheet ??= UndergroundWeaponSettingsSheet ? new UndergroundWeaponSettingsSheet({ document: this.document }) : null);
   }
-
-  #settingSheet;
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundWeaponSheet.itemFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -685,7 +556,8 @@ export class UndergroundWeaponSheet extends HandlebarsApplicationMixin(ItemSheet
     },
     actions: {
       openSettings: UndergroundWeaponSheet.settingsHandler,
-    }
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -698,24 +570,9 @@ export class UndergroundWeaponSheet extends HandlebarsApplicationMixin(ItemSheet
     },
   }
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
-
-    context.system = itemData.system;
-    context.flags = itemData.flags;
-
-    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-      this.item.system.description
-    );
 
     let actor = this.item?.actor;
     if (actor) {
@@ -745,28 +602,18 @@ export class UndergroundWeaponSheet extends HandlebarsApplicationMixin(ItemSheet
 
     return context;
   }
-
-  static async settingsHandler(event, target) {
-    await this.settingSheet.render({ force: true });
-  }
-
-  static async itemFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
 }
 
-export class UndergroundArmorSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+export class UndergroundArmorSheet extends UndergroundItemSheet {
 
   get settingSheet() {
-    return (this.#settingSheet ??= UndergroundArmorSettingsSheet ? new UndergroundArmorSettingsSheet({ document: this.document }) : null);
+    return (this._settingSheet ??= UndergroundArmorSettingsSheet ? new UndergroundArmorSettingsSheet({ document: this.document }) : null);
   }
-
-  #settingSheet;
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundArmorSheet.itemFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -780,7 +627,8 @@ export class UndergroundArmorSheet extends HandlebarsApplicationMixin(ItemSheetV
     },
     actions: {
       openSettings: UndergroundArmorSheet.settingsHandler,
-    }
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -793,49 +641,69 @@ export class UndergroundArmorSheet extends HandlebarsApplicationMixin(ItemSheetV
     },
   }
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
-
-    context.system = itemData.system;
-    context.flags = itemData.flags;
-
-    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-      this.item.system.description
-    );
 
     return context;
   }
-
-  static async settingsHandler(event, target) {
-    await this.settingSheet.render({ force: true });
-  }
-
-  static async itemFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
 }
 
-export class UndergroundAmmoSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+export class UndergroundGearSheet extends UndergroundItemSheet {
 
   get settingSheet() {
-    return (this.#settingSheet ??= UndergroundAmmoSettingsSheet ? new UndergroundAmmoSettingsSheet({ document: this.document }) : null);
+    return (this._settingSheet ??= UndergroundGearSettingsSheet ? new UndergroundGearSettingsSheet({ document: this.document }) : null);
   }
-
-  #settingSheet;
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundAmmoSheet.itemFormHandler,
+      handler: UndergroundGearSheet.itemFormHandler,
+      submitOnChange: true,
+      closeOnSubmit: false
+    },
+    classes: ["underground", "sheet", "item", "gear"],
+    window: {
+      resizable: true
+    },
+    position: {
+      width: 550,
+      height: "auto",
+    },
+    actions: {
+      openSettings: UndergroundGearSheet.settingsHandler,
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
+  }
+
+  static PARTS = {
+    header: {
+      template: "systems/underground/templates/item/gear/header.hbs",
+    },
+    details: {
+      template: "systems/underground/templates/item/gear/details.hbs",
+      scrollable: [".wrapper"],
+    },
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const itemData = this.document.toObject(false);
+
+    return context;
+  }
+}
+
+export class UndergroundAmmoSheet extends UndergroundItemSheet {
+
+  get settingSheet() {
+    return (this._settingSheet ??= UndergroundAmmoSettingsSheet ? new UndergroundAmmoSettingsSheet({ document: this.document }) : null);
+  }
+
+  static DEFAULT_OPTIONS = {
+    tag: "form",
+    form: {
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -845,11 +713,12 @@ export class UndergroundAmmoSheet extends HandlebarsApplicationMixin(ItemSheetV2
     },
     position: {
       width: 550,
-      height: "auto",
+      height: 500,
     },
     actions: {
       openSettings: UndergroundAmmoSheet.settingsHandler,
-    }
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -862,69 +731,149 @@ export class UndergroundAmmoSheet extends HandlebarsApplicationMixin(ItemSheetV2
     },
   }
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the item data for further operations.
     const itemData = this.document.toObject(false);
-
-    context.system = itemData.system;
-    context.flags = itemData.flags;
-
-    context.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-      this.item.system.description
-    );
 
     return context;
   }
-
-  static async settingsHandler(event, target) {
-    await this.settingSheet.render({ force: true });
-  }
-
-  static async itemFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
 }
 
-class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+export class UndergroundComputerSheet extends UndergroundItemSheet {
 
-  constructor(options = {}) {
-    super(options);
-    this.#dragDrop = this.#createDragDropHandlers();
+  get settingSheet() {
+    return (this._settingSheet ??= UndergroundComputerSettingsSheet ? new UndergroundComputerSettingsSheet({ document: this.document }) : null);
   }
-
-  #createDragDropHandlers() {
-    return this.options.dragDrop.map((d) => {
-      d.permissions = {
-        dragstart: this._canDragStart.bind(this),
-        drop: this._canDragDrop.bind(this),
-      };
-      d.callbacks = {
-        dragstart: this._onDragStart.bind(this),
-        dragover: this._onDragOver.bind(this),
-        drop: this._onDrop.bind(this),
-      };
-      return new foundry.applications.ux.DragDrop(d);
-    });
-  }
-
-  get dragDrop() {
-    return this.#dragDrop;
-  }
-
-  #dragDrop;
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundFirmSettingsSheet.settingsFormHandler,
+      handler: UndergroundComputerSheet.itemFormHandler,
+      submitOnChange: true,
+      closeOnSubmit: false
+    },
+    classes: ["underground", "sheet", "item", "computer"],
+    window: {
+      resizable: true
+    },
+    position: {
+      width: 550,
+      height: "auto",
+    },
+    actions: {
+      openSettings: UndergroundComputerSheet.settingsHandler,
+      create: UndergroundComputerSheet.createHandler,
+      edit: UndergroundComputerSheet.editHandler,
+      delete: UndergroundComputerSheet.deleteHandler,
+      activate: UndergroundComputerSheet.activateHandler,
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
+  }
+
+  static PARTS = {
+    header: {
+      template: "systems/underground/templates/item/computer/header.hbs",
+    },
+    details: {
+      template: "systems/underground/templates/item/computer/details.hbs",
+      scrollable: [".wrapper"],
+    },
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const itemData = this.document.toObject(false);
+
+    let actor = this.item?.actor;
+    if (actor) {
+      context.programs = actor.items.filter((i) => i.type === "program");
+      context.programs = context.programs.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    }
+
+    return context;
+  }
+
+  static async createHandler(event, target) {
+    event.stopPropagation();
+    let created = this.item.system.programs;
+    if (created.filter((i) => i.id === target.dataset.itemId).length !== 0) return;
+    created.push({id: target.dataset.itemId, active: false});
+    await this.document.update({"system.programs": created});
+  }
+
+  static editHandler(event, target) {
+    event.stopPropagation();
+    const item = this.item.actor?.items.get(target.dataset.itemId);
+    if (!item) return;
+    return item.sheet.render(true);
+  }
+
+  static async deleteHandler(event, target) {
+    event.stopPropagation();
+    let deleted = this.item.system.programs.filter((i) => i.id !== target.dataset.itemId);
+    await this.document.update({"system.programs": deleted});
+  }
+
+  static async activateHandler(event, target) {
+    event.stopPropagation();
+    const activate = this.item.system.programs.map(
+      (i) => i.id === target.dataset.itemId ? {...i, active: !i.active} : i
+    );
+    await this.document.update({"system.programs": activate});
+  }
+}
+
+export class UndergroundProgramSheet extends UndergroundItemSheet {
+
+  get settingSheet() {
+    return (this._settingSheet ??= UndergroundProgramSettingsSheet ? new UndergroundProgramSettingsSheet({ document: this.document }) : null);
+  }
+
+  static DEFAULT_OPTIONS = {
+    tag: "form",
+    form: {
+      handler: UndergroundProgramSheet.itemFormHandler,
+      submitOnChange: true,
+      closeOnSubmit: false
+    },
+    classes: ["underground", "sheet", "item", "program"],
+    window: {
+      resizable: true
+    },
+    position: {
+      width: 550,
+      height: "auto",
+    },
+    actions: {
+      openSettings: UndergroundProgramSheet.settingsHandler,
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
+  }
+
+  static PARTS = {
+    header: {
+      template: "systems/underground/templates/item/program/header.hbs",
+    },
+    details: {
+      template: "systems/underground/templates/item/program/details.hbs",
+      scrollable: [".wrapper"],
+    },
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const itemData = this.document.toObject(false);
+
+    return context;
+  }
+}
+
+class UndergroundFirmSettingsSheet extends UndergroundItemSheet {
+
+  static DEFAULT_OPTIONS = {
+    tag: "form",
+    form: {
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -952,21 +901,9 @@ class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
     }
   }
 
-  get item() {
-    return this.document;
-  }
-
-  _onRender(context, options) {
-    this.#dragDrop.forEach((d) => d.bind(this.element));
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
     const itemData = this.document.toObject(false);
-    context.system = itemData.system;
-    context.flags = itemData.flags;
 
     if (itemData.system.decorations) {
       context.decorations = await fromUuid(itemData.system.decorations);
@@ -978,13 +915,13 @@ class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
   static async createHandler(event, target) {
     let created = this.item.system.ranks;
     created.push({name: "", badge: ""});
-    this.document.update({"system.ranks": created});
+    await this.document.update({"system.ranks": created});
   }
 
   static async deleteHandler(event, target) {
     let deleted = this.item.system.ranks;
     deleted.splice(target.dataset.itemId, 1);
-    this.document.update({"system.ranks": deleted});
+    await this.document.update({"system.ranks": deleted});
   }
 
   static async rollTableHandler(event, target) {
@@ -992,23 +929,14 @@ class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
     return rollTable.sheet.render(true);
   }
 
-  static async settingsFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
-
-  _canDragStart(selector) {
-    return this.isEditable;
-  }
-  _canDragDrop(selector) {
-    return this.isEditable;
-  }
-  _onDragStart(event) {}
-  _onDragOver(event) {}
-
   async _onDrop(event) {
     const data = foundry.applications.ux.TextEditor.getDragEventData(event);
 
     switch (data.type) {
+        case "Effect":
+          this._onDropEffect(event, data);
+          break;
+        
         case "RollTable":
           this._onDropRollTable(event, data);
           break;
@@ -1024,11 +952,12 @@ class UndergroundFirmSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
   }
 }
 
-class UndergroundSkillSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+class UndergroundSkillSettingsSheet extends UndergroundItemSheet {
+
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundSkillSettingsSheet.settingsFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -1045,6 +974,7 @@ class UndergroundSkillSettingsSheet extends HandlebarsApplicationMixin(DocumentS
       create: UndergroundSkillSettingsSheet.createHandler,
       delete: UndergroundSkillSettingsSheet.deleteHandler,
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -1054,17 +984,9 @@ class UndergroundSkillSettingsSheet extends HandlebarsApplicationMixin(DocumentS
     }
   }
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
     const itemData = this.document.toObject(false);
-    context.system = itemData.system;
-    context.flags = itemData.flags;
 
     return context;
   }
@@ -1072,25 +994,22 @@ class UndergroundSkillSettingsSheet extends HandlebarsApplicationMixin(DocumentS
   static async createHandler(event, target) {
     let created = this.item.system.specialties;
     created.push({name: "", unskilled: false, specialized: false});
-    this.document.update({"system.specialties": created});
+    await this.document.update({"system.specialties": created});
   }
 
   static async deleteHandler(event, target) {
     let deleted = this.item.system.specialties;
     deleted.splice(target.dataset.itemId, 1);
-    this.document.update({"system.specialties": deleted});
-  }
-
-  static async settingsFormHandler(event, form, formData) {
-    this.item.update(formData.object);
+    await this.document.update({"system.specialties": deleted});
   }
 }
 
-class UndergroundEnhancementSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+class UndergroundEnhancementSettingsSheet extends UndergroundItemSheet {
+
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundEnhancementSettingsSheet.settingsFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -1103,6 +1022,7 @@ class UndergroundEnhancementSettingsSheet extends HandlebarsApplicationMixin(Doc
       width: 500,
       height: 600,
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -1111,38 +1031,25 @@ class UndergroundEnhancementSettingsSheet extends HandlebarsApplicationMixin(Doc
     }
   }
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
     const itemData = this.document.toObject(false);
-    context.system = itemData.system;
-    context.flags = itemData.flags;
 
     context.effectList = {"": ""};
     for (const effect of this.item.effects) {
       context.effectList[effect._id] = effect.name;
     }
 
-    context.attributes = {...{"": ""}, ...CONFIG.UNDERGROUND.attributes};
-
     return context;
-  }
-
-  static async settingsFormHandler(event, form, formData) {
-    this.item.update(formData.object);
   }
 }
 
-class UndergroundWeaponSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+class UndergroundWeaponSettingsSheet extends UndergroundItemSheet {
+
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundWeaponSettingsSheet.settingsFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -1153,12 +1060,13 @@ class UndergroundWeaponSettingsSheet extends HandlebarsApplicationMixin(Document
     },
     position: {
       width: 500,
-      height: 400,
+      height: 470,
     },
     actions: {
       create: UndergroundWeaponSettingsSheet.createHandler,
       delete: UndergroundWeaponSettingsSheet.deleteHandler,
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -1186,17 +1094,10 @@ class UndergroundWeaponSettingsSheet extends HandlebarsApplicationMixin(Document
     },
   };
 
-  get item() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
+    context.tabs = this._prepareTabs("primary");
     const itemData = this.document.toObject(false);
-    context.system = itemData.system;
-    context.flags = itemData.flags;
 
     let skills = {
       "": "",
@@ -1218,44 +1119,34 @@ class UndergroundWeaponSettingsSheet extends HandlebarsApplicationMixin(Document
     }
     context.skills = skills;
 
-    context.weaponTypes = {...{"": ""}, ...CONFIG.UNDERGROUND.weaponTypes};
-
     return context;
   }
 
   async _preparePartContext(partId, context) {
-    switch (partId) {
-      case "main":
-      case "secondary":
-        context.tab = context.tabs[partId];
-        break;
-      default:
-    }
+    context.tab = context.tabs[partId];
+    
     return context;
   }
 
   static async createHandler(event, target) {
     let created = this.item.system.secondary;
     created.push({name: ""});
-    this.document.update({"system.secondary": created});
+    await this.document.update({"system.secondary": created});
   }
 
   static async deleteHandler(event, target) {
     let deleted = this.item.system.secondary;
     deleted.splice(target.dataset.itemId, 1);
-    this.document.update({"system.secondary": deleted});
-  }
-
-  static async settingsFormHandler(event, form, formData) {
-    this.item.update(formData.object);
+    await this.document.update({"system.secondary": deleted});
   }
 }
 
-class UndergroundArmorSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+class UndergroundArmorSettingsSheet extends UndergroundItemSheet {
+
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundArmorSettingsSheet.settingsFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -1268,6 +1159,7 @@ class UndergroundArmorSettingsSheet extends HandlebarsApplicationMixin(DocumentS
       width: 500,
       height: "auto",
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -1276,31 +1168,55 @@ class UndergroundArmorSettingsSheet extends HandlebarsApplicationMixin(DocumentS
     },
   }
 
-  get item() {
-    return this.document;
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const itemData = this.document.toObject(false);
+
+    return context;
+  }
+}
+
+class UndergroundGearSettingsSheet extends UndergroundItemSheet {
+
+  static DEFAULT_OPTIONS = {
+    tag: "form",
+    form: {
+      handler: UndergroundItemSheet.itemFormHandler,
+      submitOnChange: true,
+      closeOnSubmit: false
+    },
+    classes: ["underground", "sheet", "gear", "settings"],
+    window: {
+      framed: true,
+      icon: "fa-solid fa-wrench",
+    },
+    position: {
+      width: 500,
+      height: "auto",
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
+  }
+
+  static PARTS = {
+    form: {
+      template: "systems/underground/templates/item/gear/settings.hbs",
+    },
   }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
     const itemData = this.document.toObject(false);
-    context.system = itemData.system;
-    context.flags = itemData.flags;
 
     return context;
   }
-
-  static async settingsFormHandler(event, form, formData) {
-    this.item.update(formData.object);
-  }
 }
 
-class UndergroundAmmoSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+class UndergroundAmmoSettingsSheet extends UndergroundItemSheet {
+
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundAmmoSettingsSheet.settingsFormHandler,
+      handler: UndergroundItemSheet.itemFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -1313,6 +1229,7 @@ class UndergroundAmmoSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
       width: 500,
       height: "auto",
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -1321,22 +1238,80 @@ class UndergroundAmmoSettingsSheet extends HandlebarsApplicationMixin(DocumentSh
     },
   }
 
-  get item() {
-    return this.document;
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const itemData = this.document.toObject(false);
+
+    return context;
+  }
+}
+
+class UndergroundComputerSettingsSheet extends UndergroundItemSheet {
+
+  static DEFAULT_OPTIONS = {
+    tag: "form",
+    form: {
+      handler: UndergroundItemSheet.itemFormHandler,
+      submitOnChange: true,
+      closeOnSubmit: false
+    },
+    classes: ["underground", "sheet", "computer", "settings"],
+    window: {
+      framed: true,
+      icon: "fa-solid fa-wrench",
+    },
+    position: {
+      width: 500,
+      height: "auto",
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
+  }
+
+  static PARTS = {
+    form: {
+      template: "systems/underground/templates/item/computer/settings.hbs",
+    },
   }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
     const itemData = this.document.toObject(false);
-    context.system = itemData.system;
-    context.flags = itemData.flags;
 
     return context;
   }
+}
 
-  static async settingsFormHandler(event, form, formData) {
-    this.item.update(formData.object);
+class UndergroundProgramSettingsSheet extends UndergroundItemSheet {
+
+  static DEFAULT_OPTIONS = {
+    tag: "form",
+    form: {
+      handler: UndergroundItemSheet.itemFormHandler,
+      submitOnChange: true,
+      closeOnSubmit: false
+    },
+    classes: ["underground", "sheet", "program", "settings"],
+    window: {
+      framed: true,
+      icon: "fa-solid fa-wrench",
+    },
+    position: {
+      width: 500,
+      height: "auto",
+    },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
+  }
+
+  static PARTS = {
+    form: {
+      template: "systems/underground/templates/item/program/settings.hbs",
+    },
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const itemData = this.document.toObject(false);
+
+    return context;
   }
 }

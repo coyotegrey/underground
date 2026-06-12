@@ -1,118 +1,153 @@
 <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="details">
-  <fieldset>
-    <legend>{{ localize "Rating" }}</legend>
+  <div class="wrapper">
+    <fieldset>
+      <legend>{{ localize "Rating" }}</legend>
 
-    <div class="flexrow">
-      <div class="flexcol">
-        <label for="system.rating.base">{{ localize "Base" }}</label>
-        <div class="flexrow"><input name="system.rating.base" type="number" value="{{system.rating.base}}" /></div>
-      </div>
+      <div class="flexrow">
+        {{ formGroup
+          systemFields.rating.fields.base
+          label="Base"
+          value=system.rating.base
+          localize=true
+          placeholder="0"
+          classes="flexcol"
+        }}
 
-      <div class="flexcol">
-        <label for="system.rating.surgery">{{ localize "Surgery" }}</label>
-        <div class="flexrow">
-          <a class="flex0"
-            data-action="roll" data-roll="{{surgeonRating}}"
-            data-label="{{document.name}} Install Challenge"
-            data-difficulty="4"
-            data-difficulty-label="{{ lookup @root.config.difficultyReverse 4 }} (4)"
-            data-type="standard"
-            data-fumble="{{ localize "Genetic Accident" }}"
-            data-update="system.rating.surgery"
-            data-item-id="{{source._id}}"
-            data-actor-id="{{actorId}}"
-            data-tooltip="{{localize "Install Enhancement"}} ({{surgeonRating}})"
-            ><i class="fa-solid fa-user-doctor"></i></a>
-          <select name="system.rating.surgery">
-            {{selectOptions surgery selected=system.rating.surgery}}
-          </select>
-        </div>
-      </div>
-
-      <div class="flexcol">
-        <label for="system.rating.improvement">{{ localize "Improvement" }}</label>
-        <div class="flexrow"><input name="system.rating.improvement" type="number" value="{{system.rating.improvement}}" /></div>
-      </div>
-
-      <div class="flexcol">
-        <label for="system.rating.total">{{ localize "Total" }}</label>
-        <div class="flexrow"><input name="system.rating.total" type="number" value="{{system.rating.total}}" disabled /></div>
-      </div>
-
-      {{!-- {{#if system.boostedAttribute}}
         <div class="flexcol">
-          <label for="system.attributeBonus">{{ localize "Bonus" }}</label>
-          <div class="flexrow"><input name="system.attributeBonus" type="number" value="{{system.attributeBonus}}" disabled /></div>
+          <label for="system.rating.surgery">{{ localize "Surgery" }}</label>
+          <div class="flexrow">
+            {{#if document.parent}}
+              <a class="flex0"
+                data-action="roll" data-roll="{{surgeonRating}}"
+                data-label="{{document.name}} Install Challenge"
+                data-difficulty="4"
+                data-difficulty-label="{{ lookup @root.config.difficultyReverse 4 }} (4)"
+                data-type="standard"
+                data-fumble="{{ localize "Genetic Accident" }}"
+                data-update="system.rating.surgery"
+                data-item-id="{{source._id}}"
+                data-actor-id="{{actorId}}"
+                data-tooltip="{{localize "Install Enhancement"}} ({{surgeonRating}})"
+                ><i class="fa-solid fa-user-doctor"></i></a>
+            {{/if}}
+            <select name="system.rating.surgery">
+              {{selectOptions surgery selected=system.rating.surgery}}
+            </select>
+          </div>
         </div>
-      {{/if}} --}}
-    </div>
-  </fieldset>
 
-  <fieldset>
-    <legend>{{ localize "Stress" }}</legend>
+        {{ formGroup
+          systemFields.rating.fields.improvement
+          label="Improvement"
+          value=system.rating.improvement
+          localize=true
+          classes="flexcol"
+        }}
 
-    <div class="flexrow">
-      <div class="flexcol">
-        <label for="system.stress.base">{{ localize "Base" }}</label>
-        <div class="flexrow"><input name="system.stress.base" type="number" value="{{system.stress.base}}" disabled /></div>
+        {{ formGroup
+          systemFields.rating.fields.total
+          label="Total"
+          value=system.rating.total
+          localize=true
+          disabled=true
+          classes="flexcol"
+        }}
+
+        {{!-- {{#if system.boostedAttribute}}
+          <div class="flexcol">
+            <label for="system.attributeBonus">{{ localize "Bonus" }}</label>
+            <div class="flexrow"><input name="system.attributeBonus" type="number" value="{{system.attributeBonus}}" disabled /></div>
+          </div>
+        {{/if}} --}}
       </div>
+    </fieldset>
 
-      <div class="flexcol">
-        <label for="system.stress.reconditioning">{{ localize "Reconditioning" }}</label>
-        <div class="flexrow">
-          <a class="flex0"
-            data-action="roll" data-roll="{{counselorRating}}"
-            data-label="{{document.name}} Reconditioning Challenge"
-            data-difficulty="9"
-            data-difficulty-label="{{ lookup @root.config.difficultyReverse 9 }} (9)"
-            data-type="standard"
-            data-update="system.stress.reconditioning"
-            data-item-id="{{source._id}}"
-            data-actor-id="{{actorId}}"
-            data-tooltip="{{localize "Reconditioning"}} ({{counselorRating}})"
-            ><i class="fa-solid fa-brain"></i></a>
-          <select name="system.stress.reconditioning">
-            {{selectOptions reconditioning selected=system.stress.reconditioning}}
-          </select>
+    <fieldset>
+      <legend>{{ localize "Stress" }}</legend>
+
+      <div class="flexrow">
+        {{ formGroup
+          systemFields.stress.fields.base
+          label="Base"
+          value=system.stress.base
+          localize=true
+          disabled=true
+          classes="flexcol"
+        }}
+
+        <div class="flexcol">
+          <label for="system.stress.reconditioning">{{ localize "Reconditioning" }}</label>
+          <div class="flexrow">
+            {{#if document.parent}}
+              <a class="flex0"
+                data-action="roll" data-roll="{{counselorRating}}"
+                data-label="{{document.name}} Reconditioning Challenge"
+                data-difficulty="9"
+                data-difficulty-label="{{ lookup @root.config.difficultyReverse 9 }} (9)"
+                data-type="standard"
+                data-update="system.stress.reconditioning"
+                data-item-id="{{source._id}}"
+                data-actor-id="{{actorId}}"
+                data-tooltip="{{localize "Reconditioning"}} ({{counselorRating}})"
+                ><i class="fa-solid fa-brain"></i></a>
+            {{/if}}
+            <select name="system.stress.reconditioning">
+              {{selectOptions reconditioning selected=system.stress.reconditioning}}
+            </select>
+          </div>
+        </div>
+
+        {{ formGroup
+          systemFields.stress.fields.total
+          label="Total"
+          value=system.stress.total
+          localize=true
+          disabled=true
+          classes="flexcol"
+        }}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ localize "Cost" }}</legend>
+
+      <div class="flexrow">
+        {{#if system.bonus}}
+          {{ formGroup
+            systemFields.bonusSelected
+            label="Bonus"
+            value=system.bonusSelected
+            localize=true
+            classes="flexcol flex0"
+          }}
+        {{/if}}
+
+        {{#if system.limitation}}
+          {{ formGroup
+            systemFields.limitationSelected
+            label="Limitation"
+            value=system.limitationSelected
+            localize=true
+            classes="flexcol flex0"
+          }}
+        {{/if}}
+
+        <div class="flexcol">
+          <div class="label">{{ localize "Cost" }}</div>
+          <div>{{system.cost.total}}</div>
         </div>
       </div>
+    </fieldset>
 
-      <div class="flexcol">
-        <label for="system.stress.total">{{ localize "Total" }}</label>
-        <div class="flexrow"><input name="system.stress.total" type="number" value="{{system.stress.total}}" disabled /></div>
-      </div>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>{{ localize "Cost" }}</legend>
-
-    <div class="flexrow">
-      {{#if system.bonus}}
-        <div class="flexcol flex0">
-          <label for="system.bonusSelected">{{ localize "Bonus" }}</label>
-          <input name="system.bonusSelected" type="checkbox" {{ checked system.bonusSelected }} />
-        </div>
-      {{/if}}
-
-      {{#if system.limitation}}
-        <div class="flexcol flex0">
-          <label for="system.limitationSelected">{{ localize "Limitation" }}</label>
-          <input name="system.limitationSelected" type="checkbox" {{ checked system.limitationSelected }} />
-        </div>
-      {{/if}}
-
-      <div class="flexcol">
-        <div class="label">{{ localize "Cost" }}</div>
-        <div>{{system.cost.total}}</div>
-      </div>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Description</legend>
-    <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
-      {{{ enrichedDescription }}}
-    </prose-mirror>
-  </fieldset>
+    <fieldset>
+      <legend>{{ localize "Description" }}</legend>
+      {{ formInput
+        systemFields.description
+        value=system.description
+        enriched=enrichedDescription
+        toggled=true
+        disabled=(not editable)
+      }}
+    </fieldset>
+  </div>
 </section>

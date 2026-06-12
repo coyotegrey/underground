@@ -1,11 +1,12 @@
  <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="main">
   <div class="flexrow">
-    <div class="flexcol flex2">
-      <label for="system.weaponType">{{ localize "Type" }}</label>
-      <select name="system.weaponType">
-        {{selectOptions weaponTypes selected=system.weaponType localize=true}}
-      </select>
-    </div>
+    {{ formGroup
+      systemFields.weaponType
+      label="Type"
+      value=system.weaponType
+      localize=true
+      classes="flexcol flex2"
+    }}
 
     <div class="flexcol flex2">
       <label for="system.skill">{{ localize "Skill" }}</label>
@@ -14,46 +15,74 @@
       </select>
     </div>
 
-    <div class="flexcol">
-      <label for="system.strength">{{ localize "UNDERGROUND.Attribute.Strength.abbr" }}</label>
-      <input name="system.strength" type="number" value="{{system.strength}}" placeholder="0" />
-    </div>
+    {{ formGroup
+      systemFields.strength
+      label="UNDERGROUND.Attribute.Strength.abbr"
+      value=system.strength
+      localize=true
+      placeholder="0"
+      classes="flexcol"
+    }}
 
-    <div class="flexcol">
-      <label for="system.resilience">{{ localize "UNDERGROUND.Attribute.Resilience.abbr" }}</label>
-      <input name="system.resilience" type="number" value="{{system.resilience}}" placeholder="0" />
-    </div>
+    {{ formGroup
+      systemFields.resilience
+      label="UNDERGROUND.Attribute.Resilience.abbr"
+      value=system.resilience
+      localize=true
+      placeholder="0"
+      classes="flexcol"
+    }}
   </div>
 
   <div class="flexrow">
-    <div class="flexcol flex0">
-      <label for="system.accuracy.base">{{ localize "ACC" }}</label>
-      <input name="system.accuracy.base" type="number" value="{{system.accuracy.base}}" placeholder="0" />
-    </div>
+    {{ formGroup
+      systemFields.accuracy.fields.base
+      label="ACC"
+      value=system.accuracy.base
+      localize=true
+      placeholder="0"
+      classes="flexcol flex0"
+    }}
 
-    <div class="flexcol flex0">
-      <label for="system.penetration.base">{{ localize "PEN" }}</label>
-      <input name="system.penetration.base" type="number" value="{{system.penetration.base}}" placeholder="1" />
-    </div>
+    {{ formGroup
+      systemFields.penetration.fields.base
+      label="PEN"
+      value=system.penetration.base
+      localize=true
+      placeholder="1"
+      classes="flexcol flex0"
+    }}
 
     <div class="flexcol">
       <div class="label">{{ localize "Damage" }}</div>
       <div class="flexrow tight">
-        <select class="abbr" name="system.damage.d">
-          {{selectOptions @root.config.damage selected=system.damage.d localize=true}}
-        </select>
+        {{ formInput
+          systemFields.damage.fields.d
+          value=system.damage.d
+          localize=true
+          classes="abbr"
+        }}
         <div class="flex0">/</div>
-        <select class="abbr" name="system.damage.c">
-          {{selectOptions @root.config.damage selected=system.damage.c localize=true}}
-        </select>
+        {{ formInput
+          systemFields.damage.fields.c
+          value=system.damage.c
+          localize=true
+          classes="abbr"
+        }}
         <div class="flex0">/</div>
-        <select class="abbr" name="system.damage.b">
-          {{selectOptions @root.config.damage selected=system.damage.b localize=true}}
-        </select>
+        {{ formInput
+          systemFields.damage.fields.b
+          value=system.damage.b
+          localize=true
+          classes="abbr"
+        }}
         <div class="flex0">/</div>
-        <select class="abbr" name="system.damage.a">
-          {{selectOptions @root.config.damage selected=system.damage.a localize=true}}
-        </select>
+        {{ formInput
+          systemFields.damage.fields.a
+          value=system.damage.a
+          localize=true
+          classes="abbr"
+        }}
       </div>
     </div>
 
@@ -67,37 +96,76 @@
     <div class="flexcol flex2">
       <div class="label">{{ localize "Range" }}</div>
       <div class="flexrow tight">
-        <input name="system.range.short" type="number" value="{{system.range.short}}" placeholder="1" />
+        {{ formInput
+          systemFields.range.fields.short
+          value=system.range.short
+          localize=true
+          placeholder="1"
+        }}
         <div class="flex0">/</div>
-        <input name="system.range.medium" type="number" value="{{system.range.medium}}" placeholder="2" />
+        {{ formInput
+          systemFields.range.fields.medium
+          value=system.range.medium
+          localize=true
+          placeholder="2"
+        }}
         <div class="flex0">/</div>
-        <input name="system.range.long" type="number" value="{{system.range.long}}" placeholder="3" />
+        {{ formInput
+          systemFields.range.fields.long
+          value=system.range.long
+          localize=true
+          placeholder="3"
+        }}
       </div>
     </div>
 
     <div class="flexcol flex2">
       <label for="system.ammo.max">{{ localize "Ammo" }}</label>
       <div class="flexrow tight">
-        <input name="system.ammo.max" type="number" value="{{system.ammo.max}}" placeholder="1" />
-        <select name="system.ammo.type">
-          {{selectOptions @root.config.ammo selected=system.ammo.type}}
-        </select>
+        {{ formInput
+          systemFields.ammo.fields.max
+          value=system.ammo.max
+          localize=true
+          placeholder="1"
+        }}
+        {{ formInput
+          systemFields.ammo.fields.type
+          value=system.ammo.type
+          localize=true
+        }}
       </div>
     </div>
+  </div>
 
+  <div class="flexrow">
     <div class="flexcol">
       <div class="label">+1</div>
       <label class="switch">
-        <input name="system.ammo.plusOne" type="checkbox" {{ checked system.ammo.plusOne }} />
+        {{ formInput
+          systemFields.ammo.fields.plusOne
+          value=system.ammo.plusOne
+        }}
         <span class="slider"></span>
       </label>
     </div>
 
     <div class="flexcol">
-      <label for="system.rate">{{ localize "Rate" }}</label>
-      <select name="system.rate">
-        {{selectOptions @root.config.weaponRates selected=system.rate}}
-      </select>
+      <div class="label">{{ localize "Recoil" }}</div>
+      <label class="switch">
+        {{ formInput
+          systemFields.recoil
+          value=system.recoil
+        }}
+        <span class="slider"></span>
+      </label>
     </div>
+
+    {{ formGroup
+      systemFields.rate
+      label="Rate"
+      value=system.rate
+      localize=true
+      classes="flexcol"
+    }}
   </div>
 </section>

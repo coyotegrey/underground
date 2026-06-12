@@ -7,11 +7,11 @@ import { UndergroundRolls } from "./rolls.mjs";
 const { DocumentSheetV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
-export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+class UndergroundActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   constructor(options = {}) {
     super(options);
-    this.#dragDrop = this.#createDragDropHandlers();
+    this._dragDrop = this.#createDragDropHandlers();
   }
 
   #createDragDropHandlers() {
@@ -30,25 +30,216 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
   }
 
   get dragDrop() {
-    return this.#dragDrop;
+    return this._dragDrop;
   }
 
+  _dragDrop;
+  _settingSheet;
+
+  get actor() {
+    return this.document;
+  }
+
+  _onRender(context, options) {
+    this._dragDrop.forEach((d) => d.bind(this.element));
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const actorData = this.document.toObject(false);
+
+    context.config = CONFIG.UNDERGROUND;
+    context.actor = this.actor;
+    context.system = actorData.system;
+    context.systemFields = this.document.system.schema.fields;
+    context.flags = actorData.flags;
+    context.items = actorData.items;
+
+    for (const item of context.items) {
+      item.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
+        item.system.description
+      );
+    }
+
+    context.effects = prepareActiveEffectCategories(
+      this.actor.allApplicableEffects()
+    );
+    
+    return context;
+  }
+
+  static effectHandler(event, target) {
+    const document =
+      target.dataset.parentId === this.actor.id
+        ? this.actor
+        : this.actor.items.get(target.dataset.parentId);
+    onManageActiveEffect(event, target, document);
+  }
+
+  static async createHandler(event, target) {
+    event.stopPropagation();
+
+    const type = target.dataset.type;
+    const name = `New ${type.capitalize()}`;
+    const data = foundry.utils.duplicate(target.dataset);
+    delete data["type"];
+    const itemData = {
+      name: name,
+      type: type,
+      system: data
+    };
+    return await Item.create(itemData, {parent: this.actor});
+  }
+
+  static editHandler(event, target) {
+    event.stopPropagation();
+    const item = this.actor.items.get(target.dataset.itemId);
+    if (!item) return;
+    return item.sheet.render(true);
+  }
+
+  static async chatHandler(event, target) {
+    event.stopPropagation();
+
+    const actor = this.actor;
+    const item = this.actor.items.get(target.dataset.itemId);
+    if (!item) return;
+    item.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
+      item.system.description
+    );
+
+    const template = await foundry.applications.handlebars.renderTemplate("systems/underground/templates/chat/item.hbs", {
+        config: CONFIG.UNDERGROUND,
+        actor, item,
+      });
+
+    let chatData = {
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: template,
+    };
+    const message = await ChatMessage.create(chatData);
+  }
+
+  static async deleteHandler(event, target) {
+    event.stopPropagation();
+
+    const item = this.actor.items.get(target.dataset.itemId);
+    if (!item) return;
+    const proceed = await foundry.applications.api.DialogV2.confirm({
+      content: `Are you sure you want to delete ${item.name}?`,
+      rejectClose: false,
+      modal: true
+    });
+    if (proceed) return item.delete();
+  }
+
+  static async settingsHandler(event, target) {
+    event.stopPropagation();
+    await this.settingSheet.render({ force: true });
+  }
+
+  static async actorFormHandler(event, form, formData) {
+    if (this.actor.type === "character" && 
+        this.actor.system.career.unit?.system?.firm && "system.career.rank.name" in formData.object) {
+      const firmsPack = game.settings.get("underground", "firmsCompendium");
+      if (firmsPack) {
+        const pack = game.packs.get(firmsPack);
+        if (pack) {
+          const firmIndex = await pack.getDocuments();
+          const firm = firmIndex.filter((i) => i._id == this.actor.system.career.unit.system.firm);
+          if (firm.length == 1) {
+            const badge = firm[0].system.ranks.filter((i) => i.name === formData.object["system.career.rank.name"]);
+            if (badge.length == 1) formData.object["system.career.rank.badge"] = badge[0].badge;
+          }
+        }
+      }
+    }
+    await this.actor.update(formData.object);
+  }
+
+  _canDragStart(selector) {
+    return this.isEditable;
+  }
+  _canDragDrop(selector) {
+    return this.isEditable;
+  }
+  
+  _onDragStart(event) {
+    const el = event.currentTarget;
+    if ("link" in event.target.dataset) return;
+
+    if (event.target.dataset.itemId) {
+      const item = this.actor.items.get(event.target.dataset.itemId);
+      if (!item) return;
+
+      const dragData = { type: "Item", uuid: item.uuid, fromInternal: true };
+      event.dataTransfer.setData("text/plain", JSON.stringify(dragData));
+    } else if (event.target.dataset.effectId) {
+      const effect = this.actor.effects.get(event.target.dataset.effectId);
+      if (!effect) return;
+
+      const dragData = { type: "Effect", uuid: effect.uuid, fromInternal: true };
+      event.dataTransfer.setData("text/plain", JSON.stringify(dragData));
+    }
+  }
+
+  _onDragOver(event) {}
+
+  async _onDrop(event) {
+    const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
+
+    switch (data.type) {
+        case "Item":
+          this._onDropItem(event, data);
+          break;
+        case "Effect":
+          this._onDropEffect(event, data);
+          break;
+    }
+  }
+
+  async _onDropItem(event, data) {
+    const item = await Item.implementation.fromDropData(data);
+    if (!item) return false;
+
+    const itemData = item.toObject();
+    const sameItem = this.actor.items.find(i => i.id === itemData._id);
+    if (!sameItem) {
+      return await this.actor.createEmbeddedDocuments('Item', [itemData]);
+    }
+    return false;
+  }
+
+  async _onDropEffect(event, data) {
+    const effect = await ActiveEffect.implementation.fromDropData(data);
+    if (!effect) return false;
+
+    const effectData = effect.toObject();
+    const sameEffect = this.actor.effects.find(i => i.id === effectData._id);
+    if (!sameEffect) {
+      return await this.actor.createEmbeddedDocuments("ActiveEffect", [effectData]);
+    }
+
+    return false;
+  }
+}
+
+export class UndergroundCharacterSheet extends UndergroundActorSheet {
+
   get settingSheet() {
-    return (this.#settingSheet ??= UndergroundCharacterSettingsSheet ? new UndergroundCharacterSettingsSheet({ document: this.document }) : null);
+    return (this._settingSheet??= UndergroundCharacterSettingsSheet ? new UndergroundCharacterSettingsSheet({ document: this.document }) : null);
   }
 
   get careerSheet() {
-    return (this.#careerSheet ??= UndergroundCharacterCareerSheet ? new UndergroundCharacterCareerSheet({ document: this.document }) : null);
+    return (this._careerSheet ??= UndergroundCharacterCareerSheet ? new UndergroundCharacterCareerSheet({ document: this.document }) : null);
   }
 
-  #dragDrop;
-  #settingSheet;
-  #careerSheet;
+  _careerSheet;
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundCharacterSheet.actorFormHandler,
+      handler: UndergroundActorSheet.actorFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -58,13 +249,16 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     },
     position: {
       width: 850,
-      height: 800,
+      height: 700,
     },
     actions: {
       openSettings: UndergroundCharacterSheet.settingsHandler,
       roll: UndergroundRolls.rollHandler,
+      itemRoll: UndergroundRolls.itemRollHandler,
+      penetrationRoll: UndergroundRolls.penetrationRollHandler,
       create: UndergroundCharacterSheet.createHandler,
       edit: UndergroundCharacterSheet.editHandler,
+      chat: UndergroundCharacterSheet.chatHandler,
       delete: UndergroundCharacterSheet.deleteHandler,
       skillSortToggle: UndergroundCharacterSheet.skillSortToggleHandler,
       skillToggle: UndergroundCharacterSheet.skillToggleHandler,
@@ -83,6 +277,9 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
       medication: UndergroundRolls.rollHandler,
       clearMedication: UndergroundCharacterSheet.clearMedicationHandler,
       initiative: UndergroundCharacterSheet.initiativeHandler,
+      monthlyIncome: UndergroundCharacterSheet.monthlyIncomeHandler,
+      subtractUses: UndergroundCharacterSheet.subtractUsesHandler,
+      addUses: UndergroundCharacterSheet.addUsesHandler,
       subtractAmmo: UndergroundCharacterSheet.subtractAmmoHandler,
       addAmmo: UndergroundCharacterSheet.addAmmoHandler,
       reload: UndergroundCharacterSheet.reloadHandler,
@@ -135,26 +332,11 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     },
   };
 
-  get actor() {
-    return this.document;
-  }
-
-  _onRender(context, options) {
-    this.#dragDrop.forEach((d) => d.bind(this.element));
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
     context.tabs = this._prepareTabs("primary");
-
-    context.config = CONFIG.UNDERGROUND;
-
-    // Use a safe clone of the actor data for further operations.
     const actorData = this.document.toObject(false);
 
-    context.system = actorData.system;
-    context.flags = actorData.flags;
     context.sortSkillsAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortSkillsAlpha`) ?? true;
     context.displayFullSkills = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.displayFullSkills`) ?? true;
     context.sortEnhancementsAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortEnhancementsAlpha`) ?? true;
@@ -165,16 +347,10 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
       this.document.system.concept.biography
     );
 
-    for (const item of actorData.items) {
-      item.enrichedDescription = await foundry.applications.ux.TextEditor.enrichHTML(
-        item.system.description
-      );
-    }
+    context.traits = context.items.filter((i) => i.type === "trait" && !i.system.code);
+    context.codes = context.items.filter((i) => i.type === "trait" && i.system.code);
 
-    context.traits = actorData.items.filter((i) => i.type === "trait" && !i.system.code);
-    context.codes = actorData.items.filter((i) => i.type === "trait" && i.system.code);
-
-    context.skills = actorData.items.filter((i) => i.type === "skill");
+    context.skills = context.items.filter((i) => i.type === "skill");
     if (context.sortSkillsAlpha) {
       context.skills = context.skills.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
     } else {
@@ -189,7 +365,7 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
       context.skills :
       context.skills.filter((i) => this.#filterSkillByAvailable(i));
 
-    context.enhancements = actorData.items.filter((i) => i.type === "enhancement");
+    context.enhancements = context.items.filter((i) => i.type === "enhancement");
     if (context.sortEnhancementsAlpha) {
       context.enhancements = context.enhancements.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
     } else {
@@ -217,7 +393,7 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     context.kickBreakdown[hthSkill] = actorData.system.combat.punch.rating;
     context.kickBreakdown[game.i18n.localize("Accuracy")] = -3;
 
-    context.weapons = actorData.items.filter((i) => i.type === "weapon");
+    context.weapons = context.items.filter((i) => i.type === "weapon");
     if (context.sortEquipmentAlpha) {
       context.weapons = context.weapons.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
     } else {
@@ -270,18 +446,39 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
       }
     }
 
-    context.armor = actorData.items.filter((i) => i.type === "armor");
+    context.armor = context.items.filter((i) => i.type === "armor");
     if (context.sortEquipmentAlpha) {
       context.armor = context.armor.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
     } else {
       context.armor = context.armor.sort((a,b) => (a.system.resilience < b.system.resilience) ? 1 : ((b.system.resilience < a.system.resilience) ? -1 : 0));
     }
 
-    context.ammo = actorData.items.filter((i) => i.type === "ammo");
+    context.ammo = context.items.filter((i) => i.type === "ammo");
     if (context.sortEquipmentAlpha) {
       context.ammo = context.ammo.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
     } else {
       context.ammo = context.ammo.sort((a,b) => (a.system.quantity < b.system.quantity) ? 1 : ((b.system.quantity < a.system.quantity) ? -1 : 0));
+    }
+
+    context.gear = context.items.filter((i) => i.type === "gear");
+    if (context.sortEquipmentAlpha) {
+      context.gear = context.gear.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    } else {
+      context.gear = context.gear.sort((a,b) => (a.system.cost < b.system.cost) ? 1 : ((b.system.cost < a.system.cost) ? -1 : 0));
+    }
+
+    context.computers = context.items.filter((i) => i.type === "computer");
+    if (context.sortEquipmentAlpha) {
+      context.computers = context.computers.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    } else {
+      context.computers = context.computers.sort((a,b) => (a.system.cost < b.system.cost) ? 1 : ((b.system.cost < a.system.cost) ? -1 : 0));
+    }
+
+    context.programs = context.items.filter((i) => i.type === "program");
+    if (context.sortEquipmentAlpha) {
+      context.programs = context.programs.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+    } else {
+      context.programs = context.programs.sort((a,b) => (a.system.cost < b.system.cost) ? 1 : ((b.system.cost < a.system.cost) ? -1 : 0));
     }
 
     for (const [key, attribute] of Object.entries(context.system.attributes)) {
@@ -304,9 +501,6 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
           if (firm.length === 1) {
             for (const rank of firm[0].system.ranks) {
               ranks[rank.name] = rank.name;
-              if (rank.name === actorData.system.career.rank.name) {
-                context.system.career.rank.badge = rank.badge;
-              }
             }
           }
         }
@@ -342,15 +536,6 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     if (actorData.system.woundLevel in CONFIG.UNDERGROUND.recover) {
       context.recoverDifficulty = CONFIG.UNDERGROUND.recover[actorData.system.woundLevel];
     }
-
-    context.psychoses = {...{"": ""}, ...CONFIG.UNDERGROUND.psychoses};
-
-    // Prepare active effects
-    context.effects = prepareActiveEffectCategories(
-      // A generator that returns all effects stored on the actor
-      // as well as any items
-      this.actor.allApplicableEffects()
-    );
     
     return context;
   }
@@ -362,17 +547,8 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
   }
 
   async _preparePartContext(partId, context) {
-    switch (partId) {
-      case "skills":
-      case "enhancements":
-      case "equipment":
-      case "career":
-      case "background":
-      case "effects":
-        context.tab = context.tabs[partId];
-        break;
-      default:
-    }
+    context.tab = context.tabs[partId];
+    
     return context;
   }
 
@@ -402,46 +578,6 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
       }
     }
     return "Any";
-  }
-
-  static effectHandler(event, target) {
-    const document =
-      target.dataset.parentId === this.actor.id
-        ? this.actor
-        : this.actor.items.get(target.dataset.parentId);
-    onManageActiveEffect(event, target, document);
-  }
-
-  static async settingsHandler(event, target) {
-    await this.settingSheet.render({ force: true });
-  }
-
-  static async createHandler(event, target) {
-    const type = target.dataset.type;
-    const name = `New ${type.capitalize()}`;
-    const data = foundry.utils.duplicate(target.dataset);
-    delete data["type"];
-    const itemData = {
-      name: name,
-      type: type,
-      system: data
-    };
-    return await Item.create(itemData, {parent: this.actor});
-  }
-
-  static editHandler(event, target) {
-    const item = this.actor.items.get(target.dataset.itemId);
-    return item.sheet.render(true);
-  }
-
-  static async deleteHandler(event, target) {
-    const item = this.actor.items.get(target.dataset.itemId);
-    const proceed = await foundry.applications.api.DialogV2.confirm({
-      content: `Are you sure you want to delete ${item.name}?`,
-      rejectClose: false,
-      modal: true
-    });
-    if (proceed) return item.delete();
   }
 
   static async skillSortToggleHandler(event, target) {
@@ -474,9 +610,9 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     this.render(true);
   }
 
-  static equipItem(event, target) {
+  static async equipItem(event, target) {
     const item = this.actor.items.get(target.dataset.itemId);
-    item.update({
+    await item.update({
       "system.worn": !item.system.worn
     });
   }
@@ -486,7 +622,8 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
   }
 
   static async addStressHandler(event, target) {
-    const actor = await game.canvas.tokens.get(target.dataset.actorId)?.actor || this.actor;
+    const actor = fromUuidSync(target.dataset.actorUuid) || this.actor;
+    if (!actor) return;
     const stressGained = parseInt(target.dataset.value) || 0;
     const stress = actor.system.resources.stress.value + stressGained;
     await actor.update({
@@ -520,10 +657,30 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
   }
 
   static async initiativeHandler(event, target) {
-    const combatants = game.combat.combatants.filter((i) => i.actorId == this.actor.id);
-    if (combatants.length !== 1) return;
-    const combatant = combatants[0];
-    await game.combat.rollInitiative(combatant.id);
+    await this.actor.rollInitiative({ createCombatants: true });
+  }
+
+  static async monthlyIncomeHandler(event, target) {
+    if (!this.actor.system.archetype?.system.monthlyIncome) return;
+
+    let update = {};
+    update["system.savings"] = 
+      this.actor.system.savings + this.actor.system.archetype.system.monthlyIncome;
+    await this.actor.update(update);
+  }
+
+  static async subtractUsesHandler(event, target) {
+    const item = this.actor.items.get(target.dataset.itemId);
+    let update = {};
+    update["system.uses.value"] = Math.max(0, item.system.uses.value - 1);
+    await item.update(update);
+  }
+
+  static async addUsesHandler(event, target) {
+    const item = this.actor.items.get(target.dataset.itemId);
+    let update = {};
+    update["system.uses.value"] = Math.min(item.system.uses.max, item.system.uses.value + 1);
+    await item.update(update);
   }
 
   static async subtractAmmoHandler(event, target) {
@@ -539,9 +696,9 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
         update["system.ammo.value"] = Math.max(0, item.system.ammo.value - 1);
       }
     } else {
-      update[`${path}.quantity`] = Math.max(0, item.system.quantity - 10);
+      update["system.quantity"] = Math.max(0, item.system.quantity - 10);
     }
-    item.update(update);
+    await item.update(update);
   }
 
   static async addAmmoHandler(event, target) {
@@ -562,7 +719,7 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     } else {
       update["system.quantity"] = item.system.quantity + 10;
     }
-    item.update(update);
+    await item.update(update);
   }
 
   static async reloadHandler(event, target) {
@@ -598,95 +755,24 @@ export class UndergroundCharacterSheet extends HandlebarsApplicationMixin(ActorS
     }
 
     const newAmmoTotal = ammoItem.system.quantity - ammoRequired;
-    ammoItem.update({
+    await ammoItem.update({
       "system.quantity": newAmmoTotal
     });
     
-    item.update(update);
+    await item.update(update);
   }
-
-  static async actorFormHandler(event, form, formData) {
-    this.actor.update(formData.object);
-  }
-
-  _canDragStart(selector) {
-    return this.isEditable;
-  }
-  _canDragDrop(selector) {
-    return this.isEditable;
-  }
-  _onDragStart(event) {
-    const el = event.currentTarget;
-    if ("link" in event.target.dataset) return;
-
-    if (event.target.dataset.itemId) {
-      const item = this.actor.items.get(event.target.dataset.itemId);
-      if (!item) return;
-
-      const dragData = { type: "Item", uuid: item.uuid, fromInternal: true };
-      event.dataTransfer.setData("text/plain", JSON.stringify(dragData));
-    } else if (event.target.dataset.effectId) {
-      const effect = this.actor.effects.get(event.target.dataset.effectId);
-      if (!effect) return;
-
-      const dragData = { type: "Effect", uuid: effect.uuid, fromInternal: true };
-      event.dataTransfer.setData("text/plain", JSON.stringify(dragData));
-    }
-  }
-  _onDragOver(event) {}
-
-  async _onDrop(event) {
-    const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
-
-    switch (data.type) {
-        case "Item":
-          this._onDropItem(event, data);
-          break;
-        case "Effect":
-          this._onDropEffect(event, data);
-          break;
-    }
-  }
-
-  async _onDropItem(event, data) {
-    const item = await Item.implementation.fromDropData(data);
-    if (!item) return false;
-
-    const itemData = item.toObject();
-    const sameItem = this.actor.items.find(i => i.id === itemData._id);
-    if (!sameItem) {
-      return this.actor.createEmbeddedDocuments('Item', [itemData]);
-    }
-    return false;
-  }
-
-  async _onDropEffect(event, data) {
-    const effect = await ActiveEffect.implementation.fromDropData(data);
-    if (!effect) return false;
-
-    const effectData = effect.toObject();
-    const sameEffect = this.actor.effects.find(i => i.id === effectData._id);
-    if (!sameEffect) {
-      return this.actor.createEmbeddedDocuments("ActiveEffect", [effectData]);
-    }
-
-    return false;
-  }
-
 }
 
 export class UndergroundNPCSheet extends UndergroundCharacterSheet {
 
   get settingSheet() {
-    return (this.#settingSheet ??= UndergroundNPCSettingsSheet ? new UndergroundNPCSettingsSheet({ document: this.document }) : null);
+    return (this._settingSheet??= UndergroundNPCSettingsSheet ? new UndergroundNPCSettingsSheet({ document: this.document }) : null);
   }
-  
-  #settingSheet;
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundCharacterSheet.actorFormHandler,
+      handler: UndergroundActorSheet.actorFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -696,7 +782,7 @@ export class UndergroundNPCSheet extends UndergroundCharacterSheet {
     },
     position: {
       width: 750,
-      height: 650,
+      height: 700,
     },
     actions: {
       openSettings: UndergroundCharacterSheet.settingsHandler,
@@ -747,6 +833,8 @@ export class UndergroundNPCSheet extends UndergroundCharacterSheet {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
+    context.tabs = this._prepareTabs("primary");
+    const actorData = this.document.toObject(false);
 
     context.enrichedPersonality = await foundry.applications.ux.TextEditor.enrichHTML(
       this.document.system.personality
@@ -774,51 +862,18 @@ export class UndergroundNPCSheet extends UndergroundCharacterSheet {
   }
 
   async _preparePartContext(partId, context) {
-    switch (partId) {
-      case "details":
-      case "background":
-      case "effects":
-        context.tab = context.tabs[partId];
-        break;
-      default:
-    }
+    context.tab = context.tabs[partId];
+    
     return context;
   }
-
 }
 
-class UndergroundCharacterSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
-
-  constructor(options = {}) {
-    super(options);
-    this.#dragDrop = this.#createDragDropHandlers();
-  }
-
-  #createDragDropHandlers() {
-    return this.options.dragDrop.map((d) => {
-      d.permissions = {
-        dragstart: this._canDragStart.bind(this),
-        drop: this._canDragDrop.bind(this),
-      };
-      d.callbacks = {
-        dragstart: this._onDragStart.bind(this),
-        dragover: this._onDragOver.bind(this),
-        drop: this._onDrop.bind(this),
-      };
-      return new foundry.applications.ux.DragDrop(d);
-    });
-  }
-
-  get dragDrop() {
-    return this.#dragDrop;
-  }
-
-  #dragDrop;
+class UndergroundCharacterSettingsSheet extends UndergroundActorSheet {
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundCharacterSettingsSheet.settingsFormHandler,
+      handler: UndergroundActorSheet.actorFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -845,21 +900,9 @@ class UndergroundCharacterSettingsSheet extends HandlebarsApplicationMixin(Docum
     }
   }
 
-  get actor() {
-    return this.document;
-  }
-
-  _onRender(context, options) {
-    this.#dragDrop.forEach((d) => d.bind(this.element));
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
     const actorData = this.document.toObject(false);
-    context.system = actorData.system;
-    context.flags = actorData.flags;
 
     context.geneticSurgery = {
       0: "",
@@ -876,77 +919,9 @@ class UndergroundCharacterSettingsSheet extends HandlebarsApplicationMixin(Docum
 
     return context;
   }
-
-  static async createHandler(event, target) {
-    const type = target.dataset.type;
-    const name = `New ${type.capitalize()}`;
-    const data = foundry.utils.duplicate(target.dataset);
-    delete data["type"];
-    const itemData = {
-      name: name,
-      type: type,
-      system: data
-    };
-    return await Item.create(itemData, {parent: this.actor});
-  }
-
-  static editHandler(event, target) {
-    const item = this.actor.items.get(target.dataset.itemId);
-    return item.sheet.render(true);
-  }
-
-  static deleteHandler(event, target) {
-    const item = this.actor.items.get(target.dataset.itemId);
-    return item.delete();
-  }
-
-  static async settingsFormHandler(event, form, formData) {
-    this.actor.update(formData.object);
-  }
-
-  _canDragStart(selector) {
-    return this.isEditable;
-  }
-  _canDragDrop(selector) {
-    return this.isEditable;
-  }
-  _onDragStart(event) {
-    const el = event.currentTarget;
-    if ("link" in event.target.dataset) return;
-
-    const item = this.actor.items.get(event.target.dataset.itemId);
-    if (!item) return;
-
-    const dragData = { type: 'Item', uuid: item.uuid, fromInternal: true };
-    event.dataTransfer.setData("text/plain", JSON.stringify(dragData));
-    // event.dataTransfer.setDragImage(featureItem.querySelector('img'), 60, 0);
-  }
-  _onDragOver(event) {}
-
-  async _onDrop(event) {
-    const data = foundry.applications.ux.TextEditor.getDragEventData(event);
-
-    switch (data.type) {
-        case "Item":
-          this._onDropItem(event, data);
-          break;
-    }
-  }
-
-  async _onDropItem(event, data) {
-    const item = await Item.implementation.fromDropData(data);
-    if (!item) return false;
-
-    const itemData = item.toObject();
-    const sameItem = this.actor.items.find(i => i.id === itemData._id);
-    if (!sameItem) {
-      return this.actor.createEmbeddedDocuments('Item', [itemData]);
-    }
-    return false;
-  }
 }
 
-class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+class UndergroundCharacterCareerSheet extends UndergroundActorSheet {
 
   static DEFAULT_OPTIONS = {
     tag: "form",
@@ -973,6 +948,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
       rollFlashback: UndergroundCharacterCareerSheet.rollFlashbackHandler,
       rollCatastrophe: UndergroundCharacterCareerSheet.rollCatastropheHandler,
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -982,17 +958,9 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
     }
   }
 
-  get actor() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
     const actorData = this.document.toObject(false);
-    context.system = actorData.system;
-    context.flags = actorData.flags;
 
     context.service = actorData.system.career.years.length ?
       `${actorData.system.career.years.length} ${UndergroundCharacterCareerSheet.formatYears(actorData.system.career.years.length)}` : "";
@@ -1013,7 +981,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
 
     let created = this.actor.system.career.years;
     created.push({});
-    this.document.update({"system.career.years": created});
+    await this.document.update({"system.career.years": created});
   }
 
   static async deleteHandler(event, target) {
@@ -1021,7 +989,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
 
     let deleted = this.actor.system.career.years;
     deleted.splice(target.dataset.itemId, 1);
-    this.document.update({"system.career.years": deleted});
+    await this.document.update({"system.career.years": deleted});
 
     const firmId = this.actor.system.career.unit.system.firm;
     const firmsPack = game.settings.get("underground", "firmsCompendium");
@@ -1036,7 +1004,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
     const promoYears = this.actor.system.career.years.filter((i) => i.promotion === "Yes").length;
     let newRank = firm.system.ranks[promoYears];
 
-    this.actor.update({
+    await this.actor.update({
       "system.career.rank": newRank
     });
   }
@@ -1088,7 +1056,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
 
     let years = this.actor.system.career.years;
     years[year].promotion = success ? "Yes" : "No";
-    this.actor.update({
+    await this.actor.update({
       "system.career.rank": newRank,
       "system.career.years": years,
     });
@@ -1106,6 +1074,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
     const roll = await new Roll("2d10");
 
     let decoration = "None";
+    let decorationImg = "";
     let flavor = `${this.actor.name} rolled for a yearly decoration (12+).`;
 
     const tablesPack = game.settings.get("underground", "tablesCompendium");
@@ -1118,6 +1087,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
     const resultRoll = await table.roll({roll, recursive: true});
     if (resultRoll.results.length === 1) {
       decoration = resultRoll.results[0].name;
+      decorationImg = resultRoll.results[0].img;
 
       if (decoration === "Corporate Decoration") {
         const firmId = this.actor.system.career.unit.system.firm;
@@ -1134,6 +1104,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
                 const corpRoll = await corpTable.roll();
                 if (corpRoll.results.length === 1) {
                   decoration = corpRoll.results[0].name;
+                  decorationImg = corpRoll.results[0].img;
                 }
               }
             }
@@ -1143,7 +1114,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
     }
 
     if (decoration !== "None") {
-      flavor += `<br />${this.actor.name} received a ${decoration}!`;
+      flavor += `<br />${this.actor.name} received a ${decoration}!<br /><img src="${decorationImg}" />`;
     } else {
       flavor += `<br />${this.actor.name} was not decorated this year.`;
     }
@@ -1162,7 +1133,8 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
 
     let years = this.actor.system.career.years;
     years[year].decoration = decoration;
-    this.actor.update({
+    years[year].decorationImg = decorationImg;
+    await this.actor.update({
       "system.career.years": years,
     });
   }
@@ -1208,7 +1180,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
 
     let years = this.actor.system.career.years;
     years[year].contactTrophy = contactTrophy;
-    this.actor.update({
+    await this.actor.update({
       "system.career.years": years,
     });
   }
@@ -1256,7 +1228,7 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
 
     let years = this.actor.system.career.years;
     years[year].flashback = flashback;
-    this.actor.update({
+    await this.actor.update({
       "system.career.years": years,
     });
   }
@@ -1302,13 +1274,13 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
 
     let years = this.actor.system.career.years;
     years[year].catastrophe = catastrophe;
-    this.actor.update({
+    await this.actor.update({
       "system.career.years": years,
     });
   }
 
   static async careerFormHandler(event, form, formData) {
-    await this.actor.update(formData.object);
+    await await this.actor.update(formData.object);
 
     const firmId = this.actor.system.career.unit.system.firm;
     const firmsPack = game.settings.get("underground", "firmsCompendium");
@@ -1323,19 +1295,18 @@ class UndergroundCharacterCareerSheet extends HandlebarsApplicationMixin(Documen
     const promoYears = this.actor.system.career.years.filter((i) => i.promotion === "Yes").length;
     let newRank = firm.system.ranks[promoYears];
 
-    this.actor.update({
+    await this.actor.update({
       "system.career.rank": newRank
     });
   }
-
 }
 
-class UndergroundNPCSettingsSheet extends HandlebarsApplicationMixin(DocumentSheetV2) {
+class UndergroundNPCSettingsSheet extends UndergroundActorSheet {
 
   static DEFAULT_OPTIONS = {
     tag: "form",
     form: {
-      handler: UndergroundNPCSettingsSheet.settingsFormHandler,
+      handler: UndergroundActorSheet.actorFormHandler,
       submitOnChange: true,
       closeOnSubmit: false
     },
@@ -1348,6 +1319,7 @@ class UndergroundNPCSettingsSheet extends HandlebarsApplicationMixin(DocumentShe
       width: 500,
       height: "auto",
     },
+    dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
 
   static PARTS = {
@@ -1356,22 +1328,10 @@ class UndergroundNPCSettingsSheet extends HandlebarsApplicationMixin(DocumentShe
     }
   }
 
-  get actor() {
-    return this.document;
-  }
-
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-
-    context.config = CONFIG.UNDERGROUND;
     const actorData = this.document.toObject(false);
-    context.system = actorData.system;
-    context.flags = actorData.flags;
 
     return context;
-  }
-
-  static async settingsFormHandler(event, form, formData) {
-    this.actor.update(formData.object);
   }
 }

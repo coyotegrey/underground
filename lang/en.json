@@ -82,11 +82,45 @@
       "Actor": "Underground Actor Sheet",
       "Item": "Underground Item Sheet"
     },
-    "Item": {
-      "Spell": {
-        "SpellLVL": "Level {level} Spells",
-        "AddLVL": "Add LVL {level}"
-      }
+    "UI": {
+      "DefaultSheet": "Underground Sheet",
+      "PatriotTheme": "Stars and Stripes",
+      "CyberpunkTheme": "Cyberpunk",
+      "Cyberpunk2Theme": "Alt Cyberpunk",
+      "UndergroundTheme": "Don't Tread on Me",
+      "AmiTheme": "Allied Mayhem Incorporated",
+      "TwdTheme": "Trans-World Devestation Inc.",
+      "DhiTheme": "Disposable Heroes Inc.",
+      "SgmTheme": "Simmons Global Management Ltd.",
+      "UserTheme": "User Color",
+      "Units": "units",
+      "Roll": "Roll",
+      "RollMode": "Roll Mode",
+      "DifficultyLabel": "{name} Difficulty",
+      "SurgeryResult": "{name} surgery result updated to {grade} ({result}).",
+      "ReconditioningResult": "{name} reconditioning result updated to {grade} ({result}).",
+      "StressResult": "{name} recovers {result} stress and now has {stress}.",
+      "MedicationResult": "{name}'s Tolerance increases to {tolerance} (+{result}) for the day.",
+      "StunnedResult": "{name} is stunned!",
+      "UnconsciousResult": "{name} is unconscious!",
+      "RecoverResult": "{name}'s Wound Level decreased from {old} to {new}.",
+      "ChallengeLabel": "{name} Challenge",
+      "PenetrationChallengeLabel": "{name} Penetration Challenge",
+      "UnskilledLabel": " (unskilled)",
+      "ActorDifficultyModifier": "{name} has a penalty to their difficulty",
+      "LightWoundModifier": "{name} has a light wound",
+      "MediumWoundModifier": "{name} has a medium wound",
+      "HeavyWoundModifier": "{name} has a heavy wound",
+      "IncapacitatedModifier": "{name} is incapacitated",
+      "RecoilModifier": "Recoil (attacker fired last turn)",
+      "EvadingModifier": "{name} is evading",
+      "VisibilityModifier": "{name} is hard to see",
+      "PoisonedModifier": "{name} is poisoned",
+      "ShotsModifier": "Shots fired",
+      "OneShotModifier": "Shots fired: 1",
+      "TargetsModifier": "Number of targets",
+      "LongRangeModifier": "Target is within long range ({long})",
+      "MediumRangeModifier": "Target is within medium range ({medium})"
     },
     "Effect": {
       "Source": "Source",
@@ -102,9 +136,10 @@
       "DuplicateSkill": "Only one of each skill is allowed.",
       "CareerUnitRequired": "Unit required to roll for military career.",
       "BeyondRange": "Target is beyond long range.",
-      "AmmoReload": "Not enough ammo."
+      "AmmoReload": "Not enough ammo.",
+      "ActorNotSelected": "No Actor selected.",
+      "ItemNotFound": "Item not found on Actor."
     },
-
     "Tab": {
       "skills": "Skills",
       "enhancements": "Enhancements",
@@ -118,8 +153,7 @@
       "main": "Main",
       "secondary": "Secondary"
     },
-
-    "Effects": {
+    "ActiveEffect": {
       "Dead": "Dead",
       "Stunned": "Stunned",
       "Unconscious": "Unconscious",
@@ -127,8 +161,11 @@
       "Recoil": "Recoil",
       "Invisible": "Invisible"
     },
-
     "Settings": {
+      "RulerUnits": {
+        "Name": "Use Units as Measurement",
+        "Hint": "Use units instead of feet for map distance."
+      },
       "HighStrWeapons": {
         "Name": "Usable High Strength Weapons",
         "Hint": "From Fully Strapped Always Packed page 80. Allow characters to use weapons up to 2 STR points higher than their STR."
@@ -155,7 +192,6 @@
       }
     }
   },
-
   "TYPES": {
     "Actor": {
       "character": "Character",
@@ -163,16 +199,18 @@
     },
     "Item": {
       "item": "Item",
-      "firm": "Firm",
-      "unit": "Unit",
+      "ammo": "Ammo",
       "archetype": "Archetype",
-      "trait": "Trait/Code",
-      "skill": "Skill",
-      "enhancement": "Enhancement",
-      "gear": "Gear",
-      "weapon": "Weapon",
       "armor": "Armor",
-      "ammo": "Ammo"
+      "computer": "Computer",
+      "enhancement": "Enhancement",
+      "firm": "Firm",
+      "gear": "Gear",
+      "program": "Program",
+      "skill": "Skill",
+      "trait": "Trait/Code",
+      "unit": "Unit",
+      "weapon": "Weapon"
     }
   }
 }

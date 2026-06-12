@@ -1,7 +1,12 @@
 <header>
   <div class="flexrow">
     <div>
-      <input class="title discover" name="name" type="text" value="{{document.name}}" placeholder="Codename" />
+      {{ formInput
+        document.schema.fields.name
+        value=document.name
+        classes="title discover"
+        placeholder=(localize "Codename")
+      }}
     </div>
     <button type="button" class="icon fa-solid fa-wrench" data-action="openSettings" 
         data-tooltip="{{localize "Open Settings"}}" />
@@ -12,24 +17,39 @@
       <div class="keywords">
         {{#if system.career.unit}}
           <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.career.unit._id}}">{{system.career.unit.name}}</a>
-          <div data-tooltip="Over Operative">{{system.career.rank.name}}</div>
+          {{#if system.career.rank}}
+            <div data-tooltip="Over Operative">{{system.career.rank.name}}</div>
+          {{/if}}
         {{/if}}
         {{#if system.archetype}}
           <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.archetype._id}}">{{system.archetype.name}}</a>
         {{/if}}
       </div>
-      <input class="discover" name="system.realName" type="text" value="{{system.realName}}" placeholder="Name" />
+      {{ formInput
+        systemFields.realName
+        value=system.realName
+        classes="discover"
+        placeholder=(localize "Name")
+      }}
     </div>
 
-    <div class="flexcol flex0">
-      <label for="system.karma">{{ localize "Karma" }}</label>
-      <input name="system.karma" type="number" title="{{ localize "Karma Points" }}" value="{{system.karma}}" />
-    </div>
+    {{ formGroup
+      systemFields.karma
+      label="Karma"
+      value=system.karma
+      localize=true
+      classes="flexcol flex0"
+      dataset=(object tooltip=(localize "Karma Points"))
+    }}
 
-    <div class="flexcol flex0">
-      <label for="system.reward">{{ localize "Reward" }}</label>
-      <input name="system.reward" type="number" title="{{ localize "Reward Points" }}" value="{{system.reward}}" />
-    </div>
+    {{ formGroup
+      systemFields.reward
+      label="Reward"
+      value=system.reward
+      localize=true
+      classes="flexcol flex0"
+      dataset=(object tooltip=(localize "Reward Points"))
+    }}
   </div>
 
   <div class="flexrow attributes">

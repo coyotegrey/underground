@@ -1,7 +1,7 @@
 class UndergroundGrid {
 
   static unitsToDistance(units) {
-    if (!units in CONFIG.UNDERGROUND.benchmarks) return;
+    if (!units || !units in CONFIG.UNDERGROUND.benchmarks) return;
     let distance = CONFIG.UNDERGROUND.benchmarks[units].distance;
     if (distance.includes("feet")) {
       distance = parseInt(distance);
@@ -39,14 +39,29 @@ class UndergroundGrid {
   
 }
 
+class UndergroundRegion extends foundry.canvas.placeables.Region {
+  _formatMeasuredDistance(distance) {
+    const rulerUnits = game.settings.get("underground", "rulerUnits") || false;
+    if (!rulerUnits) return super._formatMeasuredDistance(distance);
+
+    const units = UndergroundGrid.distanceToUnits(distance);
+    const unitsLabel = game.i18n.format("UNDERGROUND.UI.Units");
+    return `${units} ${unitsLabel}`;
+  }
+}
+
 class UndergroundRuler extends foundry.canvas.interaction.Ruler {
   _getWaypointLabelContext(waypoint, state) {
     const context = super._getWaypointLabelContext(waypoint, state);
     if (!context) return;
 
-    const distance = UndergroundGrid.distanceToUnits(context.distance.total);
-    context.cost = { total: distance, units: "units" };
-    context.distance = { total: distance, units: "units" };
+    const rulerUnits = game.settings.get("underground", "rulerUnits") || false;
+    if (rulerUnits) {
+      const distance = UndergroundGrid.distanceToUnits(context.distance.total);
+      const unitsLabel = game.i18n.format("UNDERGROUND.UI.Units");
+      context.cost = { total: distance, units: unitsLabel };
+      context.distance = { total: distance, units: unitsLabel };
+    }
 
     return context;
   }
@@ -99,12 +114,16 @@ class UndergroundTokenRuler extends foundry.canvas.placeables.tokens.TokenRuler 
     const context = super._getWaypointLabelContext(waypoint, state);
     if (!context) return;
 
-    const distance = UndergroundGrid.distanceToUnits(context.distance.total);
-    context.cost = { total: distance, units: "units" };
-    context.distance = { total: distance, units: "units" };
+    const rulerUnits = game.settings.get("underground", "rulerUnits") || false;
+    if (rulerUnits) {
+      const distance = UndergroundGrid.distanceToUnits(context.distance.total);
+      const unitsLabel = game.i18n.format("UNDERGROUND.UI.Units");
+      context.cost = { total: distance, units: unitsLabel };
+      context.distance = { total: distance, units: unitsLabel };
+    }
 
     return context;
   }
 }
 
-export { UndergroundGrid, UndergroundRuler, UndergroundTokenRuler };
+export { UndergroundRegion, UndergroundGrid, UndergroundRuler, UndergroundTokenRuler };

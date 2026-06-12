@@ -1,6 +1,6 @@
 <div class="grid">
   <aside>
-    <img src="{{document.img}}" alt="{{document.name}}" data-action='editImage' data-edit="img" />
+    <img src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img" />
   </aside>
 
   <header class="padcol">
@@ -19,6 +19,8 @@
       {{#if system.ranged includeZero=true}}<div class="tag flex0">{{ localize "Distance" }}{{#if system.ranged}} ({{system.ranged}}){{/if}}</div>{{/if}}
       {{#if system.multiple}}<div class="tag flex0">{{ localize "Multiple" }}</div>{{/if}}
       {{#if system.armor}}<div class="tag flex0">{{ localize "Armor" }}</div>{{/if}}
+      {{#if system.thrown}}<div class="tag flex0">{{ localize "Throw" }}</div>{{/if}}
+      {{#if system.speed.active}}<div class="tag flex0">{{ localize "Speed" }}</div>{{/if}}
       {{#if system.adrenalineSurge}}<div class="tag flex0">{{ localize "Adrenaline Surge" }}</div>{{/if}}
       {{#if system.painDampener}}<div class="tag flex0">{{ localize "Pain Dampener" }}</div>{{/if}}
       {{#if system.reducedFatigue}}<div class="tag flex0">{{ localize "Reduced Fatigue" }}</div>{{/if}}

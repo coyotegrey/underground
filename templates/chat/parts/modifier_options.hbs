@@ -1,0 +1,18 @@
+<div>
+  {{#each modifierOptions}}
+    {{#if this.hidden}}
+      <input name="modifier.{{@index}}" type="hidden" value="{{this.modifier}}" />
+    {{else}}
+      <div class="flexrow loose">
+        {{#if this.range}}
+          <select name="modifier.{{@index}}" class="flex60 mod-range">
+            {{selectOptions this.range selected=this.selected}}
+          </select>
+        {{else}}
+          <input id="modifier.{{@index}}" name="modifier.{{@index}}" type="checkbox" class="flex60" {{ checked this.selected }} />
+        {{/if}}
+        <label for="modifier.{{@index}}">{{this.description}} (<span class="modifier">{{modifier this.modifier}}</span>)</label>
+      </div>
+    {{/if}}
+  {{/each}}
+</div>

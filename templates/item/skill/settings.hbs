@@ -1,21 +1,29 @@
 <div>
   <div class="flexrow">
-    <div class="flexcol">
-      <label for="name">{{ localize "Name" }}</label>
-      <input name="name" type="text" value="{{document.name}}" placeholder="Name" />
-    </div>
+    {{ formGroup
+      document.schema.fields.name
+      label="Name"
+      value=document.name
+      localize=true
+      placeholder="Name"
+      classes="flexcol"
+    }}
 
-    <div class="flexcol">
-      <label for="system.attribute">{{ localize "Derived Attribute" }}</label>
-      <select name="system.attribute">
-        {{selectOptions @root.config.attributes selected=system.attribute localize=true}}
-      </select>
-    </div>
+    {{ formGroup
+      systemFields.attribute
+      label="Derived Attribute"
+      value=system.attribute
+      localize=true
+      classes="flexcol"
+    }}
 
-    <div class="flexcol flex0">
-      <label for="system.weapon">{{ localize "Weapon" }}</label>
-      <input name="system.weapon" type="checkbox" {{ checked system.weapon }}/>
-    </div>
+    {{ formGroup
+      systemFields.weapon
+      label="Weapon"
+      value=system.weapon
+      localize=true
+      classes="flexcol flex0"
+    }}
   </div>
 
   <hr />
@@ -34,8 +42,17 @@
     </div>
     <div class="specialties grid">
       {{#each system.specialties}}
-        <input name="{{ concat "system.specialties." @index ".name" }}" type="text" value="{{this.name}}" placeholder="Specialty" />
-        <input name="{{ concat "system.specialties." @index ".unskilled" }}" type="checkbox" {{ checked this.unskilled }} />
+        {{ formInput
+          @root.systemFields.specialties.element.fields.name
+          name=(concat "system.specialties." @index ".name") 
+          value=this.name
+          placeholder="Specialty"
+        }}
+        {{ formInput
+          @root.systemFields.specialties.element.fields.unskilled
+          name=(concat "system.specialties." @index ".unskilled") 
+          value=this.unskilled
+        }}
         <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{@index}}"><i class="fas fa-trash"></i></a>
       {{/each}}
     </div>

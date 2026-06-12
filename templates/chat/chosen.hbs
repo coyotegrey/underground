@@ -2,11 +2,12 @@
   <img src="{{token.texture.baseTexture.resource.src}}" alt="{{token.name}}" width="32" class="flex0" />
   <div>{{token.name}}</div>
   <div class="flex0">
-    <button type="button" disabled>
+    <button type="button" disabled 
+      data-tooltip="{{#if target}}{{ localize "Target" }}{{else}}{{ localize "Selected" }}{{/if}}">
       {{#if target}}
         <i class="fa-solid fa-bullseye"></i>
       {{else}}
-        <i class="fa-solid fa-hexagon-image"></i>
+        <i class="fa-solid fa-square-dashed"></i>
       {{/if}}
     </button>
   </div>

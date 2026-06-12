@@ -1,13 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Limelight&family=Sedgwick+Ave+Display&display=swap');
 
-.theme-light .underground.sheet {
-  --background: #d8d6cc;
-}
-
-body.theme-dark .underground.sheet input[type="checkbox"] {
-  --checkbox-checked-color: var(--user-color);
-}
-
 aside#tooltip {
   display: flex;
   gap: 10px;
@@ -16,28 +8,287 @@ aside#tooltip img {
   height: max-content;
 }
 
+.underground.sheet {
+  --color-text-accent: #c03f22;
+  --color-text-primary: #fffee9;
+  --color-text-secondary: var(--color-text-accent);
+  --color-text-subtle: #b8b6b6;
+
+  --underground-color-background: #0e0e17;
+
+  input, select {
+    --input-text-color: var(--color-text-primary);
+  }
+  input:disabled {
+    --input-text-color: var(--color-text-accent);
+  }
+
+  input[type="checkbox"] {
+    --checkbox-checked-color: var(--color-text-accent);
+  }
+
+  fieldset {
+    border: solid 1px var(--color-fieldset-border);
+    margin: 0;
+
+    > .flexrow {
+      align-items: baseline;
+    }
+
+    + fieldset {
+      margin-top: 10px;
+    }
+
+    legend {
+      background: var(--color-fieldset-border);
+      color: var(--background);
+      text-transform: uppercase;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      width: fit-content;
+      height: fit-content;
+      padding: 2px 5px;
+
+      * {
+        align-self: center;
+        padding: 0;
+        white-space: nowrap;
+      }
+
+      a {
+        font-size: 14px;
+      }
+
+      .icon:not(:disabled) {
+        background: var(--color-text-primary);
+        color: var(--background);
+        border-color: var(--background);
+      }
+
+      .icon:not(:disabled):hover {
+        background: var(--background);
+        color: var(--color-text-primary);
+      }
+    }
+  }
+
+  aside {
+    grid-row: 1 / span 3;
+  }
+}
+
+.underground.actor:not(.themed) {
+  background: url(../assets/icons/peace.svg) center/70% no-repeat;
+}
+.underground.actor.theme-cyberpunk {
+  --color-text-accent: #f75049;
+  --color-text-primary: #5ef6ff;
+}
+.underground.actor.theme-cyberpunk2 {
+  --color-text-accent: #df5eff;
+  --color-text-primary: #f7ba36;
+}
+.underground.actor.theme-underground {
+  --color-text-accent: #338f33;
+  --color-text-primary: #f5dc00ff;
+
+  background: url(../assets/icons/gadsden_flag.svg) right center / 70% no-repeat;
+  border-color: var(--color-text-primary);
+
+  aside {
+    background: var(--color-text-primary);
+    border-color: var(--color-text-primary);
+
+    label {
+      color: var(--background);
+    }
+
+    input:disabled {
+      background: var(--color-text-primary);
+      border-color: var(--color-text-subtle);
+      color: var(--background);
+    }
+
+    button.icon:not(:disabled) {
+      background: var(--color-text-primary);
+      border-color: var(--background);
+      color: var(--background);
+    }
+    button.icon:not(:disabled):hover {
+      background: var(--background);
+      border-color: var(--color-text-primary);
+      color: var(--color-text-primary);
+    }
+  }
+}
+.underground.actor.theme-patriot {
+  --color-text-accent: #f74949;
+  --color-text-primary: #5ec1ff;
+
+  background: url(../assets/icons/flag.svg) top/cover no-repeat;
+
+  aside > img:first-child {
+    background: unset;
+    border: unset;
+  }
+}
+.underground.actor.theme-ami {
+  --color-text-accent: #ffe;
+  --color-text-primary: #f0f0ec;
+  --color-text-subtle: #8f8f88;
+
+  background: url(../assets/icons/ami_c.svg) center / contain no-repeat;
+
+  .window-content > aside {
+    background: unset;
+  }
+}
+.underground.actor.theme-twd {
+  --color-text-accent: #ffe;
+  --color-text-primary: #f0f0ec;
+  --color-text-subtle: #8f8f88;
+
+  background: url(../assets/icons/twd.svg) right bottom / 70% no-repeat;
+
+  .window-content > aside {
+    background: unset;
+  }
+}
+.underground.actor.theme-dhi {
+  --color-text-accent: #2ca05a;
+  --color-text-primary: #e6e6e6;
+
+  background: url(../assets/icons/dhi.svg) right center / 70% no-repeat;
+}
+.underground.actor.theme-sgm {
+  --color-text-accent: #d45500;
+  --color-text-primary: #4f4fff;
+
+  background: url(../assets/icons/sgm_c.svg) right center / 70% no-repeat;
+}
+.underground.actor.theme-user {
+  --color-text-accent: var(--user-color);
+  --color-text-primary: var(--color-light-2);
+  --color-text-secondary: var(--color-light-3);
+  --color-text-subtle: var(--color-light-5);
+}
+
+body.theme-light {
+  .underground.sheet {
+    --background: #ffffff;
+    --color-text-accent: #d23d10;
+    --color-text-primary: #272626;
+    --color-text-subtle: #5d5959;
+
+    border-color: var(--color-text-primary);
+
+    .window-content {
+      .title {
+        text-shadow: unset;
+      }
+    }
+
+    fieldset {
+      position: relative;
+      border: solid 2px var(--color-text-primary);
+      padding-top: 22px;
+    }
+
+    legend {
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: var(--color-text-primary);
+      color: var(--background);
+    }
+  }
+
+  .underground.actor {
+    aside {
+      border-right: solid 2px var(--color-text-primary);
+      background: unset;
+      
+      > img {
+        border-bottom: unset;
+        background: unset;
+      }
+    }
+
+    .attributes .rollable {
+      text-shadow: unset;
+      box-shadow: unset;
+    }
+  }
+}
+
 .underground.actor {
-  background: color-mix(in srgb, var(--user-color) 10%, var(--background));
+  background: color-mix(in srgb, var(--color-text-accent) 10%, var(--background));
+
+  aside {
+    position: relative;
+    background: color-mix(in srgb, var(--color-text-accent) 10%, #0000);
+    background: linear-gradient(
+      to bottom, 
+      color-mix(in srgb, var(--color-text-accent) 5%, #0000), 
+      color-mix(in srgb, var(--color-text-accent) 20%, #0000)
+    );
+    border-right: solid 1px var(--color-text-accent);
+  
+    label {
+      color: var(--color-text-subtle);
+    }
+  }
+
+  .equipment.tab fieldset {
+    padding: unset;
+    border: unset;
+
+    > .header {
+      gap: 5px;
+    }
+    > .item {
+      -webkit-column-break-inside: avoid;
+      margin-bottom: 5px;
+      background: var(--table-row-color-odd);
+      border: solid 1px var(--table-header-border-color);
+      border-radius: 5px;
+      min-height: 40px;
+      gap: 5px;
+    }
+  }
+
+  .background.tab {
+    .archetype {
+      .flexrow.unmask {
+        align-items: flex-start;
+
+        > .flexcol:first-child {
+          text-align: center;
+        }
+      }
+    }
+  }
 }
 
 .underground.sheet nav.tabs [data-tab].active, 
 .underground.sheet .tabs [data-tab]:hover,
 .underground.sheet a:hover {
-  text-shadow: 0 0 10px var(--user-color);
+  text-shadow: 0 0 10px var(--color-text-accent);
 }
 
 .underground.sheet * {
-  scrollbar-color: var(--user-color) var(--color-scrollbar-track);
+  scrollbar-color: var(--color-text-accent) var(--color-scrollbar-track);
 }
 
 .underground.sheet {
-  border: solid 2px var(--user-color);
+  border: solid 2px var(--color-text-accent);
   border-radius: 10px;
   background: unset;
 }
 
 .underground.sheet > header {
-  background-color: var(--user-color);
+  background-color: var(--color-text-accent);
 }
 .underground.character > header {
   position: absolute;
@@ -70,7 +321,7 @@ aside#tooltip img {
 }
 .underground.actor .window-content {
   display: grid;
-  grid-template-columns: 3fr 7fr;
+  grid-template-columns: 254px 1fr;
   grid-template-rows: auto auto 1fr;
   padding: 0;
   backdrop-filter: unset;
@@ -87,7 +338,10 @@ aside#tooltip img {
   height: auto;
   font-family: Limelight, sans-serif;
   margin: 0;
-  text-shadow: rgb(240, 240, 240) 0px 0px 3px;
+  text-shadow: var(--color-text-primary) 0px 0px 3px;
+}
+.underground.sheet .window-content .title::placeholder {
+  text-shadow: var(--input-placeholder-color) 0px 0px 3px;
 }
 .underground.actor .window-content .title {
   font-family: "Sedgwick Ave Display", cursive;
@@ -109,7 +363,7 @@ fieldset:disabled {
 
 .underground.sheet .window-content aside input:not(:disabled),
 .underground.sheet .window-content aside select:not(:disabled) {
-  background: color-mix(in srgb, var(--input-background-color) 50%, var(--user-color));
+  background: color-mix(in srgb, var(--input-background-color) 90%, var(--color-text-accent));
 }
 
 .underground.sheet .window-content input.discover,
@@ -124,30 +378,27 @@ fieldset:disabled {
   background: var(--input-background-color);
   border-color: var(--input-border-color);
 }
-
-.underground.sheet aside {
-  grid-row: 1 / span 3;
-}
-.underground.actor aside {
-  background: color-mix(in srgb, var(--user-color) 10%, #0000);
-  background: linear-gradient(
-    to bottom, 
-    color-mix(in srgb, var(--user-color) 5%, #0000), 
-    color-mix(in srgb, var(--user-color) 20%, #0000)
-  );
-  border-right: solid 1px var(--user-color);
-}
-.underground.actor aside *:not(input):not(select) {
-  color: color-mix(in srgb, var(--color-text-primary) 50%, var(--user-color));
-}
-.underground.actor aside > img {
-  border-bottom: 1px solid black;
-  margin-bottom: 20px;
-  background: var(--background);
+.underground.sheet .form-fields {
   width: 100%;
-  min-height: 50px;
 }
-.underground.sheet aside > img {
+
+.underground.actor aside {
+  > img:first-child {
+    border-bottom: 1px solid black;
+    margin-bottom: 20px;
+    background: var(--background);
+    width: 100%;
+    min-height: 50px;
+  }
+
+  > img.unit {
+    position: absolute;
+    right: 0;
+    top: 210px;
+    width: 80px;
+  }
+}
+.underground.sheet aside > img:first-child {
   cursor: pointer;
 }
 .underground.actor aside > *:not(img) {
@@ -163,44 +414,11 @@ fieldset:disabled {
   visibility: visible;
 }
 
-.underground.sheet fieldset {
-  border: solid 1px var(--color-fieldset-border);
-  margin: 0;
-}
-.underground.sheet fieldset + fieldset {
-  margin-top: 10px;
-}
-.underground.sheet legend {
-  background: var(--color-fieldset-border);
-  color: var(--background);
-  text-transform: uppercase;
-  font-size: 14px;
-  font-weight: bold;
-  border: none;
-  width: fit-content;
-  height: fit-content;
-  padding: 2px 5px;
-}
-.underground.sheet legend * {
-  align-self: center;
-  padding: 0;
-  white-space: nowrap;
-}
-.underground.sheet .window-content legend a {
-  font-size: 14px;
-}
-.underground.sheet legend .icon:not(:disabled) {
-  background: var(--color-text-primary);
-  color: var(--background);
-  border-color: var(--background);
-}
-.underground.sheet legend .icon:not(:disabled):hover {
-  background: var(--background);
-  color: var(--color-text-primary);
-}
-
 .underground.sheet .prosemirror menu, prose-mirror menu {
   gap: 0;
+}
+.underground.sheet .prosemirror > .icon.toggle {
+  padding: unset;
 }
 
 .underground.sheet label,
@@ -264,28 +482,23 @@ fieldset:disabled {
   padding: 0 5px;
 }
 
-.underground.sheet .flexrow,
-.underground.sheet .flexcol,
-.underground.sheet .padcol {
-  align-items: baseline;
-}
 .underground.sheet .flexrow:not(legend) > *:not(hr),
-.underground.sheet .flexcol > *:not(hr),
+.underground.sheet .flexcol > *:not(hr):not(.form-fields),
 .underground.sheet .padcol > *:not(hr) {
-  padding: 2px 5px;
+  padding: 2px 4px;
 }
 .underground.sheet .flexcol .flexrow {
   flex: 1;
   width: -webkit-fill-available;
 }
-.underground.dialog .flex60 {
-  flex-basis: 60px;
-  flex-grow: 0;
-  margin: 0;
-}
 .underground.sheet .flexrow.tight > *:not(.tag),
 .underground.sheet .flexcol.tight > *:not(.tag) {
   padding: 0;
+}
+.underground.sheet .flexrow.tight a,
+.underground.sheet .flexcol.tight a {
+  padding: 0;
+  font-size: 12px;
 }
 .underground .flexrow.loose,
 .underground .flexcol.loose {
@@ -387,14 +600,15 @@ aside#tooltip .label {
 
 .underground.actor .attributes .rollable {
   position: relative;
+  container-type: size;
   border: solid 1px var(--color-text-primary);
   border-radius: 50%;
   aspect-ratio: 1 / 1;
   margin: 5px;
   padding: 0;
   height: auto;
-  text-shadow: rgb(240, 240, 240) 0px 0px 2px;
-  box-shadow: rgb(240, 240, 240) 0px 0px 3px;
+  text-shadow: var(--color-text-primary) 0px 0px 2px;
+  box-shadow: var(--color-text-primary) 0px 0px 3px;
   overflow: hidden;
 }
 .underground.actor .attributes .label {
@@ -404,7 +618,9 @@ aside#tooltip .label {
   text-align: center;
 }
 .underground.character .attributes .label {
-  bottom: 10px;
+  container-type: size;
+  bottom: 35cqw;
+  font-size: 20cqw;
 }
 .underground.actor .attributes .value {
   position: absolute;
@@ -415,7 +631,8 @@ aside#tooltip .label {
   font-size: 24px;
 }
 .underground.character .attributes .value {
-  font-size: 28px;
+  container-type: size;
+  font-size: 50cqw;
 }
 .underground.actor .attributes .rollable:hover {
   background: var(--color-text-primary);
@@ -424,8 +641,7 @@ aside#tooltip .label {
   transition: all 0.5s;
 }
 
-.underground.sheet .grid,
-.underground.dialog .grid {
+.underground.sheet .grid {
   display: grid;
   align-items: baseline;
 }
@@ -439,95 +655,49 @@ aside#tooltip .label {
 .underground.sheet .tab .flexrow:not(.tight) {
   gap: 5px;
 }
-.underground.actor .skills.tab .wrapper,
-.underground.actor .enhancements.tab .wrapper {
-  overflow-y: auto;
-  max-height: 440px
+.underground.sheet section.tab.active,
+.underground.sheet.settings *:has(> .wrapper) {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  height: 100%;
 }
-.underground.actor .equipment.tab .wrapper {
+.underground.sheet .wrapper {
+  flex-grow: 1;
   overflow-y: auto;
-  max-height: 410px
-}
-.underground.character .background.tab .wrapper {
-  overflow-y: auto;
-  max-height: 410px
-}
-.underground.actor .career.tab .wrapper {
-  overflow-y: auto;
-  max-height: 295px
-}
-.underground.career.settings .wrapper {
-  overflow-y: auto;
-  max-height: 370px;
+  overflow-x: hidden;
+  height: 100px;
 }
 
-.underground.enhancement section.tab,
-.underground.weapon .wrapper,
-.underground.armor .wrapper {
-  overflow-y: auto;
-  max-height: 230px
-}
-.underground.archetype .wrapper {
-  overflow-y: auto;
-  max-height: 240px
-}
-.underground.skill .wrapper {
-  overflow-y: auto;
-  max-height: 290px;
-}
 .underground.enhancement .modifiers.grid {
   grid-template-columns: 3fr 2fr 2fr 2fr 2fr 2fr 1fr;
   gap: 5px;
 }
-.underground.enhancement .modifiers.grid:not(.header) {
-  overflow-y: auto;
-  max-height: 130px;
+
+.underground.computer .program.grid {
+  grid-template-columns: 28px 3fr 1fr 28px 28px;
+  gap: 5px;
+  align-items: center;
 }
-.underground.enhancement.settings .wrapper {
-  overflow-y: auto;
-  max-height: 550px;
-}
-.underground.dialog .grid {
-  grid-template-columns: 60px 1fr;
-  align-items: flex-start;
-}
+
 .underground.item .grid,
 .underground.career.settings .grid {
   grid-template-columns: 1fr 5fr;
   align-items: flex-start;
 }
 .underground.settings .specialties {
-  grid-template-columns: 6fr 2fr 1fr;
-}
-.underground.settings .specialties:not(.header) {
-  overflow-y: auto;
-  max-height: 110px;
-}
-.underground.settings .secondaries .wrapper {
-  overflow-y: auto;
-  max-height: 160px;
+  grid-template-columns: 6fr 2fr 28px;
 }
 .underground.settings .ranks {
-  grid-template-columns: 3fr 5fr 1fr;
+  grid-template-columns: 3fr 5fr 28px;
 }
 .underground.settings .ranks:not(.header) {
   overflow-y: auto;
   max-height: 110px;
 }
-.underground.sheet .effects.tab .wrapper {
-  overflow-y: auto;
-  max-height: 480px
-}
-
-.underground.npc .details.tab .wrapper,
-.underground.npc .background.tab .wrapper,
-.underground.npc .effects.tab .wrapper {
-  overflow-y: auto;
-  max-height: 380px
-}
 
 .underground.actor .career .unit.grid {
-  grid-template-columns: 2fr 2fr 10fr 1fr;
+  grid-template-columns: 2fr 2fr 4fr 6fr 28px;
   align-items: center;
 }
 
@@ -543,6 +713,12 @@ aside#tooltip .label {
 .underground.actor .tab .columns > * {
   -webkit-column-break-inside: avoid;
   margin-bottom: 10px;
+
+  a:not(.flex0) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 .underground.actor .skills.tab .columns > * {
@@ -588,10 +764,10 @@ aside#tooltip .label {
   color: var(--background);
 }
 .underground.actor .skills.tab .columns .specialized .icon {
-  border-color: var(--user-color);
+  border-color: var(--color-text-accent);
 }
 .underground.actor .skills.tab .columns .specialized .icon:hover {
-  background: var(--user-color);
+  background: var(--color-text-accent);
 }
 .underground.actor .skills.tab .columns .tag {
   background: var(--color-text-subtle);
@@ -599,103 +775,90 @@ aside#tooltip .label {
   align-self: center;
 }
 .underground.actor .skills.tab .columns .skilled .tag {
-  background: color-mix(in srgb, var(--user-color), var(--color-text-subtle));
+  background: color-mix(in srgb, var(--color-text-accent), var(--color-text-subtle));
   color: var(--background);
 }
 
-.underground.actor .enhancements.tab .wrapper > .item {
-  -webkit-column-break-inside: avoid;
-  margin-bottom: 10px;
-  background: var(--table-row-color-odd);
-  border: solid 1px var(--table-header-border-color);
-  border-radius: 5px;
-  min-height: 40px;
+.underground.actor .enhancements.tab{
+  .wrapper > .item {
+    -webkit-column-break-inside: avoid;
+    margin-bottom: 5px;
+    background: var(--table-row-color-odd);
+    border: solid 1px var(--table-header-border-color);
+    border-radius: 5px;
+    min-height: 40px;
+  }
+  .enhancement {
+    display: grid;
+    grid-template-columns: 50px 3fr 1fr 1fr 2fr 1fr 1fr 1fr 28px 28px;
+    align-items: center;
+    gap: 5px;
+    
+    * {
+      align-self: center;
+    }
+    > *:last-child {
+      width: 100%;
+      flex-direction: row-reverse;
+    }
+  }
 }
-.underground.actor .enhancements.tab .enhancement {
-  display: grid;
-  grid-template-columns: 3fr 1fr 1fr 2fr 1fr 1fr 1fr 1fr;
-  align-items: center;
-}
-.underground.actor .enhancements.tab .enhancement > * {
-  margin: 5px;
-}
-.underground.actor .enhancements.tab .enhancement * {
-  align-self: center;
-}
-.underground.actor .enhancements.tab .enhancement > *:not(:first-child) {
-  text-align: center;
-  margin: 5px auto;
-}
-.underground.actor .enhancements.tab .enhancement > *:last-child {
-  width: 100%;
-  flex-direction: row-reverse;
+.underground.npc .details.tab .enhancement {
+  grid-template-columns: 3fr 1fr 1fr 28px;
 }
 
-.underground.actor .equipment.tab fieldset > .item {
-  -webkit-column-break-inside: avoid;
-  margin-bottom: 10px;
-  background: var(--table-row-color-odd);
-  border: solid 1px var(--table-header-border-color);
-  border-radius: 5px;
-  min-height: 40px;
-}
 .underground.actor .equipment.tab .item,
 .underground.npc .details.tab .item {
   display: grid;
   align-items: center;
 }
 .underground.actor .equipment.tab .weapon {
-  grid-template-columns: 8fr 2fr 2fr 5fr 4fr 2fr 2fr;
+  grid-template-columns: 50px 8fr 32px 32px 5fr 3fr 2fr 28px 28px;
 }
 .underground.npc .details.tab .weapon {
-  grid-template-columns: 4fr 1fr 1fr 1fr;
+  grid-template-columns: 3fr 1fr 1fr 28px;
 }
 .underground.npc .details.tab .armor,
-.underground.npc .details.tab .ammo {
-  grid-template-columns: 4fr 1fr;
+.underground.npc .details.tab .ammo,
+.underground.npc .details.tab .computer,
+.underground.npc .details.tab .program,
+.underground.npc .details.tab .gear {
+  grid-template-columns: 4fr 28px;
 }
 .underground.actor .equipment.tab .armor {
-  grid-template-columns: 6fr 4fr 4fr 3fr;
+  grid-template-columns: 50px 6fr 4fr 4fr 4fr 28px 28px;
+}
+.underground.actor .equipment.tab .gear {
+  grid-template-columns: 50px 1fr 28px 28px;
+}
+.underground.actor .equipment.tab .computer {
+  grid-template-columns: 50px 2fr 1fr 1fr 28px 28px;
+}
+.underground.actor .equipment.tab .program {
+  grid-template-columns: 50px 3fr 1fr 28px 28px;
 }
 .underground.actor .equipment.tab .ammo {
-  grid-template-columns: 5fr 1fr 2fr 1fr;
-}
-.underground.actor .equipment.tab .item > *,
-.underground.npc .details.tab .item > * {
-  margin: 5px;
+  grid-template-columns: 50px 2fr 1fr 1fr 28px 28px;
 }
 .underground.actor .equipment.tab .item > *.input,
 .underground.npc .details.tab .item > *.input {
   padding: 0;
 }
-.underground.actor .equipment.tab .item * {
-  align-self: center;
-}
-.underground.actor .equipment.tab .weapon.header > *:not(:nth-child(7n + 1)),
-.underground.actor .equipment.tab .weapon.item > *:not(:nth-child(7n + 1)),
-.underground.npc .details.tab .weapon.header > *:not(:nth-child(4n + 1)),
-.underground.npc .details.tab .weapon.item > *:not(:nth-child(4n + 1)),
-.underground.actor .equipment.tab .armor.header > *:not(:nth-child(4n + 1)),
-.underground.actor .equipment.tab .armor.item > *:not(:nth-child(4n + 1)),
-.underground.npc .details.tab .armor.header > *:not(:nth-child(2n + 1)),
-.underground.npc .details.tab .armor.item > *:not(:nth-child(2n + 1)),
-.underground.actor .equipment.tab .ammo.header > *:not(:nth-child(4n + 1)),
-.underground.actor .equipment.tab .ammo.item > *:not(:nth-child(4n + 1)) {
-  text-align: center;
-  margin: 5px auto;
-}
-.underground.actor .equipment.tab .weapon.header > *:nth-child(7n + 7),
-.underground.actor .equipment.tab .weapon.item > *:nth-child(7n + 7),
-.underground.npc .details.tab .weapon.header > *:nth-child(4n + 4),
-.underground.npc .details.tab .weapon.item > *:nth-child(4n + 4),
-.underground.actor .equipment.tab .armor.header > *:nth-child(4n + 4),
-.underground.actor .equipment.tab .armor.item > *:nth-child(4n + 4),
-.underground.npc .details.tab .armor.header > *:nth-child(2n + 2),
-.underground.npc .details.tab .armor.item > *:nth-child(2n + 2),
-.underground.actor .equipment.tab .ammo.header > *:nth-child(4n + 4),
-.underground.actor .equipment.tab .ammo.item > *:nth-child(4n + 4) {
-  width: 100%;
-  flex-direction: row-reverse;
+.underground.sheet .window-content {
+  .grid.header, .item {
+    > *:not(:first-child):not(.a):not(button) {
+      text-align: center;
+    }
+
+    > button {
+      margin: 0 auto;
+    }
+
+    img {
+      background: var(--underground-color-background);
+      border-radius: 5px;
+    }
+  }
 }
 
 .underground.settings .wrapper > .item {
@@ -747,8 +910,8 @@ aside#tooltip .label {
   right: 0;
   bottom: 0;
   border-radius: 34px;
-  background-color: var(--input-background-color);
-  border: 1px solid var(--input-border-color);
+  background-color: var(--color-text-subtle);
+  border: unset;
   box-shadow: var(--input-box-shadow);
   outline: 1px solid transparent;
   -webkit-transition: .4s;
@@ -767,10 +930,10 @@ aside#tooltip .label {
   transition: .4s;
 }
 .underground.sheet input:checked + .slider {
-  background-color: var(--user-color);
+  background-color: var(--color-text-accent);
 }
 .underground.sheet input:focus + .slider {
-  box-shadow: 0 0 1px var(--user-color);
+  box-shadow: 0 0 1px var(--color-text-accent);
 }
 .underground.sheet input:checked + .slider:before {
   -webkit-transform: translateX(26px);
@@ -807,27 +970,34 @@ aside#tooltip .label {
   color: silver;
 }
 
+/** TOKEN HUD **/
+
+.system-underground #token-hud .status-effects {
+  height: unset;
+}
+
+/** DIALOG **/
+
+.underground.dialog {
+  .flexrow, .flexcol {
+    gap: 10px;
+  }
+
+  .grid {
+    display: grid;
+    align-items: flex-start;
+    grid-template-columns: 60px 1fr;
+  }
+
+  .flex60 {
+    flex-basis: 60px;
+    flex-grow: 0;
+    margin: 0;
+  }
+}
+
 /** CHAT **/
 
-.underground.chat .chat-message,
-.chat-log .chat-message {
- gap: 10px;
-}
-.underground.chat .message-sender,
-.chat-log .message-sender {
-  display: grid;
-  grid-template-columns: 1fr 3fr;
-  gap: 10px;
-}
-.underground.chat .avatar img,
-.chat-log .avatar img {
-  border-radius: 5px;
-}
-.underground.chat .name-stacked,
-.chat-log .name-stacked {
-  display: flex;
-  flex-direction: column;
-}
 .underground.chat .dice-total,
 .chat-log .dice-total,
 .underground.chat .name-stacked .title,
@@ -838,24 +1008,6 @@ aside#tooltip .label {
 .chat-log .dice-flavor {
   font-style: italic;
   font-size: 16px;
-}
-.underground.chat .chat-card,
-.chat-log .chat-card {
-  display: flex;
-  flex-direction: column;
-  flex-wrap: nowrap;
-  gap: 10px;
-}
-
-.chat-message {
-  --underground-color-background: #0e0e17;
-  --underground-color-fail: #f75049;
-  --underground-color-pass: #1ded83;
-  --underground-color-grade-a: #f0b537;
-  --underground-color-grade-b: #9028f5;
-  --underground-color-grade-c: #2570d4;
-  --underground-color-grade-d: #1ded83;
-  --underground-color-grade-f: #d6d0d0;
 }
 
 .underground.chat .dice-fumble,
@@ -912,10 +1064,16 @@ aside#tooltip .label {
   margin-top: 10px;
 }
 .underground.chat summary {
-  background: #ddddd2;
+  background: var(--underground-chat-background);
   margin: -10px auto 0px;
   width: fit-content;
   padding: 0 5px;
+}
+.underground.chat .chat-message.whisper summary {
+  background: var(--color-whisper-background);
+}
+.underground.chat .chat-message.blind summary {
+  background: var(--color-blind-background);
 }
 .underground.chat details > *:not(summary) {
   min-height: 32px;
@@ -926,4 +1084,88 @@ aside#tooltip .label {
 }
 .underground.chat details > *:not(:last-child) {
   margin-bottom: 5px;
+}
+
+.underground.chat,
+.chat-log {
+  --underground-chat-background: #ddddd2;
+  --underground-color-background: #0e0e17;
+  --underground-color-fail: #f75049;
+  --underground-color-pass: #1ded83;
+  --underground-color-grade-a: #f0b537;
+  --underground-color-grade-b: #9d2bf5;
+  --underground-color-grade-c: #2570d4;
+  --underground-color-grade-d: #1ded83;
+  --underground-color-grade-f: #d6d0d0;
+  --underground-construction-yellow: #f1c40f;
+  --underground-construction-black: #222;
+
+  .chat-message {
+    gap: 10px;
+  }
+  .message-sender {
+    display: grid;
+    grid-template-columns: 40px 3fr;
+    gap: 10px;
+  }
+  .avatar img {
+    border-radius: 5px;
+  }
+  .name-stacked {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-message:has(.chat-card.karma) {
+    background: repeating-linear-gradient(
+      45deg,
+      var(--underground-construction-yellow),
+      var(--underground-construction-yellow) 20px,
+      var(--underground-construction-black) 20px,
+      var(--underground-construction-black) 40px
+    );
+    gap: unset;
+    padding: 4px;
+
+    .chat-result.karma {
+      color: var(--underground-construction-yellow);
+    }
+
+    .message-header {
+      background: var(--underground-chat-background);
+      padding: 4px;
+    }
+    .message-content {
+      background: var(--underground-chat-background);
+      padding: 6px 4px 4px 4px;
+    }
+  }
+
+  .chat-card {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 10px;
+
+    img {
+      background: var(--underground-color-background);
+      border-radius: 5px;
+    }
+  }
+
+  .chat-card.item {
+    > div:first-child {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 5px;
+
+      h4 {
+        margin: unset;
+      }
+    }
+
+    p {
+      margin: unset;
+    }
+  }
 }

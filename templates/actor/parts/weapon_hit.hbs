@@ -1,0 +1,33 @@
+<button type="button" class="rollable icon"
+  data-action="roll"
+  data-roll="{{item.rating}}"
+  data-label="{{name}} Challenge" 
+  data-difficulty-type="{{item.weaponType}}"
+  data-short-range="{{item.ammoRange.short}}"
+  data-medium-range="{{item.ammoRange.medium}}"
+  data-long-range="{{item.ammoRange.long}}"
+  data-modifiers="toHitMods"
+  data-penetration="{{item.penetration.total}}"
+  data-penetration-label="{{name}} {{ localize "Penetration Challenge" }}" 
+  {{#if item.ammoDamage.d}}
+    data-damage="{{item.ammoDamage.d}}/{{item.ammoDamage.c}}/{{item.ammoDamage.b}}/{{item.ammoDamage.a}}"
+    data-penetration-tooltip="<div class='abbr'>{{item.ammoDamage.d}}/{{item.ammoDamage.c}}/{{item.ammoDamage.b}}/{{item.ammoDamage.a}}</div>"
+  {{/if}}
+  {{#if item.longDamage}}
+    data-long-damage="{{item.longDamage.d}}/{{item.longDamage.c}}/{{item.longDamage.b}}/{{item.longDamage.a}}"
+    data-penetration-tooltip-long="<div class='abbr'>{{item.longDamage.d}}/{{item.longDamage.c}}/{{item.longDamage.b}}/{{item.longDamage.a}}</div>"
+  {{/if}}
+  {{#if item.blast.ammo}}
+    data-blast="{{item.blast.ammo}}"
+  {{/if}}
+  {{#if item.recoil}}
+    data-recoil="true"
+  {{/if}}
+  data-item-id="{{_id}}"
+  {{#if exceedsStrength}}
+    data-tooltip="<i class='fa-solid fa-dumbbell'></i> {{@root.document.name}}'s {{ localize "Strength is too low!" }}" 
+    disabled
+  {{else}}
+    data-tooltip="{{ attributeTooltip (localize "Rating") breakdown }}"
+  {{/if}}
+  >{{item.rating}}</button>

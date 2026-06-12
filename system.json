@@ -14,8 +14,8 @@
   "changelog": "CHANGELOG.md",
   "version": "#{VERSION}#",
   "compatibility": {
-    "minimum": 13,
-    "verified": "13.351"
+    "minimum": 14,
+    "verified": "14.361"
   },
   "esmodules": ["module/underground.mjs"],
   "styles": ["styles/underground-styles.css"],
@@ -32,16 +32,18 @@
       "npc": { "htmlFields": ["concept.biography", "personality", "suggestedUses"] }
     },
     "Item": {
-      "firm": { "htmlFields": ["description"] },
-      "unit": { "htmlFields": ["description"] },
+      "ammo": { "htmlFields": ["description"] },
       "archetype": { "htmlFields": ["description", "boons"] },
-      "trait": { "htmlFields": ["description"] },
-      "skill": { "htmlFields": ["description"] },
-      "enhancement": { "htmlFields": ["description", "bonus", "limitation"] },
-      "gear": { "htmlFields": ["description"] },
-      "weapon": { "htmlFields": ["description"] },
       "armor": { "htmlFields": ["description"] },
-      "ammo": { "htmlFields": ["description"] }
+      "computer": { "htmlFields": ["description"] },
+      "enhancement": { "htmlFields": ["description", "bonus", "limitation"] },
+      "firm": { "htmlFields": ["description"] },
+      "gear": { "htmlFields": ["description"] },
+      "program": { "htmlFields": ["description"] },
+      "skill": { "htmlFields": ["description"] },
+      "trait": { "htmlFields": ["description"] },
+      "unit": { "htmlFields": ["description"] },
+      "weapon": { "htmlFields": ["description"] }
     }
   },
   "packs": [

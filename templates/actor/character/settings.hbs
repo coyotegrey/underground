@@ -96,9 +96,14 @@
     </div>
 
     <div class="flexrow">
+      {{!-- {{ formGroup
+        systemFields.savings
+        value=system.savings
+        placeholder=startingSavings
+      }} --}}
       <div class="flexcol">
-        <label class="number" for="system.budget.totalDisplay">{{ localize "Total" }}</label>
-        <div class="flexrow"><input name="system.budget.totalDisplay" type="text" class="number"
+        <label class="number" for="system.budget.total">{{ localize "Total" }}</label>
+        <div class="flexrow"><input name="system.budget.total" type="text" class="number"
           value="{{ cost system.budget.total }}" disabled /></div>
       </div>
 

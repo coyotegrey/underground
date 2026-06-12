@@ -1,0 +1,93 @@
+<div class="chat-card">
+  {{#if flavor}}
+    {{#if details}}
+      <details>
+        <summary class="dice-flavor">{{flavor}}</summary>
+        {{#each details}}
+          <div>{{this.description}} ({{this.modifier}})</div>
+        {{/each}}
+      </details>
+    {{else}}
+      <div class="dice-flavor">{{flavor}}</div>
+    {{/if}}
+  {{/if}}
+
+  {{#if fumble}}
+    <div class="dice-fumble">{{fumble}}!</div>
+  {{/if}}
+  <div class="dice-roll" data-action="expandRoll">
+    <div class="dice-result">
+      <div class="dice-formula">{{formula}}</div>
+      {{{tooltip}}}
+      <h4 class="dice-total">{{total}}</h4>
+    </div>
+  </div>
+  <div class="swap-out flexcol">
+    <button type="button" 
+      data-user-id="{{userId}}" 
+      data-item-id="{{itemId}}" 
+      data-secondary-id="{{secondaryId}}"
+      data-actor-id="{{actorId}}" 
+      data-token-id="{{tokenId}}" 
+      data-skill="{{skill}}"
+      data-update="{{update}}"
+      data-fail-update="{{failUpdate}}"
+      data-action="rollDifficulty" 
+      data-result="{{total}}" 
+      data-type="{{type}}" 
+      data-difficulty="{{difficulty}}" 
+      data-difficulty-label="{{difficultyLabel}}" 
+      data-modifiers="{{modifiers}}"
+      data-modifier="{{@root.modifier}}"
+      {{#if modifiersSelected}}
+        data-modifiers-selected="{{serialize modifiersSelected}}"
+      {{/if}}
+      data-difficulty-type="{{difficultyType}}"
+      data-difficulty-subtype="{{difficultySubtype}}"
+      data-short-range="{{shortRange}}"
+      data-medium-range="{{mediumRange}}"
+      data-long-range="{{longRange}}"
+      {{#if recoil}}
+        data-recoil="true"
+      {{/if}}
+      {{#if shotsFired}}
+        data-shots-fired="{{shotsFired}}"
+      {{/if}}
+      data-penetration="{{penetration}}"
+      data-penetration-label="{{penetrationLabel}}" 
+      data-penetration-tooltip="{{penetrationTooltip}}" 
+      data-penetration-tooltip-long="{{penetrationTooltipLong}}" 
+      data-damage="{{damage}}" 
+      data-long-damage="{{longDamage}}" 
+      >Roll Difficulty{{#if difficultyLabel}}: {{difficultyLabel}}{{/if}}</button>
+  </div>
+  {{!-- {{#if blast}}
+    <div class="flexcol">
+      <button type="button"
+        data-action="blast"
+        data-blast="{{blast}}"
+      >{{ localize "Place Blast Template" }}</button>
+    </div>
+  {{/if}} --}}
+  <details open>
+    <summary>{{ localize "Target" }}</summary>
+
+    <div class="chosenWrapper">{{{chosen}}}</div>
+
+    {{#if effect}}
+      <div class="flexrow loose">
+        <img src='{{effect.img}}' width="32" class="flex0" />
+        <div>{{effect.name}}</div>
+        <div class="flex0">
+          <button type="button" 
+            data-action="effect" 
+            data-effect-id="{{effect.id}}" 
+            data-parent-id="{{effect.parent.id}}"
+            data-tooltip="{{effect.enrichedDescription}}"
+            data-actor-id="{{actorId}}" 
+            ><i class="fa-solid fa-turn-right"></i></button>
+        </div>
+      </div>
+    {{/if}}
+  </details>
+</div>

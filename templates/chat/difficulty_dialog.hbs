@@ -1,0 +1,37 @@
+<div class="flexcol loose">
+  <div class="{{#if token}}grid{{/if}}">
+    {{#if token}}
+      <img src="{{token}}" alt="{{actor.name}}" width="60" />
+    {{/if}}
+    <div class="flexrow">
+      {{#if difficultyOptions}}
+        <div class="flexcol loose">
+          <label for="difficulty">{{ localize "Difficulty" }}</label>
+          <select name="difficulty">
+            {{ selectOptions difficultyOptions selected=difficultyDefault }}
+          </select>
+        </div>
+      {{/if}}
+
+       <div class="flexcol loose">
+        <label for="mode">{{ localize "UNDERGROUND.UI.RollMode" }}</label>
+        <select name="mode">
+          {{selectOptions modes selected="public" localize=true}}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <fieldset>
+    <legend>{{ localize "Modifiers" }}</legend>
+
+    <div class="flexrow loose">
+      <div class="flexcol loose">
+        <label for="manualModifier">{{ localize "Manual modifier" }}</label>
+        <input name="manualModifier" type="number" value="{{manualModifier}}" />
+      </div>
+    </div>
+
+    {{> "underground.modifier_options"}}
+  </fieldset>
+</div>

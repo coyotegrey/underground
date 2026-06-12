@@ -1,8 +1,33 @@
 import { UNDERGROUND } from "./config.mjs";
+import { getDamageLineFromRating } from "./utils.mjs";
 
 const { 
   HTMLField, NumberField, SchemaField, StringField, BooleanField, ArrayField, DocumentUUIDField 
 } = foundry.data.fields;
+
+class DamageGradeField extends StringField {
+  constructor(options={}) {
+    const field = new StringField({ 
+        required: true, 
+        blank: true, 
+        choices: CONFIG.UNDERGROUND.damage,
+      });
+    super(field, options);
+  }
+}
+
+class DamageField extends SchemaField {
+  constructor(fields={}, options={}) {
+    fields = {
+      d: new DamageGradeField(),
+      c: new DamageGradeField(),
+      b: new DamageGradeField(),
+      a: new DamageGradeField(),
+      ...fields
+    };
+    super(fields, options);
+  }
+}
 
 /* -------------------------------------------- */
 /*  Actor Models                                */
@@ -13,62 +38,62 @@ class ActorDataModel extends foundry.abstract.TypeDataModel {
     return {
       attributes: new SchemaField({
         strength: new SchemaField({
-          base: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          enhancement: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          modifier: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          total: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          cost: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+          base: new NumberField({ required: true, integer: true, initial: 0 }),
+          enhancement: new NumberField({ required: true, integer: true, initial: 0 }),
+          modifier: new NumberField({ required: true, integer: true, initial: 0 }),
+          total: new NumberField({ required: true, integer: true, initial: 0 }),
+          cost: new NumberField({ required: true, integer: true, initial: 0 }),
         }),
         dexterity: new SchemaField({
-          base: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          enhancement: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          modifier: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          total: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          cost: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+          base: new NumberField({ required: true, integer: true, initial: 0 }),
+          enhancement: new NumberField({ required: true, integer: true, initial: 0 }),
+          modifier: new NumberField({ required: true, integer: true, initial: 0 }),
+          total: new NumberField({ required: true, integer: true, initial: 0 }),
+          cost: new NumberField({ required: true, integer: true, initial: 0 }),
         }),
         speed: new SchemaField({
-          base: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          enhancement: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          modifier: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          total: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          cost: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+          base: new NumberField({ required: true, integer: true, initial: 0 }),
+          enhancement: new NumberField({ required: true, integer: true, initial: 0 }),
+          modifier: new NumberField({ required: true, integer: true, initial: 0 }),
+          total: new NumberField({ required: true, integer: true, initial: 0 }),
+          cost: new NumberField({ required: true, integer: true, initial: 0 }),
         }),
         resilience: new SchemaField({
-          base: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          enhancement: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          modifier: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          armorBonus: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          armor: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          total: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          cost: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+          base: new NumberField({ required: true, integer: true, initial: 0 }),
+          enhancement: new NumberField({ required: true, integer: true, initial: 0 }),
+          modifier: new NumberField({ required: true, integer: true, initial: 0 }),
+          armorBonus: new NumberField({ required: true, integer: true, initial: 0 }),
+          armor: new NumberField({ required: true, integer: true, initial: 0 }),
+          total: new NumberField({ required: true, integer: true, initial: 0 }),
+          cost: new NumberField({ required: true, integer: true, initial: 0 }),
         }),
         intellect: new SchemaField({
-          base: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          enhancement: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          modifier: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          total: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          cost: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+          base: new NumberField({ required: true, integer: true, initial: 0 }),
+          enhancement: new NumberField({ required: true, integer: true, initial: 0 }),
+          modifier: new NumberField({ required: true, integer: true, initial: 0 }),
+          total: new NumberField({ required: true, integer: true, initial: 0 }),
+          cost: new NumberField({ required: true, integer: true, initial: 0 }),
         }),
         willpower: new SchemaField({
-          base: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          enhancement: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          modifier: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          total: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          cost: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+          base: new NumberField({ required: true, integer: true, initial: 0 }),
+          enhancement: new NumberField({ required: true, integer: true, initial: 0 }),
+          modifier: new NumberField({ required: true, integer: true, initial: 0 }),
+          total: new NumberField({ required: true, integer: true, initial: 0 }),
+          cost: new NumberField({ required: true, integer: true, initial: 0 }),
         }),
         aura: new SchemaField({
-          base: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          enhancement: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          modifier: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          total: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          cost: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+          base: new NumberField({ required: true, integer: true, initial: 0 }),
+          enhancement: new NumberField({ required: true, integer: true, initial: 0 }),
+          modifier: new NumberField({ required: true, integer: true, initial: 0 }),
+          total: new NumberField({ required: true, integer: true, initial: 0 }),
+          cost: new NumberField({ required: true, integer: true, initial: 0 }),
         }),
       }),
       movement: new SchemaField({
-        move: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-        faster: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-        top: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-        fatigue: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+        move: new NumberField({ required: true, integer: true, initial: 0 }),
+        faster: new NumberField({ required: true, integer: true, initial: 0 }),
+        top: new NumberField({ required: true, integer: true, initial: 0 }),
+        fatigue: new NumberField({ required: true, integer: true, initial: 0 }),
       }),
       combat: new SchemaField({
         initiative: new SchemaField({
@@ -82,12 +107,7 @@ class ActorDataModel extends foundry.abstract.TypeDataModel {
         punch: new SchemaField({
           rating: new NumberField({ required: true, integer: true }),
           penetration: new NumberField({ required: true, integer: true }),
-          damage: new SchemaField({
-            d: new StringField({ required: true, blank: true }),
-            c: new StringField({ required: true, blank: true }),
-            b: new StringField({ required: true, blank: true }),
-            a: new StringField({ required: true, blank: true }),
-          }),
+          damage: new DamageField(),
         }),
         kick: new SchemaField({
           rating: new NumberField({ required: true, integer: true }),
@@ -98,7 +118,7 @@ class ActorDataModel extends foundry.abstract.TypeDataModel {
       woundLevel: new StringField({ 
         required: true, 
         blank: false, 
-        options: ["ok", "lw", "mw", "hw", "in", "kl"],
+        choices: CONFIG.UNDERGROUND.woundLevels,
         initial: "ok",
       }),
       recovery: new NumberField({ required: true, integer: true }),
@@ -126,6 +146,10 @@ class ActorDataModel extends foundry.abstract.TypeDataModel {
     }
 
     this.attributes.resilience.armor = this.attributes.resilience.total;
+    let weapons = this.parent.items.filter((i) => i.type === "weapon");
+    for (const weapon of weapons) {
+      weapon.system.prepareRating();
+    }
     let armors = this.parent.items.filter((i) => i.type === "armor" && i.system.worn);
     for (const armor of armors) {
       this.attributes.resilience.armorBonus += armor.system.resilience;
@@ -165,32 +189,13 @@ class ActorDataModel extends foundry.abstract.TypeDataModel {
         punchDamage = Math.max(punchDamage, maSkill[0].system.rating);
       }
     }
-    if (punchDamage < 4) {
-      this.combat.punch.damage.d = "stn";
-      this.combat.punch.damage.c = "stn";
-      this.combat.punch.damage.b = "ko";
-      this.combat.punch.damage.a = "lw";
-    } else if (punchDamage < 7) {
-      this.combat.punch.damage.d = "stn";
-      this.combat.punch.damage.c = "ko";
-      this.combat.punch.damage.b = "ko";
-      this.combat.punch.damage.a = "lw";
-    } else if (punchDamage < 13) {
-      this.combat.punch.damage.d = "stn";
-      this.combat.punch.damage.c = "ko";
-      this.combat.punch.damage.b = "lw";
-      this.combat.punch.damage.a = "mw";
-    } else if (punchDamage < 25) {
-      this.combat.punch.damage.d = "ko";
-      this.combat.punch.damage.c = "lw";
-      this.combat.punch.damage.b = "lw";
-      this.combat.punch.damage.a = "mw";
-    } else {
-      this.combat.punch.damage.d = "ko";
-      this.combat.punch.damage.c = "lw";
-      this.combat.punch.damage.b = "mw";
-      this.combat.punch.damage.a = "hw";
-    }
+    
+    const damageLine = getDamageLineFromRating(punchDamage).split("/");
+    this.combat.punch.damage.d = damageLine[0];
+    this.combat.punch.damage.c = damageLine[1];
+    this.combat.punch.damage.b = damageLine[2];
+    this.combat.punch.damage.a = damageLine[3];
+    
     this.combat.kick.rating = this.combat.punch.rating - 3;
     this.combat.kick.penetration = this.combat.punch.penetration + 3;
   }
@@ -202,15 +207,15 @@ export class CharacterDataModel extends ActorDataModel {
       ...super.defineSchema(),
       resources: new SchemaField({
         stress: new SchemaField({
-          value: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          baseTolerance: new NumberField({ required: true, integer: true, min: 0, initial: 10 }),
-          tolerance: new NumberField({ required: true, integer: true, min: 0, initial: 10 }),
+          value: new NumberField({ required: true, integer: true, initial: 0 }),
+          baseTolerance: new NumberField({ required: true, integer: true, initial: 10 }),
+          tolerance: new NumberField({ required: true, integer: true, initial: 10 }),
           medication: new NumberField({ required: true, integer: true }),
-          max: new NumberField({ required: true, integer: true, min: 0, initial: 10 })
+          max: new NumberField({ required: true, integer: true, initial: 10 })
         }),
         woundLevel: new SchemaField({
-          value: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-          max: new NumberField({ required: true, integer: true, min: 0, initial: 5 })
+          value: new NumberField({ required: true, integer: true, initial: 0 }),
+          max: new NumberField({ required: true, integer: true, initial: 5 })
         }),
       }),
       budget: new SchemaField({
@@ -235,12 +240,17 @@ export class CharacterDataModel extends ActorDataModel {
           new SchemaField({
             promotion: new StringField({ required: true, blank: true }),
             decoration: new StringField({ required: true, blank: true }),
+            decorationImg: new StringField({ required: true, blank: true }),
             contactTrophy: new StringField({ required: true, blank: true }),
             flashback: new StringField({ required: true, blank: true }),
             catastrophe: new StringField({ required: true, blank: true }),
           })
         ),
-        psychosis: new StringField({ required: true, blank: true }),
+        psychosis: new StringField({
+          required: true,
+          blank: true,
+          choices: CONFIG.UNDERGROUND.psychoses,
+        }),
         suggestedPsychosis: new StringField({ required: true, blank: true }),
         medication: new StringField({ required: true, blank: true }),
       }),
@@ -254,8 +264,8 @@ export class CharacterDataModel extends ActorDataModel {
       }),
       realName: new StringField({ required: true, blank: true }),
       archetype: new StringField({ required: true, blank: true }),
-      karma: new NumberField({ required: true, integer: true, min: 0, initial: 1 }),
-      reward: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+      karma: new NumberField({ required: true, integer: true, initial: 1 }),
+      reward: new NumberField({ required: true, integer: true, initial: 0 }),
       savings: new NumberField({ required: true, integer: true }),
     };
   }
@@ -312,7 +322,7 @@ export class CharacterDataModel extends ActorDataModel {
     this.parent.updateSource({ items: skills });
   }
 
-  async prepareDerivedData() {
+  prepareDerivedData() {
     super.prepareDerivedData();
 
     this.resources.woundLevel.value = CONFIG.UNDERGROUND.woundLevelValues[this.woundLevel];
@@ -322,21 +332,6 @@ export class CharacterDataModel extends ActorDataModel {
 
     const archetypes = this.parent.items.filter((i) => i.type === "archetype");
     if (archetypes.length > 0) this.archetype = archetypes[0];
-
-    if (this.career.unit && !this.career.rank?.name) {
-      const firmId = this.career.unit.system.firm;
-      const firmsPack = game.settings.get("underground", "firmsCompendium");
-      if (firmsPack) {
-        const pack = game.packs.get(firmsPack);
-        if (pack) {
-          const firmIndex = await pack.getDocuments();
-          const firm = firmIndex.filter((i) => i._id == firmId);
-          if (firm.length == 1) {
-            this.career.rank = firm[0].system.ranks[0];
-          }
-        }
-      }
-    }
 
     this.budget.total = 
       (this.budget.recruiting * 100000) 
@@ -374,7 +369,7 @@ export class CharacterDataModel extends ActorDataModel {
       if (enhancement.system.regeneration) this.recovery += -enhancement.system.rating.total;
     }
     this.career.medication = this.career.psychosis in CONFIG.UNDERGROUND.medication ?
-      CONFIG.UNDERGROUND.medication[this.career.psychosis] : "";
+      game.i18n.localize(CONFIG.UNDERGROUND.medication[this.career.psychosis]) : "";
     this.resources.stress.tolerance = tolerance;
     this.resources.stress.max = this.resources.stress.tolerance + this.resources.stress.medication;
   }
@@ -398,11 +393,18 @@ export class NPCDataModel extends CharacterDataModel {
 class ItemDataModel extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
-      description: new HTMLField({ required: true, blank: true }), 
+      description: new HTMLField({ required: true, blank: true }),
     };
   }
 
   prepareActorDerivedData() {}
+
+  addTag(tag) {
+    if (!tag) return;
+    if (!this.tags.includes(tag)) {
+      this.tags.push(tag);
+    }
+  }
 }
 
 export class GearDataModel extends ItemDataModel {
@@ -410,7 +412,12 @@ export class GearDataModel extends ItemDataModel {
     return {
       ...super.defineSchema(),
       cost: new NumberField({ required: true, integer: true }),
-      availability: new StringField({ required: true, blank: true, initial: "a" }),
+      availability: new StringField({
+        required: true,
+        blank: true,
+        choices: CONFIG.UNDERGROUND.availability,
+        initial: "a"
+      }),
     };
   }
 }
@@ -463,6 +470,22 @@ export class UnitDataModel extends ItemDataModel {
     if (units.length > 0) {
       ui.notifications.warn("UNDERGROUND.Validation.OnlyOneUnit", {localize: true,});
       return false;
+    }
+
+    if (!this.firm) return true;
+    const firmsPack = game.settings.get("underground", "firmsCompendium");
+    if (firmsPack) {
+      const pack = game.packs.get(firmsPack);
+      if (pack) {
+        const firmIndex = await pack.getDocuments();
+        const firm = firmIndex.filter((i) => i._id == this.firm);
+        if (firm.length == 1) {
+          this.parent.actor.update({
+            "system.career.rank.name": firm[0].system.ranks[0].name,
+            "system.career.rank.badge": firm[0].system.ranks[0].badge,
+          });
+        }
+      }
     }
   }
 }
@@ -520,7 +543,11 @@ export class SkillDataModel extends ItemDataModel {
       cost: new SchemaField({
         base: new NumberField({ required: true, blank: true, integer: true }),
       }),
-      attribute: new StringField({ required: true, blank: true }),
+      attribute: new StringField({
+        required: true,
+        blank: true,
+        choices: CONFIG.UNDERGROUND.attributes,
+      }),
       skilled: new BooleanField({ required: true, initial: false }),
       add: new SchemaField({
         base: new NumberField({ required: true, blank: true, integer: true }),
@@ -553,6 +580,12 @@ export class SkillDataModel extends ItemDataModel {
     if (skills.length > 0) {
       ui.notifications.warn("UNDERGROUND.Validation.DuplicateSkill", {localize: true,});
       return false;
+    }
+
+    if (this.parent.actor.type === "npc") {
+      this.updateSource({ 
+        "skilled": true 
+      });
     }
   }
 
@@ -605,13 +638,26 @@ export class EnhancementDataModel extends ItemDataModel {
       potency: new NumberField({ required: true, blank: true, integer: true, positive: true, initial: 1 }),
       rating: new SchemaField({
         base: new NumberField({ required: true, blank: true, integer: true }),
-        surgery: new StringField({ required: true, blank: true, initial: "d" }),
+        surgery: new StringField({
+          required: true,
+          blank: true,
+          choices: CONFIG.UNDERGROUND.surgery,
+          initial: "d"
+        }),
         improvement: new NumberField({ required: true, blank: true, integer: true }),
         total: new NumberField({ required: true, blank: true, integer: true, positive: true }),
         ranged: new NumberField({ required: true, blank: true, integer: true }),
       }),
-      challenge: new StringField({ required: true, blank: true }),
-      challengeVs: new StringField({ required: true, blank: true }),
+      challenge: new StringField({
+        required: true,
+        blank: true,
+        choices: CONFIG.UNDERGROUND.difficultyTypes,
+      }),
+      challengeVs: new StringField({
+        required: true,
+        blank: true,
+        choices: CONFIG.UNDERGROUND.difficultyVs,
+      }),
       modifierGroup: new StringField({ required: true, blank: true }),
       modifiers: new ArrayField(
         new SchemaField({
@@ -619,7 +665,11 @@ export class EnhancementDataModel extends ItemDataModel {
           useRating: new BooleanField({ required: true, initial: false }),
           modifier: new NumberField({ required: true, integer: true, initial: 0 }),
           target: new StringField({ required: true, blank: true }),
-          difficultyType: new StringField({ required: true, blank: true }),
+          difficultyType: new StringField({
+            required: true,
+            blank: true,
+            choices: CONFIG.UNDERGROUND.difficultyTypes,
+          }),
           reverse: new BooleanField({ required: true, initial: false }),
         })
       ),
@@ -627,15 +677,19 @@ export class EnhancementDataModel extends ItemDataModel {
       duration: new BooleanField({ required: true, initial: false }),
       ranged: new NumberField({ required: true, blank: true, integer: true }),
       multiple: new BooleanField({ required: true, initial: false }),
-      damage: new SchemaField({
-        d: new StringField({ required: true, blank: true }),
-        c: new StringField({ required: true, blank: true }),
-        b: new StringField({ required: true, blank: true }),
-        a: new StringField({ required: true, blank: true }),
-      }),
+      damage: new DamageField(),
       effect: new StringField({ required: true, blank: true }),
       armor: new BooleanField({ required: true, initial: false }),
+      thrown: new BooleanField({ required: true, initial: false }),
+      speed: new SchemaField({
+        active: new BooleanField({ required: true, initial: false }),
+        includeSpeed: new BooleanField({ required: true, initial: false }),
+        move: new NumberField({ required: true, integer: true, initial: 0 }),
+        faster: new NumberField({ required: true, integer: true, initial: 0 }),
+        top: new NumberField({ required: true, integer: true, initial: 0 }),
+      }),
       max: new NumberField({ required: true, blank: true, integer: true, positive: true }),
+      cap: new NumberField({ required: true, blank: true, integer: true }),
       stress: new SchemaField({
         base: new NumberField({ required: true, blank: true, integer: true }),
         rating: new NumberField({ required: true, blank: true, integer: true, positive: true }),
@@ -643,12 +697,20 @@ export class EnhancementDataModel extends ItemDataModel {
         reconditioning: new StringField({ required: true, blank: true, initial: "d" }),
         total: new NumberField({ required: true, blank: true, integer: true }),
       }),
-      psychosis: new StringField({ required: true, blank: true }),
+      psychosis: new StringField({
+        required: true,
+        blank: true,
+        choices: CONFIG.UNDERGROUND.psychoses,
+      }),
       bonus: new HTMLField({ required: true, blank: true }),
       bonusSelected: new BooleanField({ required: true, initial: false }),
       limitation: new HTMLField({ required: true, blank: true }),
       limitationSelected: new BooleanField({ required: true, initial: false }),
-      boostedAttribute: new StringField({ required: true, blank: true }),
+      boostedAttribute: new StringField({
+        required: true,
+        blank: true,
+        choices: CONFIG.UNDERGROUND.attributes,
+      }),
       attributeBonus: new NumberField({ required: true, blank: true, integer: true }),
       willpower: new BooleanField({ required: true, initial: false }),
       adrenalineSurge: new BooleanField({ required: true, initial: false }),
@@ -671,7 +733,7 @@ export class EnhancementDataModel extends ItemDataModel {
     this.rating.total = Math.max(0, this.rating.base + surgeryBonus) + this.rating.improvement;
     this.rating.total = Math.min(this.rating.total, this.max);
     this.attributeBonus = 0;
-    this.rating.ranged = this.rating.total + this.ranged;
+    this.rating.ranged = this.rating.total + (parseInt(this.ranged) || 0);
 
     this.modifierGroup = ["ranged", "melee", "handToHand"].includes(this.challenge) ? "toHitMods" : "";
 
@@ -712,6 +774,22 @@ export class EnhancementDataModel extends ItemDataModel {
     }
 
     this.onCombatRound(game.combat);
+  }
+
+  prepareActorDerivedData() {
+    super.prepareActorDerivedData();
+
+    let actor = this.parent?.actor;
+    if (!actor) return;
+    if (this.speed.active) {
+      console.log(actor.system.attributes.speed.total);
+      this.speed.move = this.speed.includeSpeed ? actor.system.attributes.speed.total : 0;
+      this.speed.move += this.cap ?
+        Math.min(this.rating.total, this.cap) :
+        this.rating.total;
+      this.speed.faster = this.speed.move + 3;
+      this.speed.top = this.speed.move + 6;
+    }
   }
 
   static getBoostedBonus(rating) {
@@ -764,7 +842,11 @@ export class WeaponDataModel extends GearDataModel {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      weaponType: new StringField({ required: true, blank: true }),
+      weaponType: new StringField({
+        required: true,
+        blank: true,
+        choices: CONFIG.UNDERGROUND.weaponTypes,
+      }),
       accuracy: new SchemaField({
         base: new NumberField({ required: true, integer: true }),
         ammo: new NumberField({ required: true, integer: true, initial: 0 }),
@@ -778,30 +860,25 @@ export class WeaponDataModel extends GearDataModel {
         ammo: new NumberField({ required: true, integer: true }),
         total: new NumberField({ required: true, integer: true }),
       }),
-      damage: new SchemaField({
-        d: new StringField({ required: true, blank: true }),
-        c: new StringField({ required: true, blank: true }),
-        b: new StringField({ required: true, blank: true }),
-        a: new StringField({ required: true, blank: true }),
-      }),
-      ammoDamage: new SchemaField({
-        d: new StringField({ required: true, blank: true }),
-        c: new StringField({ required: true, blank: true }),
-        b: new StringField({ required: true, blank: true }),
-        a: new StringField({ required: true, blank: true }),
-      }),
+      damage: new DamageField(),
+      ammoDamage: new DamageField(),
       range: new SchemaField({
         short: new NumberField({ required: true, integer: true }),
         medium: new NumberField({ required: true, integer: true }),
         long: new NumberField({ required: true, integer: true }),
       }),
+      recoil: new BooleanField({ required: true, initial: false }),
       ammoRange: new SchemaField({
         short: new NumberField({ required: true, integer: true }),
         medium: new NumberField({ required: true, integer: true }),
         long: new NumberField({ required: true, integer: true }),
       }),
       ammo: new SchemaField({
-        type: new StringField({ required: true, blank: true }),
+        type: new StringField({
+          required: true,
+          blank: true,
+          choices: CONFIG.UNDERGROUND.ammo,
+        }),
         value: new NumberField({ required: true, integer: true, initial: 0 }),
         max: new NumberField({ required: true, integer: true }),
         plusOne: new BooleanField({ required: true, initial: false }),
@@ -812,14 +889,23 @@ export class WeaponDataModel extends GearDataModel {
         base: new NumberField({ required: true, integer: true }),
         ammo: new NumberField({ required: true, integer: true }),
       }),
-      rate: new StringField({ required: true, blank: true }),
+      rate: new StringField({
+        required: true,
+        blank: true,
+        choices: CONFIG.UNDERGROUND.weaponRates,
+        initial: "1"
+      }),
       strength: new NumberField({ required: true, integer: true }),
       strengthPenalty: new NumberField({ required: true, integer: true, initial: 0 }),
       resilience: new NumberField({ required: true, integer: true }),
       secondary: new ArrayField(
         new SchemaField({
           name: new StringField({ required: true, blank: true }),
-          weaponType: new StringField({ required: true, blank: true }),
+          weaponType: new StringField({
+            required: true,
+            blank: true,
+            choices: CONFIG.UNDERGROUND.weaponTypes,
+          }),
           accuracy: new SchemaField({
             base: new NumberField({ required: true, integer: true }),
             ammo: new NumberField({ required: true, integer: true, initial: 0 }),
@@ -833,30 +919,25 @@ export class WeaponDataModel extends GearDataModel {
             ammo: new NumberField({ required: true, integer: true }),
             total: new NumberField({ required: true, integer: true }),
           }),
-          damage: new SchemaField({
-            d: new StringField({ required: true, blank: true }),
-            c: new StringField({ required: true, blank: true }),
-            b: new StringField({ required: true, blank: true }),
-            a: new StringField({ required: true, blank: true }),
-          }),
-          ammoDamage: new SchemaField({
-            d: new StringField({ required: true, blank: true }),
-            c: new StringField({ required: true, blank: true }),
-            b: new StringField({ required: true, blank: true }),
-            a: new StringField({ required: true, blank: true }),
-          }),
+          damage: new DamageField(),
+          ammoDamage: new DamageField(),
           range: new SchemaField({
             short: new NumberField({ required: true, integer: true }),
             medium: new NumberField({ required: true, integer: true }),
             long: new NumberField({ required: true, integer: true }),
           }),
+          recoil: new BooleanField({ required: true, initial: false }),
           ammoRange: new SchemaField({
             short: new NumberField({ required: true, integer: true }),
             medium: new NumberField({ required: true, integer: true }),
             long: new NumberField({ required: true, integer: true }),
           }),
           ammo: new SchemaField({
-            type: new StringField({ required: true, blank: true }),
+            type: new StringField({
+              required: true,
+              blank: true,
+              choices: CONFIG.UNDERGROUND.ammo,
+            }),
             value: new NumberField({ required: true, integer: true, initial: 0 }),
             max: new NumberField({ required: true, integer: true }),
             plusOne: new BooleanField({ required: true, initial: false }),
@@ -867,7 +948,12 @@ export class WeaponDataModel extends GearDataModel {
             base: new NumberField({ required: true, integer: true }),
             ammo: new NumberField({ required: true, integer: true }),
           }),
-          rate: new StringField({ required: true, blank: true, initial: "1" }),
+          rate: new StringField({
+            required: true,
+            blank: true,
+            choices: CONFIG.UNDERGROUND.weaponRates,
+            initial: "1"
+          }),
           strength: new NumberField({ required: true, integer: true }),
           strengthPenalty: new NumberField({ required: true, integer: true, initial: 0 }),
           resilience: new NumberField({ required: true, integer: true }),
@@ -906,9 +992,7 @@ export class WeaponDataModel extends GearDataModel {
     }
   }
 
-  prepareActorDerivedData() {
-    super.prepareActorDerivedData();
-
+  prepareRating() {
     let actor = this.parent?.actor;
     if (!actor) return;
 
@@ -1024,8 +1108,13 @@ export class ArmorDataModel extends GearDataModel {
       ...super.defineSchema(),
       strength: new NumberField({ required: true, integer: true }),
       resilience: new NumberField({ required: true, integer: true }),
+      difficulty: new NumberField({ required: true, integer: true }),
       combinable: new BooleanField({ required: true, initial: false }),
       worn: new BooleanField({ required: true, initial: false }),
+      uses: new SchemaField({
+        value: new NumberField({ required: true, integer: true }),
+        max: new NumberField({ required: true, integer: true }),
+      })
     };
   }
 
@@ -1047,16 +1136,16 @@ export class AmmoDataModel extends GearDataModel {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      type: new StringField({ required: true, blank: true }),
+      type: new StringField({
+        required: true,
+        blank: true,
+        choices: CONFIG.UNDERGROUND.ammo,
+      }),
       quantity: new NumberField({ required: true, integer: true }),
       effectiveness: new StringField({ required: true, blank: true }),
       accuracy: new NumberField({ required: true, integer: true, initial: 0 }),
       penetration: new NumberField({ required: true, integer: true }),
-      damage: new SchemaField({
-        d: new StringField({ required: true, blank: true }),
-        c: new StringField({ required: true, blank: true }),
-        b: new StringField({ required: true, blank: true }),
-        a: new StringField({ required: true, blank: true }),
+      damage: new DamageField({
         longRange: new BooleanField({ required: true, initial: false }),
       }),
       range: new SchemaField({
@@ -1065,6 +1154,55 @@ export class AmmoDataModel extends GearDataModel {
         long: new NumberField({ required: true, integer: true }),
       }),
       blast: new NumberField({ required: true, integer: true }),
+    };
+  }
+}
+
+export class ComputerDataModel extends GearDataModel {
+  static defineSchema() {
+    return {
+      ...super.defineSchema(),
+      resilience: new NumberField({ required: true, integer: true }),
+      storage: new SchemaField({
+        value: new NumberField({ required: true, integer: true }),
+        max: new NumberField({ required: true, integer: true })
+      }),
+      processing: new SchemaField({
+        value: new NumberField({ required: true, integer: true }),
+        max: new NumberField({ required: true, integer: true })
+      }),
+      programs: new ArrayField(
+        new SchemaField({
+          id: new StringField({required: true, blank: false }),
+          active: new BooleanField({ required: true, initial: false }),
+        })
+      ),
+    };
+  }
+
+  prepareDerivedData() {
+    super.prepareDerivedData();
+
+    this.storage.value = 0;
+    this.processing.value = 0;
+    
+    let actor = this.parent.actor;
+    if (!actor) return;
+
+    this.programs.forEach((i) => {
+      const item = actor.items.get(i.id);
+      if (!item) return;
+      this.storage.value += item.system.memory || 0;
+      if (i.active) this.processing.value += item.system.memory || 0;
+    });
+  }
+}
+
+export class ProgramDataModel extends GearDataModel {
+  static defineSchema() {
+    return {
+      ...super.defineSchema(),
+      memory: new NumberField({ required: true, integer: true }),
     };
   }
 }

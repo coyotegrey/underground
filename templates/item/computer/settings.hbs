@@ -1,0 +1,32 @@
+<div>
+  {{> "underground.item_settings_header" }}
+
+  <hr />
+
+  <div class="flexrow">
+    {{ formGroup
+      systemFields.storage.fields.max
+      label="Storage"
+      value=system.storage.max
+      localize=true
+      classes="flexcol"
+    }}
+
+    {{ formGroup
+      systemFields.processing.fields.max
+      label="Processing"
+      value=system.processing.max
+      localize=true
+      classes="flexcol"
+    }}
+
+    {{ formGroup
+      systemFields.resilience
+      label="Resilience"
+      value=system.resilience
+      localize=true
+      classes="flexcol"
+    }}
+  </div>
+
+</div>

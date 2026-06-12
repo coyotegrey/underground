@@ -1,10 +1,14 @@
 <div>
   <div class="grid">
     <div class="flexrow tight">
-      <div class="flexcol flex0">
-        <label for="system.rating">{{ localize "Rating" }}</label>
-        <input name="system.rating" type="number" value="{{system.rating}}" disabled />
-      </div>
+      {{ formGroup
+        systemFields.rating
+        label="Rating"
+        value=system.rating
+        localize=true
+        disabled=true
+        classes="flexcol flex0"
+      }}
     </div>
 
     <div>
@@ -66,6 +70,13 @@
           </div>
         {{/if}}
 
+        {{#if system.recoil}}
+          <div class="flexcol">
+            <div class="label">{{ localize "Recoil" }}</div>
+            <div>{{ localize "Yes" }}</div>
+          </div>
+        {{/if}}
+
         <div class="flexcol">
           <div class="label">{{ localize "UNDERGROUND.Attribute.Strength.abbr" }}</div>
           <div>{{system.strength}}</div>
@@ -82,9 +93,16 @@
           <div class="flexcol">
             <label for="system.ammo.value">{{ localize "Ammo" }}</label>
             <div class="flexrow loose">
-              <input name="system.ammo.value" type="number" value="{{system.ammo.value}}" />
+              {{ formInput
+                systemFields.ammo.fields.value
+                value=system.ammo.value
+              }}
               <div class="flex0">/</div>
-              <input class="number" name="system.ammo.displayMax" type="text" value="{{system.ammo.displayMax}}" disabled />
+              {{ formInput
+                systemFields.ammo.fields.displayMax
+                value=system.ammo.displayMax
+                disabled=true
+              }}
               {{#if ammoOptions}}
                 <select name="system.ammo.item" class="flex3">
                   {{selectOptions ammoOptions selected=system.ammo.item}}
@@ -107,10 +125,15 @@
 
       <div class="grid">
         <div class="flexrow tight">
-          <div class="flexcol flex0">
-            <label for="{{ concat "system.secondary." @index ".rating" }}">{{ localize "Rating" }}</label>
-            <input name="{{ concat "system.secondary." @index ".rating" }}" type="number" value="{{this.rating}}" disabled />
-          </div>
+          {{ formGroup
+            @root.systemFields.secondary.element.fields.rating
+            label="Rating"
+            name=(concat "system.secondary." @index ".rating") 
+            value=this.rating
+            localize=true
+            disabled=true
+            classes="flexcol flex0"
+          }}
         </div>
 
         <div>
@@ -172,6 +195,13 @@
               </div>
             {{/if}}
 
+            {{#if this.recoil}}
+              <div class="flexcol">
+                <div class="label">{{ localize "Recoil" }}</div>
+                <div>{{ localize "Yes" }}</div>
+              </div>
+            {{/if}}
+
             <div class="flexcol">
               <div class="label">{{ localize "UNDERGROUND.Attribute.Strength.abbr" }}</div>
               <div>{{this.strength}}</div>
@@ -188,9 +218,18 @@
               <div class="flexcol">
                 <label for="{{ concat "system.secondary." @index ".ammo.value" }}">{{ localize "Ammo" }}</label>
                 <div class="flexrow loose">
-                  <input name="{{ concat "system.secondary." @index ".ammo.value" }}" type="number" value="{{this.ammo.value}}" />
+                  {{ formInput
+                    @root.systemFields.secondary.element.fields.ammo.fields.value
+                    name=(concat "system.secondary." @index ".ammo.value") 
+                    value=this.ammo.value
+                  }}
                   <div class="flex0">/</div>
-                  <input class="number" name="this.ammo.displayMax" type="text" value="{{this.ammo.displayMax}}" disabled />
+                  {{ formInput
+                    @root.systemFields.secondary.element.fields.ammo.fields.displayMax
+                    name=(concat "system.secondary." @index ".ammo.displayMax") 
+                    value=this.ammo.displayMax
+                    disabled=true
+                  }}
                   {{#if this.ammoOptions}}
                     <select name="{{ concat "system.secondary." @index ".ammo.item" }}" class="flex3">
                       {{selectOptions this.ammoOptions selected=this.ammo.item}}
@@ -211,10 +250,14 @@
 
   <div class="wrapper">
     <fieldset>
-      <legend>Description</legend>
-      <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
-        {{{ enrichedDescription }}}
-      </prose-mirror>
+      <legend>{{ localize "Description" }}</legend>
+      {{ formInput
+        systemFields.description
+        value=system.description
+        enriched=enrichedDescription
+        toggled=true
+        disabled=(not editable)
+      }}
     </fieldset>
   </div>
 </div>

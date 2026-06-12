@@ -1,0 +1,75 @@
+<div class="chat-card">
+  {{#if flavor}}
+    {{#if details}}
+      <details>
+        <summary class="dice-flavor">{{flavor}}</summary>
+        {{#each details}}
+          <div>{{this.description}} ({{this.modifier}})</div>
+        {{/each}}
+      </details>
+    {{else}}
+      <div class="dice-flavor">{{flavor}}</div>
+    {{/if}}
+  {{/if}}
+  <div class="dice-roll inner-expander" data-action="expandRoll">
+    <div class="dice-result">
+      <div class="dice-formula">{{formula}}</div>
+      {{{tooltip}}}
+      <h4 class="dice-total">{{total}}</h4>
+    </div>
+  </div>
+  {{#if grade}}
+    <div class="chat-result grade-{{ lower grade }}">
+      <i class="fa-solid fa-{{ lower grade }}"></i>
+      {{ localize "Grade" }}
+      {{#unless (equal grade "F")}}{{#if damage}}({{ damageGrade damage grade }}){{/if}}{{/unless}}
+    </div>
+    {{#if update}}
+      <button type="button" class="swap-out-inner"
+        data-action="result" 
+        data-grade="{{ lower grade }}" 
+        data-item-id="{{itemId}}" 
+        data-actor-id="{{actorId}}" 
+        data-update="{{update}}"
+        {{#unless (equal grade "F")}}
+          {{#if damage}}
+            data-damage="{{damageGrade damage grade}}"
+          {{/if}}
+          {{#if damageTarget}}
+            data-damage-target="{{damageTarget}}"
+          {{/if}}
+        {{/unless}}
+        >{{ localize "Accept Result" }}</button>
+    {{/if}}
+    {{#if penetration}}{{> "underground.penetration" }}{{/if}}
+  {{else}}
+    {{#if pass}}
+      <div class="chat-result pass">
+        <i class="fa-solid fa-face-smile"></i>
+        {{ localize "Pass" }}
+      </div>
+      {{#if penetration}}{{> "underground.penetration" }}{{/if}}
+      {{#if update}}
+        <button type="button" class="swap-out-inner"
+          data-action="result" 
+          data-item-id="{{itemId}}" 
+          data-actor-id="{{actorId}}" 
+          data-update="{{update}}"
+          >{{ localize "Accept Result" }}</button>
+      {{/if}}
+    {{else}}
+      <div class="chat-result fail">
+        <i class="fa-solid fa-face-frown"></i>
+        {{ localize "Fail" }}
+      </div>
+      {{#if failUpdate}}
+        <button type="button" class="swap-out-inner"
+          data-action="result" 
+          data-item-id="{{itemId}}" 
+          data-actor-id="{{actorId}}" 
+          data-update="{{failUpdate}}"
+          >{{ localize "Accept Result" }}</button>
+      {{/if}}
+    {{/if}}
+  {{/if}}
+</div>

@@ -1,33 +1,44 @@
 <section class="background tab {{tab.cssClass}}" data-group="primary" data-tab="background">
   <div class="flexrow">
-    <div class="flexcol">
-      <label for="system.concept.age">{{ localize "Age" }}</label>
-      <input name="system.concept.age" type="text" 
-        value="{{system.concept.age}}" />
-    </div>
+    {{ formGroup
+      systemFields.concept.fields.age
+      label="Age"
+      value=system.concept.age
+      localize=true
+      classes="flexcol"
+    }}
 
-    <div class="flexcol">
-      <label for="system.concept.height">{{ localize "Height" }}</label>
-      <input name="system.concept.height" type="text" 
-        value="{{system.concept.height}}" placeholder="{{heightPlaceholder}}" />
-    </div>
+    {{ formGroup
+      systemFields.concept.fields.height
+      label="Height"
+      value=system.concept.height
+      localize=true
+      classes="flexcol"
+    }}
 
-    <div class="flexcol">
-      <label for="system.concept.weight">{{ localize "Weight" }}</label>
-      <input name="system.concept.weight" type="text" 
-        value="{{system.concept.weight}}" placeholder="{{weightPlaceholder}}" />
-    </div>
+    {{ formGroup
+      systemFields.concept.fields.weight
+      label="Weight"
+      value=system.concept.weight
+      localize=true
+      classes="flexcol"
+    }}
 
-    <div class="flexcol">
-      <label for="system.concept.hairColor">{{ localize "Hair" }}</label>
-      <input name="system.concept.hairColor" type="text" value="{{system.concept.hairColor}}" placeholder="Hair" />
-    </div>
+    {{ formGroup
+      systemFields.concept.fields.hairColor
+      label="Hair"
+      value=system.concept.hairColor
+      localize=true
+      classes="flexcol"
+    }}
 
-    <div class="flexcol">
-      <label for="system.concept.eyesColor">{{ localize "Eyes" }}</label>
-      <input name="system.concept.eyesColor" type="text" 
-        value="{{system.concept.eyesColor}}" placeholder="Eyes" />
-    </div>
+    {{ formGroup
+      systemFields.concept.fields.eyesColor
+      label="Eyes"
+      value=system.concept.eyesColor
+      localize=true
+      classes="flexcol"
+    }}
   </div>
 
   <div class="wrapper">
@@ -77,7 +88,7 @@
       </ol>
     </fieldset>
 
-    <fieldset>
+    <fieldset class="archetype">
       <legend>
         {{#if system.archetype}}
           {{system.archetype.name}}
@@ -89,6 +100,7 @@
       <div class="flexrow unmask">
         {{#if system.archetype}}
           <div class="flexcol">
+            <img src="{{system.archetype.img}}" alt="{{system.archetype.name}}" />
             <div class="label">{{ localize "Monthly Income" }}</div>
             <div class="input">{{ cost system.archetype.system.monthlyIncome }}</div>
           </div>
@@ -110,9 +122,13 @@
 
     <fieldset>
       <legend>Biography</legend>
-      <prose-mirror name="system.concept.biography" toggled="true" value="{{system.concept.biography}}">
-        {{{ enrichedBiography }}}
-      </prose-mirror>
+      {{ formInput
+        systemFields.concept.fields.biography
+        value=system.concept.biography
+        enriched=enrichedBiography
+        toggled=true
+        disabled=(not editable)
+      }}
     </fieldset>
   </div>
 </section>

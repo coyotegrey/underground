@@ -1,0 +1,14 @@
+<div>
+  <hr />
+
+  <fieldset>
+    <legend>{{ localize "Description" }}</legend>
+    {{ formInput
+      systemFields.description
+      value=system.description
+      enriched=enrichedDescription
+      toggled=true
+      disabled=(not editable)
+    }}
+  </fieldset>
+</div>

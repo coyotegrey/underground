@@ -15,6 +15,7 @@
   <div class="wrapper">
     <div class="enhancement grid header">
       <div></div>
+      <div></div>
       <div>{{ localize "Rating" }}</div>
       <div>{{ localize "Pen" }}</div>
       <div>{{ localize "Effect" }}</div>
@@ -24,35 +25,13 @@
     </div>
     {{#each enhancements as |item id|}}
       <div class="item enhancement unmask" draggable="true" data-item-id="{{item._id}}">
-        <a data-action="edit" data-item-id="{{item._id}}" 
+        <a data-action="edit" data-item-id="{{item._id}}"><img src="{{item.img}}" alt="{{item.name}}" /></a>
+        <a data-action="edit" data-item-id="{{item._id}}" class="a"
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}">{{item.name}}</a>
         {{#if item.system.challenge}}
           <button type="button" class="rollable icon"
-            data-action="roll"
-            {{#if (equal item.system.challenge "standard")}}
-              data-type="standard"
-            {{/if}}
-            {{#if (equal item.system.challenge "handToHand")}}
-              data-roll="{{@root.system.combat.punch.rating}}"
-              data-tooltip="{{item.name}} {{@root.system.combat.punch.rating}}"
-            {{else}}
-              data-roll="{{item.system.rating.total}}"
-              data-tooltip="{{item.name}} {{item.system.rating.total}}"
-            {{/if}}
-            data-label="{{item.name}} Challenge" 
-            data-difficulty-type="{{item.system.challenge}}"
-            {{#if item.system.challengeVs}}
-              data-difficulty-subtype="{{item.system.challengeVs}}"
-            {{/if}}
-            data-modifiers="{{item.system.modifierGroup}}"
-            {{#if item.system.damage.d}}
-              data-penetration="{{item.system.rating.total}}"
-              data-penetration-label="{{item.name}} {{ localize "Penetration Challenge" }}" 
-              data-penetration-tooltip="<div class='abbr'>{{item.system.damage.d}}/{{item.system.damage.c}}/{{item.system.damage.b}}/{{item.system.damage.a}}</div>"
-              data-damage="{{item.system.damage.d}}/{{item.system.damage.c}}/{{item.system.damage.b}}/{{item.system.damage.a}}"
-            {{/if}}
-            data-actor-id="{{@root.source._id}}"
-            data-item-id="{{item._id}}" 
+            data-action="itemRoll"
+            data-item-id="{{item._id}}"
             >{{#if (equal item.system.challenge "handToHand")}}{{@root.system.combat.punch.rating}}{{else}}{{item.system.rating.total}}{{/if}}</button>
         {{else}}
           <div class="number flex0">
@@ -64,18 +43,14 @@
         {{/if}}
         {{#if item.system.damage.d}}
           <button type="button" class="rollable icon"
-            data-action="roll"
-            data-type="standard"
-            data-roll="{{item.system.rating.total}}"
-            data-label="{{item.name}} {{ localize "Penetration Challenge" }}" 
-            data-difficulty-type="penetration"
-            {{#if item.system.willpower}}
-              data-difficulty-subtype="will"
-            {{/if}}
-            data-damage="{{item.system.damage.d}}/{{item.system.damage.c}}/{{item.system.damage.b}}/{{item.system.damage.a}}"
+            data-action="penetrationRoll"
+            data-item-id="{{item._id}}"
             data-tooltip="<div class='abbr'>{{item.system.damage.d}}/{{item.system.damage.c}}/{{item.system.damage.b}}/{{item.system.damage.a}}</div>"
-            data-actor-id="{{@root.source._id}}"
             >{{item.system.rating.total}}</button>
+        {{else if item.system.thrown}}
+          <i class="fa-solid fa-asterisk"
+            data-tooltip="{{ localize "Throw penetration and damage based on object thrown." }}"
+            ></i>
         {{else}}
           <div></div>
         {{/if}}
@@ -93,9 +68,23 @@
             {{#with (lookup @root.config.benchmarks @root.system.recovery) }}{{time}}{{/with}}
           {{/if}}
           {{#if item.system.ranged includeZero=true}}
-            {{#with (lookup @root.config.benchmarks item.system.rating.ranged) }}{{distance}}{{/with}}
+            <div data-tooltip="{{item.system.rating.ranged}} {{ localize "unit(s)" }}">
+              {{#with (lookup @root.config.benchmarks item.system.rating.ranged) }}{{distance}}{{/with}}
+            </div>
           {{/if}}
           {{#if system.multiple}}{{multiple system.rating.total}}{{/if}}
+          {{#if item.system.speed.move}}
+            <div class="flexrow tight">
+              <div data-tooltip="{{#with (lookup @root.config.benchmarks item.system.speed.move) }}{{distance}}{{/with}}"
+                >{{item.system.speed.move}}</div>
+              <div class="flex0">/</div>
+              <div data-tooltip="{{#with (lookup @root.config.benchmarks item.system.speed.faster) }}{{distance}}{{/with}}"
+                >{{item.system.speed.faster}}</div>
+              <div class="flex0">/</div>
+              <div data-tooltip="{{#with (lookup @root.config.benchmarks item.system.speed.top) }}{{distance}}{{/with}}"
+                >{{item.system.speed.top}}</div>
+            </div>
+          {{/if}}
         </div>
         {{#if item.system.stress.continuous}}
           <div class="number">{{item.system.stress.total}} (C)</div>
@@ -124,11 +113,12 @@
         {{else}}
           <div></div>
         {{/if}}
-        <div class="flexrow">
-          <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
-            data-action="delete" data-item-id="{{item._id}}"></button>
-        </div>
+        <button type="button" class="icon fas fa-comment mask"
+          data-tooltip="{{ localize "Send to chat" }}" 
+          data-action="chat" data-item-id="{{item._id}}"></button>
+        <button type="button" class="icon fas fa-trash mask"
+          data-tooltip="{{ localize "Delete" }}" 
+          data-action="delete" data-item-id="{{item._id}}"></button>
       </div>
     {{/each}}
   </div>

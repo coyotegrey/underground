@@ -2,16 +2,24 @@
   <div class="wrapper">
     <fieldset>
       <legend>Boons</legend>
-      <prose-mirror name="system.boons" toggled="true" value="{{system.boons}}">
-        {{{ enrichedBoons }}}
-      </prose-mirror>
+      {{ formInput
+        systemFields.boons
+        value=system.boons
+        enriched=enrichedBoons
+        toggled=true
+        disabled=(not editable)
+      }}
     </fieldset>
 
     <fieldset>
-      <legend>Description</legend>
-      <prose-mirror name="system.description" toggled="true" value="{{system.description}}">
-        {{{ enrichedDescription }}}
-      </prose-mirror>
+      <legend>{{ localize "Description" }}</legend>
+      {{ formInput
+        systemFields.description
+        value=system.description
+        enriched=enrichedDescription
+        toggled=true
+        disabled=(not editable)
+      }}
     </fieldset>
   </div>
 </section>

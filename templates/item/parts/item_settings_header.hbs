@@ -1,0 +1,27 @@
+<div class="flexrow">
+  {{ formGroup
+    document.schema.fields.name
+    label="Name"
+    value=document.name
+    localize=true
+    placeholder="Name"
+    classes="flexcol flex2"
+  }}
+
+  {{ formGroup
+    systemFields.cost
+    label="Cost"
+    value=system.cost
+    localize=true
+    placeholder="1"
+    classes="flexcol"
+  }}
+
+  {{ formGroup
+    systemFields.availability
+    label="Availability"
+    value=system.availability
+    localize=true
+    classes="flexcol"
+  }}
+</div>

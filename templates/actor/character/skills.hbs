@@ -31,12 +31,9 @@
             </div>
             {{#unless displaySpecialties}}
               <button type="button" class="rollable icon"
-                data-action="roll"
-                data-roll="{{item.system.rating}}"
-                data-skill="{{item.name}}"
-                data-label="{{item.name}}{{#unless item.system.skilled}} (unskilled){{/unless}} Challenge" 
+                data-action="itemRoll"
+                data-item-id="{{item._id}}"
                 data-tooltip="{{item.system.name}} {{item.system.rating}}" 
-                data-actor-id="{{@root.source._id}}"
                 >{{item.system.rating}}</button>
             {{/unless}}
           </div>
@@ -47,12 +44,10 @@
                   <div class="flexrow specialty{{#if this.specialized}} specialized{{/if}}{{#if this.unskilledRoll}} unskilled{{/if}}">
                     <div>{{this.name}}</div>
                     <button type="button" class="rollable icon"
-                      data-action="roll"
-                      data-roll="{{this.rating}}"
-                      data-skill="{{this.name}}"
-                      data-label="{{this.name}}{{#if this.unskilledRoll}} (unskilled){{/if}} Challenge" 
+                      data-action="itemRoll"
+                      data-item-id="{{item._id}}"
+                      data-specialty-id="{{@index}}"
                       data-tooltip="{{this.name}} {{this.rating}}" 
-                      data-actor-id="{{@root.source._id}}"
                       >{{this.rating}}</button>
                   </div>
                 {{/if}}

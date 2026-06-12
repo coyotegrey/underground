@@ -1,0 +1,15 @@
+<div>
+  {{> "underground.item_settings_header" }}
+
+  <hr />
+
+  <div class="flexrow">
+    {{ formGroup
+      systemFields.memory
+      label="Memory"
+      value=system.memory
+      localize=true
+      classes="flexcol"
+    }}
+  </div>
+</div>

@@ -1,9 +1,13 @@
 <section class="career tab {{tab.cssClass}}" data-group="primary" data-tab="career">
   <div class="flexrow">
-    <div class="flexcol flex3">
-      <label for="system.career.codename">{{ localize "Codename" }}</label>
-      <input name="system.career.codename" type="text" value="{{system.career.codename}}" placeholder="Codename" />
-    </div>
+    {{ formGroup
+      systemFields.career.fields.codename
+      label="Codename"
+      value=system.career.codename
+      localize=true
+      placeholder="Codename"
+      classes="flexcol flex3"
+    }}
 
     <div class="flexcol">
       <div class="label">{{ localize "Service" }}</div>
@@ -23,9 +27,20 @@
         <div class="rank">{{{system.career.rank.badge}}}</div>
         <div class="flexcol">
           <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.career.unit._id}}">{{system.career.unit.name}}</a>
-          <select class="discover" name="system.career.rank.name">
+          <div>{{system.career.rank.name}}</div>
+          {{!-- <select class="discover" name="system.career.rank.name">
             {{selectOptions ranks selected=system.career.rank.name}}
-          </select>
+          </select> --}}
+        </div>
+        <div class="flexrow tight">
+          {{#each system.career.years}}
+            {{#if (notNone this.decoration)}}
+              {{#if this.decorationImg}}
+                <img class="flex0" src="{{this.decorationImg}}" width="30" alt="{{this.decoration}}"
+                  data-tooltip="{{this.decoration}}" />
+              {{/if}}
+            {{/if}}
+          {{/each}}
         </div>
         <a class="mask" title="{{ localize "Delete" }}"
             data-action="delete" data-item-id="{{system.career.unit._id}}"><i class="fas fa-trash"></i></a>
@@ -51,7 +66,12 @@
           {{#if (notNone this.decoration)}}
             <div class="flexcol">
               <div class="label">{{ localize "Decoration" }}</div>
-              <div>{{this.decoration}}</div>
+              {{#if this.decorationImg}}
+                <img src="{{this.decorationImg}}" width="60" alt="{{this.decoration}}"
+                  data-tooltip="{{this.decoration}}" />
+              {{else}}
+                <div>{{this.decoration}}</div>
+              {{/if}}
             </div>
           {{/if}}
 

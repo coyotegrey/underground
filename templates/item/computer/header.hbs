@@ -1,0 +1,42 @@
+<div class="grid">
+  <aside>
+    <img src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img" />
+  </aside>
+
+  <header class="padcol">
+    <div class="flexrow">
+      <h1 class="title">{{document.name}}</h1>
+      <button type="button" class="icon fa-solid fa-wrench" data-action="openSettings" 
+        data-tooltip="{{localize "Open Settings"}}" />
+    </div>
+
+    <div class="flexrow tight">
+      <div class="flexcol">
+        <div class="label">{{ localize "Cost" }}</div>
+        <div>{{cost system.cost}}</div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Availability" }}</div>
+        <div class="abbr">{{system.availability}}</div>
+      </div>
+    </div>
+
+    <div class="flexrow tight">
+      <div class="flexcol">
+        <div class="label">{{ localize "Storage" }}</div>
+        <div>{{system.storage.value}}/{{system.storage.max}}</div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "Processing" }}</div>
+        <div>{{system.processing.value}}/{{system.processing.max}}</div>
+      </div>
+
+      <div class="flexcol">
+        <div class="label">{{ localize "UNDERGROUND.Attribute.Resilience.long" }}</div>
+        <div>{{system.resilience}}</div>
+      </div>
+    </div>
+  </header>
+</div>
