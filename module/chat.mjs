@@ -244,7 +244,7 @@ export class UndergroundChatLog extends foundry.applications.sidebar.tabs.ChatLo
 
       const dataset = {
         roll: actor.system.attributes.resilience.total,
-        label: game.i18n.format("ChallengeLabel", { name: `${actor.name} ${effectLabel}` }),
+        label: game.i18n.format("UNDERGROUND.UI.ChallengeLabel", { name: effectLabel }),
         difficulty: effectDifficulty,
         difficultyLabel: `${CONFIG.UNDERGROUND.difficultyReverse[effectDifficulty]} (${effectDifficulty})`,
         failUpdate: effect,

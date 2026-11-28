@@ -44,22 +44,86 @@ export class UndergroundActor extends Actor {
   }
 
   async _preUpdate(changed, options, user) {
-    if (changed?.system?.woundLevel) {
-      switch (changed.system.woundLevel) {
-        case "kl":
-          this.toggleStatusEffect("dead", {active: true});
-          this.toggleStatusEffect("unconscious", {active: false});
-          this.toggleStatusEffect("stunned", {active: false});
-          this.toggleStatusEffect("evading", {active: false});
-          break;
-        case "in":
-          this.toggleStatusEffect("unconscious", {active: true});
-          this.toggleStatusEffect("stunned", {active: false});
-          this.toggleStatusEffect("evading", {active: false});
-        default:
-          this.toggleStatusEffect("dead", {active: false});
-      }
+    if ( (await super._preUpdate(changed, options, user)) === false ) return false;
+
+    if (!!changed.system?.resources?.woundLevel) {
+      foundry.utils.setProperty(changed, "system.woundLevel", 
+        CONFIG.UNDERGROUND.woundValueLevels[changed.system.resources.woundLevel.value]
+      );
     }
+    
+    foundry.utils.setProperty(options, "underground.stress", { ...this.system.resources.stress });
+    foundry.utils.setProperty(options, "underground.woundLevel", this.system.woundLevel);
+  }
+
+  async _onUpdate(data, options, userId) {
+    super._onUpdate(data, options, userId);
+
+    ["stress", "woundLevel"].forEach((i) => {
+      if ((!!data.system?.resources?.[i] || !!data.system?.[i]) && !!options.underground[i]) {
+        let change = "";
+        if (i === "woundLevel") {
+          const oldValue = options.underground.woundLevel;
+          const newValue = this.system.woundLevel;
+          change = game.i18n.format(CONFIG.UNDERGROUND.woundLevels[newValue]);
+
+          if (oldValue === newValue) return;
+        } else {
+          const oldValue = this.system.resources[i];
+          const newValue = options.underground[i];
+          change = (oldValue.value - newValue.value).signedString();
+
+          if (!change) return;
+        }
+
+        const fill = CONFIG.UNDERGROUND.resourceColors[i];
+
+        this.getActiveTokens(true, true).forEach((token) => {
+          if (!token.object?.visible || token.isSecret) return;
+
+          const t = token.object;
+          canvas.interface.createScrollingText(t.center, change, {
+            anchor: CONST.TEXT_ANCHOR_POINTS.TOP,
+            fontSize: 48,
+            fill: fill,
+            stroke: 0x000000,
+            strokeThickness: 4,
+            jitter: 0.25
+          });
+        });
+      }
+    });
+
+    if (this.isDead()) {
+      this.toggleStatusEffect("unconscious", { active: false });
+      this.toggleStatusEffect("stunned", { active: false });
+      this.toggleStatusEffect("evading", { active: false });
+      this.toggleStatusEffect("recoil", { active: false });
+    } else if (this.isUnconscious()) {
+      this.toggleStatusEffect("unconscious", { active: true });
+      this.toggleStatusEffect("stunned", { active: false });
+      this.toggleStatusEffect("evading", { active: false });
+    }
+
+    if (this.inCombat) {
+      // NOT NEEDED? But also, targets all tokens instead of the target token
+      // const combatants = game.combat.getCombatantsByActor(this.id);
+      // for (const i in combatants) {
+      //   const combatant = combatants[i];
+      //   await combatant.update({ defeated: this.isDead() });
+      // }
+      this.toggleStatusEffect("dead", { overlay: this.isDead(), active: this.isDead() });
+    } else {
+      this.toggleStatusEffect("dead", { active: this.isDead() });
+    }
+  }
+
+  isUnconscious() {
+    return this.system.woundLevel === "in";
+  }
+
+  isDead() {
+    return this.system.woundLevel === "kl";
   }
 
   applyRecoil() {
@@ -225,7 +289,7 @@ export class UndergroundItem extends Item {
       };
 
       if (this.system.willpower) {
-        dataset.difficulty = "willpower";
+        dataset.difficultySubtype = "willpower";
       }
 
     } else if (this.type === "weapon") {

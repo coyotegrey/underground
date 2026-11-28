@@ -1,5 +1,5 @@
 import { UndergroundActor, UndergroundItem } from "./documents.mjs";
-import { UndergroundToken } from "./ui.mjs";
+import { UndergroundToken } from "./token.mjs";
 import {
   UndergroundCharacterSheet, UndergroundNPCSheet
 } from "./actor-sheet.mjs";
@@ -17,6 +17,7 @@ import {
 import { UndergroundChatLog, UndergroundChatMessage } from "./chat.mjs";
 import { UndergroundRolls } from "./rolls.mjs";
 import { UndergroundCombat } from "./combat.mjs";
+import { UndergroundSidebar, UndergroundMenu } from "./sidebar.mjs";
 import { createMacro, itemMacroHandler } from "./macros.mjs";
 import { UndergroundRegion, UndergroundRuler, UndergroundTokenRuler } from "./grid.mjs";
 import { UNDERGROUND } from "./config.mjs";
@@ -49,13 +50,15 @@ Hooks.once("init", () => {
   // Configure custom Document implementations.
   CONFIG.Actor.documentClass = UndergroundActor;
   CONFIG.Item.documentClass = UndergroundItem;
-  CONFIG.Token.objectClass = UndergroundToken;
-  CONFIG.ui.chat = UndergroundChatLog;
   CONFIG.ChatMessage.documentClass = UndergroundChatMessage;
   CONFIG.Combat.documentClass = UndergroundCombat;
   CONFIG.Region.objectClass = UndergroundRegion;
   CONFIG.Canvas.rulerClass = UndergroundRuler;
+  CONFIG.Token.objectClass = UndergroundToken;
   CONFIG.Token.rulerClass = UndergroundTokenRuler;
+  CONFIG.ui.chat = UndergroundChatLog;
+  CONFIG.ui.sidebar = UndergroundSidebar;
+  CONFIG.ui.undergroundMenu = UndergroundMenu;
 
   // Register sheet application classes
   foundry.documents.collections.Actors.registerSheet("underground", UndergroundCharacterSheet, {

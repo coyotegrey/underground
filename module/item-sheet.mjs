@@ -136,7 +136,7 @@ export class UndergroundArchetypeSheet extends UndergroundItemSheet {
     },
     position: {
       width: 550,
-      height: 480,
+      height: 630,
     },
     actions: {
       effectToggle: UndergroundArchetypeSheet.effectHandler,
@@ -174,7 +174,6 @@ export class UndergroundArchetypeSheet extends UndergroundItemSheet {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    context.tabs = this._prepareTabs("primary");
     const itemData = this.document.toObject(false);
 
     context.enrichedBoons = await foundry.applications.ux.TextEditor.enrichHTML(
@@ -210,7 +209,7 @@ export class UndergroundFirmSheet extends UndergroundItemSheet {
     },
     position: {
       width: 550,
-      height: 480,
+      height: 380,
     },
     actions: {
       openSettings: UndergroundFirmSheet.settingsHandler,
@@ -223,7 +222,7 @@ export class UndergroundFirmSheet extends UndergroundItemSheet {
       template: "systems/underground/templates/item/firm/header.hbs",
     },
     details: {
-      template: "systems/underground/templates/item/firm/details.hbs",
+      template: "systems/underground/templates/item/details.hbs",
       scrollable: [".wrapper"],
     },
   }
@@ -251,7 +250,7 @@ export class UndergroundUnitSheet extends UndergroundItemSheet {
     },
     position: {
       width: 550,
-      height: 480,
+      height: 390,
     },
     dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
@@ -261,7 +260,7 @@ export class UndergroundUnitSheet extends UndergroundItemSheet {
       template: "systems/underground/templates/item/unit/header.hbs",
     },
     details: {
-      template: "systems/underground/templates/item/unit/details.hbs",
+      template: "systems/underground/templates/item/details.hbs",
       scrollable: [".wrapper"],
     },
   }
@@ -402,7 +401,7 @@ export class UndergroundEnhancementSheet extends UndergroundItemSheet {
     },
     position: {
       width: 550,
-      height: 480,
+      height: 700,
     },
     actions: {
       openSettings: UndergroundEnhancementSheet.settingsHandler,
@@ -452,7 +451,6 @@ export class UndergroundEnhancementSheet extends UndergroundItemSheet {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    context.tabs = this._prepareTabs("primary");
     const itemData = this.document.toObject(false);
 
     context.enrichedBonus = await foundry.applications.ux.TextEditor.enrichHTML(
@@ -552,10 +550,14 @@ export class UndergroundWeaponSheet extends UndergroundItemSheet {
     },
     position: {
       width: 550,
-      height: "auto",
+      height: 530,
     },
     actions: {
       openSettings: UndergroundWeaponSheet.settingsHandler,
+      effectToggle: UndergroundWeaponSheet.effectHandler,
+      effectCreate: UndergroundWeaponSheet.effectHandler,
+      effectEdit: UndergroundWeaponSheet.effectHandler,
+      effectDelete: UndergroundWeaponSheet.effectHandler,
     },
     dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
@@ -564,11 +566,26 @@ export class UndergroundWeaponSheet extends UndergroundItemSheet {
     header: {
       template: "systems/underground/templates/item/weapon/header.hbs",
     },
+    tabs: {
+      template: "templates/generic/tab-navigation.hbs",
+    },
     details: {
       template: "systems/underground/templates/item/weapon/details.hbs",
       scrollable: [".wrapper"],
     },
+    effects: {
+      template: "systems/underground/templates/effects.hbs",
+      scrollable: [".wrapper"],
+    },
   }
+
+  static TABS = {
+    primary: {
+      tabs: [{ id: "details" }, { id: "effects" }],
+      labelPrefix: "UNDERGROUND.Tab",
+      initial: "details",
+    },
+  };
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
@@ -602,6 +619,12 @@ export class UndergroundWeaponSheet extends UndergroundItemSheet {
 
     return context;
   }
+
+  async _preparePartContext(partId, context) {
+    context.tab = context.tabs[partId];
+    
+    return context;
+  }
 }
 
 export class UndergroundArmorSheet extends UndergroundItemSheet {
@@ -623,10 +646,14 @@ export class UndergroundArmorSheet extends UndergroundItemSheet {
     },
     position: {
       width: 550,
-      height: 480,
+      height: 570,
     },
     actions: {
       openSettings: UndergroundArmorSheet.settingsHandler,
+      effectToggle: UndergroundArchetypeSheet.effectHandler,
+      effectCreate: UndergroundArchetypeSheet.effectHandler,
+      effectEdit: UndergroundArchetypeSheet.effectHandler,
+      effectDelete: UndergroundArchetypeSheet.effectHandler,
     },
     dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
@@ -635,16 +662,37 @@ export class UndergroundArmorSheet extends UndergroundItemSheet {
     header: {
       template: "systems/underground/templates/item/armor/header.hbs",
     },
+    tabs: {
+      template: "templates/generic/tab-navigation.hbs",
+    },
     details: {
       template: "systems/underground/templates/item/armor/details.hbs",
       scrollable: [".wrapper"],
     },
+    effects: {
+      template: "systems/underground/templates/effects.hbs",
+      scrollable: [".wrapper"],
+    },
   }
+
+  static TABS = {
+    primary: {
+      tabs: [{ id: "details" }, { id: "effects" }],
+      labelPrefix: "UNDERGROUND.Tab",
+      initial: "details",
+    },
+  };
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const itemData = this.document.toObject(false);
 
+    return context;
+  }
+
+  async _preparePartContext(partId, context) {
+    context.tab = context.tabs[partId];
+    
     return context;
   }
 }
@@ -668,10 +716,14 @@ export class UndergroundGearSheet extends UndergroundItemSheet {
     },
     position: {
       width: 550,
-      height: "auto",
+      height: 550,
     },
     actions: {
       openSettings: UndergroundGearSheet.settingsHandler,
+      effectToggle: UndergroundArchetypeSheet.effectHandler,
+      effectCreate: UndergroundArchetypeSheet.effectHandler,
+      effectEdit: UndergroundArchetypeSheet.effectHandler,
+      effectDelete: UndergroundArchetypeSheet.effectHandler,
     },
     dragDrop: [{ dragSelector: "[draggable]", dropSelector: null }],
   }
@@ -680,16 +732,37 @@ export class UndergroundGearSheet extends UndergroundItemSheet {
     header: {
       template: "systems/underground/templates/item/gear/header.hbs",
     },
+    tabs: {
+      template: "templates/generic/tab-navigation.hbs",
+    },
     details: {
-      template: "systems/underground/templates/item/gear/details.hbs",
+      template: "systems/underground/templates/item/details.hbs",
+      scrollable: [".wrapper"],
+    },
+    effects: {
+      template: "systems/underground/templates/effects.hbs",
       scrollable: [".wrapper"],
     },
   }
+
+  static TABS = {
+    primary: {
+      tabs: [{ id: "details" }, { id: "effects" }],
+      labelPrefix: "UNDERGROUND.Tab",
+      initial: "details",
+    },
+  };
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const itemData = this.document.toObject(false);
 
+    return context;
+  }
+
+  async _preparePartContext(partId, context) {
+    context.tab = context.tabs[partId];
+    
     return context;
   }
 }
@@ -713,7 +786,7 @@ export class UndergroundAmmoSheet extends UndergroundItemSheet {
     },
     position: {
       width: 550,
-      height: 500,
+      height: 480,
     },
     actions: {
       openSettings: UndergroundAmmoSheet.settingsHandler,
@@ -842,7 +915,7 @@ export class UndergroundProgramSheet extends UndergroundItemSheet {
     },
     position: {
       width: 550,
-      height: "auto",
+      height: 550,
     },
     actions: {
       openSettings: UndergroundProgramSheet.settingsHandler,
@@ -855,7 +928,7 @@ export class UndergroundProgramSheet extends UndergroundItemSheet {
       template: "systems/underground/templates/item/program/header.hbs",
     },
     details: {
-      template: "systems/underground/templates/item/program/details.hbs",
+      template: "systems/underground/templates/item/details.hbs",
       scrollable: [".wrapper"],
     },
   }
@@ -1096,7 +1169,6 @@ class UndergroundWeaponSettingsSheet extends UndergroundItemSheet {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    context.tabs = this._prepareTabs("primary");
     const itemData = this.document.toObject(false);
 
     let skills = {

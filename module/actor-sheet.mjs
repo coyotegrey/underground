@@ -40,6 +40,49 @@ class UndergroundActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.document;
   }
 
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+
+    const menuOptions = [
+      {
+        label: "UNDERGROUND.UI.SendToChat",
+        icon: "fa-solid fa-comment",
+        visible: (e) => !!e.dataset.itemId,
+        onClick: UndergroundActorSheet.chatHandler.bind(this)
+      },
+      {
+        label: "UNDERGROUND.UI.Edit",
+        icon: "fa-solid fa-edit",
+        onClick: (event, target) => {
+          if (target.dataset.itemId) {
+            UndergroundActorSheet.editHandler.bind(this)(event, target);
+          } else if (target.dataset.effectId) {
+            target.dataset.action = "effectEdit";
+            UndergroundActorSheet.effectHandler.bind(this)(event, target);
+          }
+        }
+      },
+      {
+        label: "UNDERGROUND.UI.Delete",
+        icon: "fa-solid fa-trash",
+        onClick: (event, target) => {
+          if (target.dataset.itemId) {
+            UndergroundActorSheet.deleteHandler.bind(this)(event, target);
+          } else if (target.dataset.effectId) {
+            target.dataset.action = "effectDelete";
+            UndergroundActorSheet.effectHandler.bind(this)(event, target);
+          }
+        }
+      },
+    ];
+    new foundry.applications.ux.ContextMenu.implementation(
+      this.element,
+      ".item[data-item-id], .effect[data-effect-id]",
+      menuOptions,
+      { jQuery: false, fixed: true }
+    );
+  }
+
   _onRender(context, options) {
     this._dragDrop.forEach((d) => d.bind(this.element));
   }
@@ -68,7 +111,7 @@ class UndergroundActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return context;
   }
 
-  static effectHandler(event, target) {
+  static async effectHandler(event, target) {
     const document =
       target.dataset.parentId === this.actor.id
         ? this.actor
@@ -334,14 +377,13 @@ export class UndergroundCharacterSheet extends UndergroundActorSheet {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    context.tabs = this._prepareTabs("primary");
     const actorData = this.document.toObject(false);
 
-    context.sortSkillsAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortSkillsAlpha`) ?? true;
-    context.displayFullSkills = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.displayFullSkills`) ?? true;
-    context.sortEnhancementsAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortEnhancementsAlpha`) ?? true;
-    context.sortEquipmentAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortEquipmentAlpha`) ?? true;
-    context.displayNaturalWeapons = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.displayNaturalWeapons`) ?? true;
+    context.sortSkillsAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.sortSkillsAlpha`) ?? true;
+    context.displayFullSkills = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.displayFullSkills`) ?? true;
+    context.sortEnhancementsAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.sortEnhancementsAlpha`) ?? true;
+    context.sortEquipmentAlpha = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.sortEquipmentAlpha`) ?? true;
+    context.displayNaturalWeapons = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.displayNaturalWeapons`) ?? true;
 
     context.enrichedBiography = await foundry.applications.ux.TextEditor.enrichHTML(
       this.document.system.concept.biography
@@ -508,8 +550,8 @@ export class UndergroundCharacterSheet extends UndergroundActorSheet {
     }
     context.ranks = ranks;
 
-    context.heightPlaceholder = this.getHeightPlaceholder(sizeReduction);
-    context.weightPlaceholder = this.getWeightPlaceholder(sizeReduction);
+    context.heightPlaceholder = this.getHeightWeightPlaceholder(sizeReduction);
+    context.weightPlaceholder = this.getHeightWeightPlaceholder(sizeReduction, "weight");
 
     context.service = actorData.system.career.years.length ?
       `${actorData.system.career.years.length} ${UndergroundCharacterCareerSheet.formatYears(actorData.system.career.years.length)}` : "";
@@ -552,61 +594,50 @@ export class UndergroundCharacterSheet extends UndergroundActorSheet {
     return context;
   }
 
-  getHeightPlaceholder(sizeReduction) {
+  getHeightWeightPlaceholder(sizeReduction, type="height") {
     if (sizeReduction) {
       let rating = this.actor.system.getSize() - sizeReduction;
-      return CONFIG.UNDERGROUND.benchmarks[rating].distance;
+      return type === "height" ?
+        CONFIG.UNDERGROUND.benchmarks[rating].distance :
+        CONFIG.UNDERGROUND.benchmarks[rating].weight;
     }
     const combined = this.actor.system.getSizeTotal();
+    let rating = -2;
     for (const [key, value] of Object.entries(CONFIG.UNDERGROUND.boostedHeightWeight)) {
       if (combined >= key) {
-        return value.height;
+        rating = type === "height" ? value.height : value.weight;
       }
     }
-    return "Any";
-  }
-  
-  getWeightPlaceholder(sizeReduction) {
-    if (sizeReduction) {
-      let rating = this.actor.system.getSize() - sizeReduction;
-      return CONFIG.UNDERGROUND.benchmarks[rating].weight;
-    }
-    const combined = this.actor.system.getSizeTotal();
-    for (const [key, value] of Object.entries(CONFIG.UNDERGROUND.boostedHeightWeight)) {
-      if (combined >= key) {
-        return value.weight;
-      }
-    }
-    return "Any";
+    return rating !== -2 ? rating : "UNDERGROUND.UI.Any";
   }
 
   static async skillSortToggleHandler(event, target) {
-    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortSkillsAlpha`) ?? true;
-    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.sortSkillsAlpha`, !flag);
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.sortSkillsAlpha`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this.actor._id}.sortSkillsAlpha`, !flag);
     this.render(true);
   }
 
   static async skillToggleHandler(event, target) {
-    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.displayFullSkills`) ?? true;
-    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.displayFullSkills`, !flag);
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.displayFullSkills`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this.actor._id}.displayFullSkills`, !flag);
     this.render(true);
   }
 
   static async enhancementSortToggleHandler(event, target) {
-    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortEnhancementsAlpha`) ?? true;
-    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.sortEnhancementsAlpha`, !flag);
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.sortEnhancementsAlpha`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this.actor._id}.sortEnhancementsAlpha`, !flag);
     this.render(true);
   }
 
   static async equipSortToggleHandler(event, target) {
-    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.sortEquipmentAlpha`) ?? true;
-    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.sortEquipmentAlpha`, !flag);
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.sortEquipmentAlpha`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this.actor._id}.sortEquipmentAlpha`, !flag);
     this.render(true);
   }
 
   static async weaponToggleHandler(event, target) {
-    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this._id}.displayNaturalWeapons`) ?? true;
-    await game.user.setFlag("underground", `sheetPrefs.Character.${this._id}.displayNaturalWeapons`, !flag);
+    const flag = game.user.getFlag("underground", `sheetPrefs.Character.${this.actor._id}.displayNaturalWeapons`) ?? true;
+    await game.user.setFlag("underground", `sheetPrefs.Character.${this.actor._id}.displayNaturalWeapons`, !flag);
     this.render(true);
   }
 
@@ -833,11 +864,13 @@ export class UndergroundNPCSheet extends UndergroundCharacterSheet {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    context.tabs = this._prepareTabs("primary");
     const actorData = this.document.toObject(false);
 
     context.enrichedPersonality = await foundry.applications.ux.TextEditor.enrichHTML(
       this.document.system.personality
+    );
+    context.enrichedQuote = await foundry.applications.ux.TextEditor.enrichHTML(
+      this.document.system.quote
     );
     context.enrichedSuggestedUses = await foundry.applications.ux.TextEditor.enrichHTML(
       this.document.system.suggestedUses

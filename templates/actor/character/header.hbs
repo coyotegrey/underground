@@ -16,13 +16,13 @@
     <div class="flexcol">
       <div class="keywords">
         {{#if system.career.unit}}
-          <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.career.unit._id}}">{{system.career.unit.name}}</a>
+          <a title="{{ localize "UNDERGROUND.UI.Edit" }}" data-action="edit" data-item-id="{{system.career.unit._id}}">{{system.career.unit.name}}</a>
           {{#if system.career.rank}}
             <div data-tooltip="Over Operative">{{system.career.rank.name}}</div>
           {{/if}}
         {{/if}}
         {{#if system.archetype}}
-          <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.archetype._id}}">{{system.archetype.name}}</a>
+          <a title="{{ localize "UNDERGROUND.UI.Edit" }}" data-action="edit" data-item-id="{{system.archetype._id}}">{{system.archetype.name}}</a>
         {{/if}}
       </div>
       {{ formInput

@@ -2,10 +2,10 @@
   <div class="flexrow">
     {{ formGroup
       systemFields.career.fields.codename
-      label="Codename"
+      label="Code-name"
       value=system.career.codename
       localize=true
-      placeholder="Codename"
+      placeholder="Code-name"
       classes="flexcol flex3"
     }}
 
@@ -18,7 +18,7 @@
         data-tooltip="{{localize "Generate Miltary Career"}}" />
   </div>
 
-  <fieldset>
+  <fieldset {{#if system.career.unit}}class="item" data-item-id="{{system.career.unit._id}}"{{/if}}>
     <legend>{{ localize "Unit" }}</legend>
 
     <div class="unit grid unmask">
@@ -26,7 +26,7 @@
         <img src="{{system.career.unit.img}}" alt="{{system.career.unit.name}}" />
         <div class="rank">{{{system.career.rank.badge}}}</div>
         <div class="flexcol">
-          <a title="{{ localize "Edit" }}" data-action="edit" data-item-id="{{system.career.unit._id}}">{{system.career.unit.name}}</a>
+          <a title="{{ localize "UNDERGROUND.UI.Edit" }}" data-action="edit" data-item-id="{{system.career.unit._id}}">{{system.career.unit.name}}</a>
           <div>{{system.career.rank.name}}</div>
           {{!-- <select class="discover" name="system.career.rank.name">
             {{selectOptions ranks selected=system.career.rank.name}}
@@ -42,7 +42,7 @@
             {{/if}}
           {{/each}}
         </div>
-        <a class="mask" title="{{ localize "Delete" }}"
+        <a class="mask" title="{{ localize "UNDERGROUND.UI.Delete" }}"
             data-action="delete" data-item-id="{{system.career.unit._id}}"><i class="fas fa-trash"></i></a>
       {{else}}
         <div>{{ localize "None" }}</div>

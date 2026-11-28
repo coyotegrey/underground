@@ -73,12 +73,12 @@
         <div class="label number">&nbsp;</div>
         <button type="button" class="icon fa-solid fa-kit-medical" data-action="roll" 
           data-roll="{{system.attributes.resilience.total}}"
-          data-label="{{localize "Recover from"}} {{ localize (lookup config.woundLevels system.woundLevel) }}"
+          data-label="{{localize "Recover from"}} {{ localize (lookup config.woundLevelsAll system.woundLevel) }}"
           data-difficulty="{{recoverDifficulty}}"
           data-difficulty-label="{{ lookup @root.config.difficultyReverse recoverDifficulty }} ({{recoverDifficulty}})"
           data-modifiers="recoveryMods"
           data-update="recover"
-          data-tooltip="{{localize "Recover from"}} {{ localize (lookup config.woundLevels system.woundLevel) }} ({{system.attributes.resilience.total}} / every {{#with (lookup @root.config.benchmarks system.recovery) }}{{time}}{{/with}})" />
+          data-tooltip="{{localize "Recover from"}} {{ localize (lookup config.woundLevelsAll system.woundLevel) }} ({{system.attributes.resilience.total}} / every {{#with (lookup @root.config.benchmarks system.recovery) }}{{time}}{{/with}})" />
       </div>
     {{/if}}
   </div>

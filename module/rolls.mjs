@@ -94,9 +94,10 @@ class UndergroundRolls {
       roll, type, label, skill, difficulty, difficultyLabel, difficultyType, 
       difficultySubtype, penetration, penetrationLabel, penetrationTooltip, 
       penetrationTooltipLong, thrown, damage, damageLong, modifiers, update, 
-      failUpdate, itemId, secondaryId, shortRange, mediumRange, shotsFired
+      failUpdate, itemId, secondaryId, shortRange, mediumRange, shotsFired,
+      fumble
     } = target.dataset;
-    if (!roll) return;
+    if (!roll && roll !== 0) return;
 
     const longRange = target.dataset.longRange || shortRange;
 
@@ -109,7 +110,8 @@ class UndergroundRolls {
       actor, actorToken, item, secondaryId, token, roll, type, label, skill, difficulty, 
       difficultyLabel, difficultyType, difficultySubtype, penetration, penetrationLabel, 
       penetrationTooltip, penetrationTooltipLong, damage, damageLong, modifiers, 
-      update, failUpdate, shortRange, mediumRange, longRange, shotsFired
+      update, failUpdate, shortRange, mediumRange, longRange, shotsFired,
+      fumble
     };
 
     const modifierOptions = UndergroundRolls.getModifierOptions({
@@ -247,7 +249,7 @@ class UndergroundRolls {
       total += r.total;
       tooltip += await r.getTooltip();
     }
-    const fumbleLabel = fumble ? dataset.fumble : "";
+    const fumbleLabel = fumble ? options.fumble : "";
     const karma = total >= 24;
     total += roll;
 
@@ -866,7 +868,7 @@ class UndergroundRolls {
    * @param {PointerEvent} event - originating event
    * @param {HTMLElement} target - the html element that captured the data-action
    */
-  static async itemRollHandler(_event, target) {
+  static async itemRollHandler(event, target) {
     event.stopPropagation();
 
     const actor = target.dataset.actorUuid ? fromUuidSync(target.dataset.actorUuid) : this.actor;

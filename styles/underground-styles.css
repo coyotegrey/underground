@@ -7,6 +7,16 @@ aside#tooltip {
 aside#tooltip img {
   height: max-content;
 }
+aside#tooltip p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;  
+}
+aside#tooltip p ~ * {
+  display: none;
+}
 
 .underground.sheet {
   --color-text-accent: #c03f22;
@@ -75,6 +85,12 @@ aside#tooltip img {
 
   aside {
     grid-row: 1 / span 3;
+  }
+}
+
+.underground.item {
+  hr {
+    grid-column: 1 / -1;
   }
 }
 
@@ -346,7 +362,7 @@ body.theme-light {
 .underground.actor .window-content .title {
   font-family: "Sedgwick Ave Display", cursive;
   font-size: 50px;
-  line-height: 50px;
+  line-height: 80px;
 }
 
 .underground.sheet .window-content section {
@@ -398,6 +414,16 @@ fieldset:disabled {
     width: 80px;
   }
 }
+.underground.npc aside {
+  > .karma {
+    position: absolute;
+    right: 0;
+    top: 205px;
+    width: 70px;
+    background: var(--color-cool-5-50);
+    border-radius: 5px;
+  }
+}
 .underground.sheet aside > img:first-child {
   cursor: pointer;
 }
@@ -419,6 +445,27 @@ fieldset:disabled {
 }
 .underground.sheet .prosemirror > .icon.toggle {
   padding: unset;
+}
+.underground.sheet fieldset:has(.prosemirror:not(.active)) {
+  position: relative;
+
+  .prosemirror:not(.active) {
+    position: unset;
+    min-height: 20px;
+
+    .editor-content {
+      position: unset;
+    }
+  }
+}
+.underground.sheet div:has(.prosemirror.active) fieldset:not(:has(.prosemirror.active)) {
+  display: none;
+}
+.underground.sheet fieldset:has(.prosemirror.active) {
+  height: calc(100% - 15px);
+}
+.underground.sheet .prosemirror.active {
+  height: 100%;
 }
 
 .underground.sheet label,
@@ -709,6 +756,7 @@ aside#tooltip .label {
 .underground.actor .tab .columns {
   column-count: 2;
   column-gap: 10px;
+  column-width: 0;
 }
 .underground.actor .tab .columns > * {
   -webkit-column-break-inside: avoid;
@@ -808,7 +856,7 @@ aside#tooltip .label {
 }
 
 .underground.actor .equipment.tab .item,
-.underground.npc .details.tab .item {
+.underground.npc .details.tab .grid.item {
   display: grid;
   align-items: center;
 }
@@ -1167,5 +1215,92 @@ aside#tooltip .label {
     p {
       margin: unset;
     }
+  }
+}
+
+/** SIDEBAR **/
+
+.undergroundMenu-sidebar.active > * {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem;
+
+  .subtitle {
+    margin: 5px;
+    color: var(--color-text-subtle);
+    text-align: center;
+  }
+
+  .flexcol {
+    gap: 0.5rem;
+  }
+}
+
+.underground.sheet.benchmarks {
+  .flexcol {
+    .wrapper {
+      padding: unset;
+
+      > .grid:nth-child(even) {
+        background-color: var(--table-row-color-even);
+      }
+      > .grid:nth-child(odd) {
+        background-color: var(--table-row-color-odd);
+      }
+      > .grid.baseline {
+        background-color: var(--color-text-selection-bg);
+      }
+
+      .grid {
+        grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+        margin: unset;
+        padding: 5px;
+      }
+
+      .grid.header {
+        position: sticky;
+        top: 0;
+        background: var(--table-header-bg-color);
+
+        > div:not(.center) {
+          text-align: left;
+        }
+      }
+    }
+  }
+}
+
+.underground.sheet.gunsmith {
+  nav {
+    flex-wrap: wrap;
+    row-gap: unset;
+  }
+
+  section.tab.active {
+    background: var(--background);
+    border-radius: 10px;
+    padding: 10px;
+    display: table;
+    width: stretch;
+  }
+
+  input {
+    text-align: left;
+  }
+
+  button:not(.icon) {
+    height: 50px;
+  }
+
+  .flexcol {
+    gap: 10px;
+  }
+
+  .wrapper {
+    height: 400px;
+  }
+
+  .grid {
+    grid-template-columns: 2fr 5fr;
   }
 }

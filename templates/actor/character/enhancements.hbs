@@ -2,7 +2,7 @@
   <div class="flexrow">
     <div></div>
     <button type="button" class="icon fas fa-square-plus flex0" data-action="create" data-type="enhancement"
-      data-tooltip="{{ localize "Create" }}" />
+      data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}" />
     {{#if sortEnhancementsAlpha}}
       <button type="button" class="icon fa-solid fa-arrow-down-wide-short flex0" data-action="enhancementSortToggle" 
         data-tooltip="{{localize "Sort by Rating"}}" />
@@ -114,10 +114,10 @@
           <div></div>
         {{/if}}
         <button type="button" class="icon fas fa-comment mask"
-          data-tooltip="{{ localize "Send to chat" }}" 
+          data-tooltip="{{ localize "UNDERGROUND.UI.SendToChat" }}" 
           data-action="chat" data-item-id="{{item._id}}"></button>
         <button type="button" class="icon fas fa-trash mask"
-          data-tooltip="{{ localize "Delete" }}" 
+          data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
           data-action="delete" data-item-id="{{item._id}}"></button>
       </div>
     {{/each}}

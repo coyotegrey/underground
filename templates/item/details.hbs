@@ -1,0 +1,14 @@
+<section class="{{#if tabs}}tab {{tab.cssClass}}{{/if}}" {{#if tabs}}data-group="primary" data-tab="details"{{/if}}>
+  <div class="wrapper">
+    <fieldset>
+      <legend>{{ localize "Description" }}</legend>
+      {{ formInput
+        systemFields.description
+        value=system.description
+        enriched=enrichedDescription
+        toggled=true
+        disabled=(not editable)
+      }}
+    </fieldset>
+  </div>
+</section>

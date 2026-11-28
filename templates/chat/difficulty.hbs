@@ -34,9 +34,9 @@
         {{/if}}
         data-actor-uuid="{{actor.uuid}}"
         data-opponent-uuid="{{opponent.uuid}}"
-        data-item-id="{{itemId}}"
+        data-item-id="{{item.id}}"
         >{{ localize "Accept Result" }}
-          ({{ localize (lookup config.woundLevels (damageGrade damage grade)) }})</button>
+          {{#if damage}}({{ localize (lookup config.woundLevelsAll (damageGrade damage grade)) }}){{/if}}</button>
     {{/if}}
     {{#if penetration}}{{> "underground.penetration" }}{{/if}}
   {{else}}
@@ -44,13 +44,14 @@
       <div class="chat-result pass">
         <i class="fa-solid fa-face-smile"></i>
         {{ localize "Pass" }}
+        <i class="fa-solid fa-angles-down"></i> <!-- spend karma to lower -->
       </div>
       {{#if update}}
         <button type="button"
           data-action="result" 
           data-update="{{update}}"
           data-actor-uuid="{{actor.uuid}}"
-          data-item-id="{{itemId}}"
+          data-item-id="{{item.id}}"
           >{{ localize "Accept Result" }}</button>
       {{/if}}
       {{#if penetration}}{{> "underground.penetration" }}{{/if}}
@@ -58,13 +59,14 @@
       <div class="chat-result fail">
         <i class="fa-solid fa-face-frown"></i>
         {{ localize "Fail" }}
+        <i class="fa-solid fa-angles-up"></i>
       </div>
       {{#if failUpdate}}
         <button type="button"
           data-action="result" 
           data-update="{{failUpdate}}"
           data-actor-uuid="{{actor.uuid}}"
-          data-item-id="{{itemId}}"
+          data-item-id="{{item.id}}"
           >{{ localize "Accept Result" }}</button>
       {{/if}}
     {{/if}}

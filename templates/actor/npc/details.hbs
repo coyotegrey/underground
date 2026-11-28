@@ -3,14 +3,14 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Skills" }}</div>
-        <a data-tooltip="{{ localize "Create" }}" 
+        <a data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}" 
           data-action="create" data-type="skill"
           ><i class="fas fa-square-plus" ></i></a>
       </legend>
       
       <div class="columns">
         {{#each skills as |item key|}}
-          <div class="flexrow unmask">
+          <div class="flexrow unmask item" data-item-id="{{item._id}}">
             <button type="button" class="icon"
               data-action="itemRoll"
               data-item-id="{{item._id}}"
@@ -20,7 +20,7 @@
               data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
               data-action="edit" data-item-id="{{item._id}}">{{item.displayName}}</a>
             <button type="button" class="icon fas fa-trash mask"
-              data-tooltip="{{ localize "Delete" }}" 
+              data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
               data-action="delete" data-item-id="{{item._id}}"></button>
           </div>
         {{/each}}
@@ -30,7 +30,7 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Enhancements" }}</div>
-        <a data-tooltip="{{ localize "Create" }}" 
+        <a data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}" 
           data-action="create" data-type="enhancement"
           ><i class="fas fa-square-plus" ></i></a>
       </legend>
@@ -42,7 +42,7 @@
       </div>
 
       {{#each enhancements as |item key|}}
-        <div class="item enhancement unmask">
+        <div class="item grid enhancement unmask" data-item-id="{{item._id}}">
           <a data-action="edit" data-item-id="{{item._id}}" 
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}">{{item.name}}</a>
           
@@ -71,7 +71,7 @@
 
           <div class="flexrow">
             <button type="button" class="icon fas fa-trash mask"
-              data-tooltip="{{ localize "Delete" }}" 
+              data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
               data-action="delete" data-item-id="{{item._id}}"></button>
           </div>
         </div>
@@ -81,7 +81,7 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Equipment" }}</div>
-        <a data-tooltip="{{ localize "Create" }}" 
+        <a data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}" 
           data-action="create" data-type="gear"
           ><i class="fas fa-square-plus" ></i></a>
       </legend>
@@ -92,7 +92,7 @@
         <div>{{ localize "Pen" }}</div>
       </div>
       {{#each weapons as |item key|}}
-        <div class="item weapon unmask">
+        <div class="item grid weapon unmask" data-item-id="{{item._id}}">
           <a 
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
             data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
@@ -121,67 +121,67 @@
           
           <div class="flexrow">
             <button type="button" class="icon fas fa-trash mask"
-              data-tooltip="{{ localize "Delete" }}" 
+              data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
               data-action="delete" data-item-id="{{item._id}}"></button>
           </div>
         </div>
       {{/each}}
       
       {{#each armor as |item key|}}
-        <div class="item armor unmask">
+        <div class="item grid armor unmask" data-item-id="{{item._id}}">
           <a 
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
             data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
           <div class="flexrow">
             <button type="button" class="icon fas fa-trash mask"
-              data-tooltip="{{ localize "Delete" }}" 
+              data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
               data-action="delete" data-item-id="{{item._id}}"></button>
           </div>
         </div>
       {{/each}}
       
       {{#each ammo as |item key|}}
-        <div class="item ammo unmask">
+        <div class="item grid ammo unmask" data-item-id="{{item._id}}">
           <a 
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
             data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
           <div class="flexrow">
             <button type="button" class="icon fas fa-trash mask"
-              data-tooltip="{{ localize "Delete" }}" 
+              data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
               data-action="delete" data-item-id="{{item._id}}"></button>
           </div>
         </div>
       {{/each}}
 
       {{#each computers as |item key|}}
-        <div class="item gear unmask">
+        <div class="item grid gear unmask" data-item-id="{{item._id}}">
           <a 
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
             data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
           <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
             data-action="delete" data-item-id="{{item._id}}"></button>
         </div>
       {{/each}}
 
       {{#each programs as |item key|}}
-        <div class="item gear unmask">
+        <div class="item grid gear unmask" data-item-id="{{item._id}}">
           <a 
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
             data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
           <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
             data-action="delete" data-item-id="{{item._id}}"></button>
         </div>
       {{/each}}
 
       {{#each gear as |item key|}}
-        <div class="item gear unmask">
+        <div class="item grid gear unmask" data-item-id="{{item._id}}">
           <a 
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}"
             data-action="edit" data-item-id="{{item._id}}">{{item.name}}</a>
           <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
             data-action="delete" data-item-id="{{item._id}}"></button>
         </div>
       {{/each}}

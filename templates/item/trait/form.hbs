@@ -1,50 +1,53 @@
-<div class="grid">
-  <aside>
-    <img src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img" />
-  </aside>
-  
-  <header>
-    {{ formInput
-      document.schema.fields.name
-      value=document.name
-      localize=true
-      placeholder="Name"
-      classes="title discover"
-    }}
-  </header>
-
-  <div>
-    <div class="flexrow">
-      {{ formGroup
-        systemFields.code
-        label="Code"
-        value=system.code
+<section>
+  <div class="grid">
+    <aside>
+      <img src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img" />
+    </aside>
+    
+    <header>
+      {{ formInput
+        document.schema.fields.name
+        value=document.name
         localize=true
-        classes="flexcol"
+        placeholder="Name"
+        classes="title discover"
       }}
 
-      {{ formGroup
-        systemFields.limiting
-        label="Limiting"
-        value=system.limiting
-        localize=true
-        classes="flexcol"
-      }}
+      <div class="flexrow">
+        {{ formGroup
+          systemFields.code
+          label="Code"
+          value=system.code
+          localize=true
+          classes="flexcol"
+        }}
 
-      {{ formGroup
-        systemFields.recruitmentPoints
-        label="Recruitment Points"
-        value=system.recruitmentPoints
-        localize=true
-        disabled=true
-        classes="flexcol flex2"
-      }}
-    </div>
+        {{ formGroup
+          systemFields.limiting
+          label="Limiting"
+          value=system.limiting
+          localize=true
+          classes="flexcol"
+        }}
+
+        {{ formGroup
+          systemFields.recruitmentPoints
+          label="Recruitment Points"
+          value=system.recruitmentPoints
+          localize=true
+          disabled=true
+          classes="flexcol flex2"
+        }}
+      </div>
+    </header>
 
     <hr />
+  </div>
 
+  <div class="wrapper">
     <fieldset>
-    <legend>{{ localize "Description" }}</legend>
+      <legend>{{ localize "Description" }}</legend>
+
       {{ formInput
         systemFields.description
         value=system.description
@@ -54,4 +57,4 @@
       }}
     </fieldset>
   </div>
-</div>
+</section>

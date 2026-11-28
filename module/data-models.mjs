@@ -2,7 +2,8 @@ import { UNDERGROUND } from "./config.mjs";
 import { getDamageLineFromRating } from "./utils.mjs";
 
 const { 
-  HTMLField, NumberField, SchemaField, StringField, BooleanField, ArrayField, DocumentUUIDField 
+  HTMLField, NumberField, SchemaField, StringField, BooleanField, 
+  SetField, ArrayField, DocumentUUIDField 
 } = foundry.data.fields;
 
 class DamageGradeField extends StringField {
@@ -371,7 +372,8 @@ export class CharacterDataModel extends ActorDataModel {
     this.career.medication = this.career.psychosis in CONFIG.UNDERGROUND.medication ?
       game.i18n.localize(CONFIG.UNDERGROUND.medication[this.career.psychosis]) : "";
     this.resources.stress.tolerance = tolerance;
-    this.resources.stress.max = this.resources.stress.tolerance + this.resources.stress.medication;
+    this.resources.stress.max = (this.resources.stress.tolerance || 0)
+      + (this.resources.stress.medication || 0);
   }
 }
 
@@ -379,8 +381,9 @@ export class NPCDataModel extends CharacterDataModel {
   static defineSchema() {
     return {
       ...super.defineSchema(),
+      karma: new NumberField({ required: true, integer: true, initial: 0 }),
       personality: new HTMLField({ required: true, blank: true }),
-      quote: new StringField({ required: true, blank: true }),
+      quote: new HTMLField({ required: true, blank: true }),
       suggestedUses: new HTMLField({ required: true, blank: true }),
     };
   }
@@ -782,7 +785,6 @@ export class EnhancementDataModel extends ItemDataModel {
     let actor = this.parent?.actor;
     if (!actor) return;
     if (this.speed.active) {
-      console.log(actor.system.attributes.speed.total);
       this.speed.move = this.speed.includeSpeed ? actor.system.attributes.speed.total : 0;
       this.speed.move += this.cap ?
         Math.min(this.rating.total, this.cap) :
@@ -822,10 +824,10 @@ export class EnhancementDataModel extends ItemDataModel {
         let newChanges = [];
         for (const change of effect.changes) {
           let newChange = change;
-          if (change.key === "system.attributes.strength.modifier") {
+          if (change.key === "system.attributes.strength.enhancement") {
             newChange.value = strBonus;
             newChanges.push(newChange);
-          } else if (change.key === "system.attributes.speed.modifier") {
+          } else if (change.key === "system.attributes.speed.enhancement") {
             newChange.value = spdBonus;
             newChanges.push(newChange);
           }
@@ -1203,6 +1205,79 @@ export class ProgramDataModel extends GearDataModel {
     return {
       ...super.defineSchema(),
       memory: new NumberField({ required: true, integer: true }),
+    };
+  }
+}
+
+export class GunsmithDataModel extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    return {
+      name: new StringField({ required: true, blank: false, initial: "Custom Firearm" }),
+      type: new StringField({ 
+        required: true, 
+        blank: false, 
+        choices: CONFIG.UNDERGROUND.customWeaponTypes,
+        initial: "handgun",
+      }),
+      armament: new StringField({ required: true, blank: false, initial: " " }),
+      magazineLoad: new StringField({ 
+        required: true, 
+        blank: false, 
+        choices: CONFIG.UNDERGROUND.magazineLoadConfigs,
+        initial: "revolver",
+      }),
+      rate: new StringField({ 
+        required: true, 
+        blank: false, 
+        choices: CONFIG.UNDERGROUND.weaponRates,
+        initial: "1",
+      }),
+      accessories: new SetField(new StringField({ 
+        required: true, 
+        blank: true, 
+        choices: CONFIG.UNDERGROUND.customAccessoriesList,
+      })),
+      linked: new NumberField({ required: true, blank: true }),
+
+      accuracy: new NumberField({ required: true, blank: true }),
+      penetration: new NumberField({ required: true, blank: true }),
+      range: new StringField({ required: true, blank: true }),
+      strength: new NumberField({ required: true, blank: true }),
+      damage: new StringField({ required: true, blank: true }),
+      ammo: new NumberField({ required: true, blank: true }),
+      cost: new NumberField({ required: true, blank: true }),
+      totalCost: new NumberField({ required: true, blank: true }),
+
+      secondary: new ArrayField(new SchemaField({
+        name: new StringField({ required: true, blank: false, initial: "Secondary" }),
+        armament: new StringField({ required: true, blank: false, initial: " " }),
+        magazineLoad: new StringField({ 
+          required: true, 
+          blank: false, 
+          choices: CONFIG.UNDERGROUND.magazineLoadConfigs,
+          initial: "revolver",
+        }),
+        rate: new StringField({ 
+          required: true, 
+          blank: false, 
+          choices: CONFIG.UNDERGROUND.weaponRates,
+          initial: "1",
+        }),
+        accessories: new SetField(new StringField({ 
+          required: true, 
+          blank: true, 
+          choices: CONFIG.UNDERGROUND.customAccessoriesList,
+        })),
+        linked: new NumberField({ required: true, blank: true }),
+        
+        accuracy: new NumberField({ required: true, blank: true }),
+        penetration: new NumberField({ required: true, blank: true }),
+        range: new StringField({ required: true, blank: true }),
+        strength: new NumberField({ required: true, blank: true }),
+        damage: new StringField({ required: true, blank: true }),
+        ammo: new NumberField({ required: true, blank: true }),
+        cost: new NumberField({ required: true, blank: true }),
+      })),
     };
   }
 }

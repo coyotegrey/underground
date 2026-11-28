@@ -1,11 +1,11 @@
 import { formatArrayFields } from "./utils.mjs";
 
 export function registerHandlebarsHelpers() {
-  Handlebars.registerHelper("or", function(first, second) {
-    return first || second;
-  });
+  // Handlebars.registerHelper("or", function(first, second) {
+  //   return first || second;
+  // });
   Handlebars.registerHelper("cost", function(text) {
-    const formatted = Handlebars.escapeExpression(text).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    const formatted = Handlebars.escapeExpression(text).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || "0";
     const result = `\$${formatted}`;
     return new Handlebars.SafeString(result);
   });
@@ -90,7 +90,9 @@ export async function preloadHandlebarsTemplates() {
     "systems/underground/templates/item/parts/item_settings_header.hbs",
   ];
 
-  const paths = {};
+  const paths = {
+    "tab-navigation": "templates/generic/tab-navigation.hbs",
+  };
   for ( const path of partials ) {
     paths[path.replace(".hbs", ".html")] = path;
     paths[`underground.${path.split("/").pop().replace(".hbs", "")}`] = path;

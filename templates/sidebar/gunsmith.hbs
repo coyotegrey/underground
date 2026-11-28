@@ -1,0 +1,264 @@
+<div>
+  <header class="flexcol loose">
+    {{ formGroup
+      systemFields.name
+      label="UNDERGROUND.Term.Name"
+      value=system.name
+      localize=true
+      classes="grid"
+    }}
+
+    {{ formGroup
+      systemFields.type
+      label="UNDERGROUND.Term.Type"
+      value=system.type
+      localize=true
+      classes="grid"
+    }}
+  </header>
+
+  <div class="flexrow">
+    {{> "tab-navigation"}}
+
+    <button type="button" class="icon fa-solid fa-plus" data-action="secondary" 
+      data-tooltip="{{ localize "UNDERGROUND.UI.AddSecondary"}} " />
+  </div>
+
+  <div class="wrapper">
+    <section class="tab {{lookup (lookup tabs "primary") "cssClass"}}" data-group="primary" data-tab="primary">
+      <div class="flexcol loose">
+        {{#if (equal system.type "longArm")}}
+          {{ formGroup
+            systemFields.armament
+            label="UNDERGROUND.Term.Armament"
+            value=system.armament
+            choices=config.customLongArmArmament
+            localize=true
+            classes="grid"
+          }}
+        {{else}}
+          {{ formGroup
+            systemFields.armament
+            label="UNDERGROUND.Term.Armament"
+            value=system.armament
+            choices=config.customPistolArmament
+            localize=true
+            classes="grid"
+          }}
+        {{/if}}
+
+        {{#unless (or (equal system.armament "FT") (equal system.armament "Taser"))}}
+          {{ formGroup
+            systemFields.magazineLoad
+            label="UNDERGROUND.Term.MagazineLoad"
+            value=system.magazineLoad
+            localize=true
+            classes="grid"
+          }}
+
+          {{ formGroup
+            systemFields.rate
+            label="UNDERGROUND.Term.RateOfFire"
+            value=system.rate
+            localize=true
+            classes="grid"
+          }}
+        {{/unless}}
+
+        {{#unless (or (equal system.armament "FT") (equal system.armament "Taser") (equal system.armament "GL"))}}
+          {{ formGroup
+            systemFields.accessories
+            label="UNDERGROUND.Term.Accessories"
+            value=system.accessories
+            localize=true
+            classes="grid"
+          }}
+        {{/unless}}
+
+        {{ formGroup
+          systemFields.linked
+          label="UNDERGROUND.Term.Linked"
+          value=system.linked
+          localize=true
+          classes="grid"
+        }}
+      </div>
+
+      <hr />
+
+      <div class="flexcol loose">
+        <div class="grid">
+          <div class="label">{{ localize "UNDERGROUND.Term.Accuracy" }}</div>
+          <div>{{system.accuracy}}</div>
+        </div>
+
+        <div class="grid">
+          <div class="label">{{ localize "UNDERGROUND.Term.Penetration" }}</div>
+          <div>{{system.penetration}}</div>
+        </div>
+
+        <div class="grid">
+          <div class="label">{{ localize "UNDERGROUND.Term.Range" }}</div>
+          <div>{{system.range}}</div>
+        </div>
+
+        <div class="grid">
+          <div class="label">{{ localize "UNDERGROUND.Attribute.Strength.long" }}</div>
+          <div>{{system.strength}}</div>
+        </div>
+
+        <div class="grid">
+          <div class="label">{{ localize "UNDERGROUND.Term.Damage" }}</div>
+          <div>{{system.damage}}</div>
+        </div>
+
+        {{#unless (or (equal system.armament "FT") (equal system.armament "Taser"))}}
+          <div class="grid">
+            <div class="label">{{ localize "UNDERGROUND.Term.Ammo" }}</div>
+            <div>{{system.ammo}}</div>
+          </div>
+        {{/unless}}
+
+        <div class="grid">
+          <div class="label">{{ localize "UNDERGROUND.Term.Cost" }}</div>
+          <div>{{cost system.cost}}</div>
+        </div>
+      </div>
+    </section>
+
+    {{#each system.secondary}}
+      <section class="tab {{lookup (lookup ../tabs (concat "secondary_" @index)) "cssClass"}}" 
+        data-group="primary"
+        data-tab="secondary_{{@index}}"
+        >
+        <div class="flexcol loose">
+          {{ formGroup
+            @root.systemFields.secondary.element.fields.name
+            label="UNDERGROUND.Term.Name"
+            value=this.name
+            localize=true
+            classes="grid"
+          }}
+
+          {{#if (equal @root.system.type "longArm")}}
+            {{ formGroup
+              @root.systemFields.secondary.element.fields.armament
+              label="UNDERGROUND.Term.Armament"
+              value=this.armament
+              choices=@root.config.customLongArmArmament
+              localize=true
+              classes="grid"
+            }}
+          {{else}}
+            {{ formGroup
+              @root.systemFields.secondary.element.fields.armament
+              label="UNDERGROUND.Term.Armament"
+              value=this.armament
+              choices=@root.config.customPistolArmament
+              localize=true
+              classes="grid"
+            }}
+          {{/if}}
+
+          {{#unless (or (equal this.armament "FT") (equal this.armament "Taser"))}}
+            {{ formGroup
+              @root.systemFields.secondary.element.fields.magazineLoad
+              label="UNDERGROUND.Term.MagazineLoad"
+              value=this.magazineLoad
+              localize=true
+              classes="grid"
+            }}
+
+            {{ formGroup
+              @root.systemFields.secondary.element.fields.rate
+              label="UNDERGROUND.Term.RateOfFire"
+              value=this.rate
+              localize=true
+              classes="grid"
+            }}
+          {{/unless}}
+
+          {{#unless (or (equal this.armament "FT") (equal this.armament "Taser") (equal this.armament "GL"))}}
+            {{ formGroup
+              @root.systemFields.secondary.element.fields.accessories
+              label="UNDERGROUND.Term.Accessories"
+              value=this.accessories
+              localize=true
+              classes="grid"
+            }}
+          {{/unless}}
+
+          {{ formGroup
+            @root.systemFields.secondary.element.fields.linked
+            label="UNDERGROUND.Term.Linked"
+            value=this.linked
+            localize=true
+            classes="grid"
+          }}
+        </div>
+
+        <hr />
+
+        <div class="flexcol loose">
+          <div class="grid">
+            <div class="label">{{ localize "UNDERGROUND.Term.Accuracy" }}</div>
+            <div>{{this.accuracy}}</div>
+          </div>
+
+          <div class="grid">
+            <div class="label">{{ localize "UNDERGROUND.Term.Penetration" }}</div>
+            <div>{{this.penetration}}</div>
+          </div>
+
+          <div class="grid">
+            <div class="label">{{ localize "UNDERGROUND.Term.Range" }}</div>
+            <div>{{this.range}}</div>
+          </div>
+
+          <div class="grid">
+            <div class="label">{{ localize "UNDERGROUND.Attribute.Strength.long" }}</div>
+            <div>{{this.strength}}</div>
+          </div>
+
+          <div class="grid">
+            <div class="label">{{ localize "UNDERGROUND.Term.Damage" }}</div>
+            <div>{{this.damage}}</div>
+          </div>
+
+          {{#unless (or (equal this.armament "FT") (equal this.armament "Taser"))}}
+            <div class="grid">
+              <div class="label">{{ localize "UNDERGROUND.Term.Ammo" }}</div>
+              <div>{{this.ammo}}</div>
+            </div>
+          {{/unless}}
+
+          <div class="grid">
+            <div class="label">{{ localize "UNDERGROUND.Term.Cost" }}</div>
+            <div>{{cost this.cost}}</div>
+          </div>
+        </div>
+
+         <div class="flexcol loose">
+          <button type="button" data-action="delete" data-item-id="{{@index}}">
+            <i class="fa-solid fa-trash"></i>
+            {{ localize "UNDERGROUND.UI.Delete" }}
+          </button>
+        </div>
+      </section>
+    {{/each}}
+  </div>
+
+  <hr />
+
+  <div class="flexcol loose">
+    <div class="grid">
+      <div class="label">{{ localize "UNDERGROUND.Term.TotalCost" }}</div>
+      <div>{{cost system.totalCost}}</div>
+    </div>
+
+    <button type="button" data-action="create">
+      <i class="fa-solid fa-save"></i>
+      {{ localize "UNDERGROUND.UI.Create" }}
+    </button>
+  </div>
+</div>

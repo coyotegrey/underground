@@ -1,44 +1,46 @@
-<div class="wrapper">
-  <fieldset>
-    <legend>Details</legend>
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="details">
+  <div class="wrapper">
+    <fieldset>
+      <legend>Details</legend>
 
-    <div class="flexrow">
-      {{ formGroup
-        systemFields.worn
-        label="Worn"
-        value=system.worn
-        localize=true
-        classes="flexcol flex0"
-      }}
+      <div class="flexrow">
+        {{ formGroup
+          systemFields.worn
+          label="Worn"
+          value=system.worn
+          localize=true
+          classes="flexcol flex0"
+        }}
 
-      {{#if system.uses.max}}
-        <div class="flexcol">
-          <label for="system.uses.value">{{ localize "Uses" }}</label>
-          <div class="flexrow">
-            {{ formInput
-              systemFields.uses.fields.value
-              value=system.uses.value
-            }}
-            <div class="flex0">/</div>
-            {{ formInput
-              systemFields.uses.fields.max
-              value=system.uses.max
-              disabled=true
-            }}
+        {{#if system.uses.max}}
+          <div class="flexcol">
+            <label for="system.uses.value">{{ localize "Uses" }}</label>
+            <div class="flexrow">
+              {{ formInput
+                systemFields.uses.fields.value
+                value=system.uses.value
+              }}
+              <div class="flex0">/</div>
+              {{ formInput
+                systemFields.uses.fields.max
+                value=system.uses.max
+                disabled=true
+              }}
+            </div>
           </div>
-        </div>
-      {{/if}}
-    </div>
-  </fieldset>
+        {{/if}}
+      </div>
+    </fieldset>
 
-  <fieldset>
-    <legend>{{ localize "Description" }}</legend>
-    {{ formInput
-      systemFields.description
-      value=system.description
-      enriched=enrichedDescription
-      toggled=true
-      disabled=(not editable)
-    }}
-  </fieldset>
+    <fieldset>
+      <legend>{{ localize "Description" }}</legend>
+      {{ formInput
+        systemFields.description
+        value=system.description
+        enriched=enrichedDescription
+        toggled=true
+        disabled=(not editable)
+      }}
+    </fieldset>
+  </div>
 </div>

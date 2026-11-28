@@ -29,7 +29,7 @@
   "documentTypes": {
     "Actor": {
       "character": { "htmlFields": ["concept.biography"] },
-      "npc": { "htmlFields": ["concept.biography", "personality", "suggestedUses"] }
+      "npc": { "htmlFields": ["concept.biography", "personality", "quote", "suggestedUses"] }
     },
     "Item": {
       "ammo": { "htmlFields": ["description"] },
@@ -48,10 +48,10 @@
   },
   "packs": [
     {
-      "name": "firms",
-      "label": "Firms",
+      "name": "archetypes",
+      "label": "Archetypes",
       "system": "underground",
-      "path": "packs/firms",
+      "path": "packs/archetypes",
       "type": "Item"
     },
     {
@@ -69,10 +69,24 @@
       "type": "Item"
     },
     {
+      "name": "firms",
+      "label": "Firms",
+      "system": "underground",
+      "path": "packs/firms",
+      "type": "Item"
+    },
+    {
       "name": "units",
       "label": "Units",
       "system": "underground",
       "path": "packs/units",
+      "type": "Item"
+    },
+    {
+      "name": "equipment",
+      "label": "Equipment",
+      "system": "underground",
+      "path": "packs/equipment",
       "type": "Item"
     },
     {
@@ -81,18 +95,28 @@
       "system": "underground",
       "path": "packs/tables",
       "type": "RollTable"
+    },
+    {
+      "name": "notes",
+      "label": "Notes",
+      "system": "underground",
+      "path": "packs/notes",
+      "type": "JournalEntry"
     }
   ],
   "packFolders": [
     {
       "name": "Underground",
-      "sort": "m",
+      "sorting": "m",
       "packs": [
-          "firms",
+          "archetypes",
           "skills",
           "enhancements",
+          "firms",
           "units",
-          "tables"
+          "equipment",
+          "tables",
+          "notes"
       ]
     }
   ],

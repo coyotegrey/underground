@@ -10,6 +10,13 @@
         data-tooltip="{{localize "Open Settings"}}" />
     </div>
 
+    <div class="flexrow">
+      {{#if system.weaponType}}<div class="tag flex0">{{ localize (lookup @root.config.weaponTypes system.weaponType) }}</div>{{/if}}
+      {{#if system.skill}}<div class="tag flex0">{{system.skill}}</div>{{/if}}
+      {{#if system.recoil}}<div class="tag flex0">{{ localize "Recoil" }}</div>{{/if}}
+      {{#if system.ammo.type}}<div class="tag flex0">{{system.ammo.type}}</div>{{/if}}
+    </div>
+
     <div class="flexrow tight">
       <div class="flexcol">
         <div class="label">{{ localize "Cost" }}</div>
@@ -22,6 +29,4 @@
       </div>
     </div>
   </header>
-
-  <hr />
 </div>

@@ -31,7 +31,7 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Weapons" }}</div>
-        <a data-action="create" data-tooltip="{{ localize "Create" }}"
+        <a data-action="create" data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}"
           data-type="weapon"><i class="fas fa-square-plus" ></i></a>
       </legend>
 
@@ -196,10 +196,10 @@
           </div>
           <div>{{item.system.rate}}</div>
           <button type="button" class="icon fas fa-comment mask"
-            data-tooltip="{{ localize "Send to chat" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.SendToChat" }}" 
             data-action="chat" data-item-id="{{item._id}}"></button>
           <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
             data-action="delete" data-item-id="{{item._id}}"></button>
           
           {{#each item.system.secondary}}
@@ -275,7 +275,7 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Armor" }}</div>
-        <a data-action="create" data-tooltip="{{ localize "Create" }}"
+        <a data-action="create" data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}"
           data-type="armor"><i class="fas fa-square-plus" ></i></a>
       </legend>
 
@@ -320,10 +320,10 @@
             {{/if}}
           </div>
           <button type="button" class="icon fas fa-comment mask"
-            data-tooltip="{{ localize "Send to chat" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.SendToChat" }}" 
             data-action="chat" data-item-id="{{item._id}}"></button>
           <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
             data-action="delete" data-item-id="{{item._id}}"></button>
         </div>
       {{/each}}
@@ -332,7 +332,7 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Ammo" }}</div>
-        <a data-action="create" data-tooltip="{{ localize "Create" }}"
+        <a data-action="create" data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}"
           data-type="ammo"><i class="fas fa-square-plus" ></i></a>
       </legend>
 
@@ -357,10 +357,10 @@
               data-action="addAmmo" data-item-id="{{item._id}}"><i class="fa-light fa-square-plus"></i></a>
           </div>
           <button type="button" class="icon fas fa-comment mask"
-            data-tooltip="{{ localize "Send to chat" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.SendToChat" }}" 
             data-action="chat" data-item-id="{{item._id}}"></button>
           <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
             data-action="delete" data-item-id="{{item._id}}"></button>
         </div>
       {{/each}}
@@ -369,7 +369,7 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Computers" }}</div>
-        <a data-action="create" data-tooltip="{{ localize "Create" }}"
+        <a data-action="create" data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}"
           data-type="computer"><i class="fas fa-square-plus" ></i></a>
       </legend>
 
@@ -388,10 +388,10 @@
           <div>{{item.system.storage.value}}/{{item.system.storage.max}}</div>
           <div>{{item.system.processing.value}}/{{item.system.processing.max}}</div>
           <button type="button" class="icon fas fa-comment mask"
-            data-tooltip="{{ localize "Send to chat" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.SendToChat" }}" 
             data-action="chat" data-item-id="{{item._id}}"></button>
           <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
             data-action="delete" data-item-id="{{item._id}}"></button>
         </div>
       {{/each}}
@@ -400,7 +400,7 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Programs" }}</div>
-        <a data-action="create" data-tooltip="{{ localize "Create" }}"
+        <a data-action="create" data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}"
           data-type="program"><i class="fas fa-square-plus" ></i></a>
       </legend>
 
@@ -417,10 +417,10 @@
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}">{{item.name}}</a>
           <div>{{item.system.memory}}</div>
           <button type="button" class="icon fas fa-comment mask"
-            data-tooltip="{{ localize "Send to chat" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.SendToChat" }}" 
             data-action="chat" data-item-id="{{item._id}}"></button>
           <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
             data-action="delete" data-item-id="{{item._id}}"></button>
         </div>
       {{/each}}
@@ -429,7 +429,7 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Gear" }}</div>
-        <a data-action="create" data-tooltip="{{ localize "Create" }}"
+        <a data-action="create" data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}"
           data-type="gear"><i class="fas fa-square-plus" ></i></a>
       </legend>
 
@@ -443,10 +443,10 @@
           <a data-action="edit" data-item-id="{{item._id}}" class="a"
             data-tooltip="<img src='{{item.img}}' width='60' />{{item.enrichedDescription}}">{{item.name}}</a>
           <button type="button" class="icon fas fa-comment mask"
-            data-tooltip="{{ localize "Send to chat" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.SendToChat" }}" 
             data-action="chat" data-item-id="{{item._id}}"></button>
           <button type="button" class="icon fas fa-trash mask"
-            data-tooltip="{{ localize "Delete" }}" 
+            data-tooltip="{{ localize "UNDERGROUND.UI.Delete" }}" 
             data-action="delete" data-item-id="{{item._id}}"></button>
         </div>
       {{/each}}

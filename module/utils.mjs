@@ -63,3 +63,54 @@ export function getDamageLineFromRating(rating) {
 export function getDamageLineHtmlFromRating(rating) {
   return `<div class='abbr'>${getDamageLineFromRating(rating)}</div>`;
 }
+
+/**
+ * Get a structured range object from a string line.
+ * 
+ * @param {string} text - the line, in the format of s/m/l
+ * @returns {object} structured range object in the format of {short: s, medium: m, long: l}
+ */
+export function getRangeDataFromLine(text) {
+  const results = text.match(/-?\d+/g);
+  return {
+    short: parseInt(results[0]) || 0,
+    medium: parseInt(results[1]) || 0,
+    long: parseInt(results[2]) || 0
+  };
+}
+
+/**
+ * Get a string line form an object of range data.
+ * 
+ * @param {object} data - structured range object in the format of {short: s, medium: m, long: l}
+ * @returns {string} the line, in the format of s/m/l
+ */
+export function getRangeLineFromData(data) {
+  return `${data.short}/${data.medium}/${data.long}`;
+}
+
+export function addRangeLines(a, b) {
+  const aData = getRangeDataFromLine(a);
+  const bData = getRangeDataFromLine(b);
+  return getRangeLineFromData({
+    short: aData.short + bData.short,
+    medium: aData.medium + bData.medium,
+    long: aData.long + bData.long
+  });
+}
+
+/**
+ * Get a structured damage object from a string line.
+ * 
+ * @param {string} text - the line, in the format of D/C/B/A
+ * @returns {object} structured damage object in the format of {d: d, c: c, b: b, a: a}
+ */
+export function getDamageDataFromLine(text) {
+  const results = text.split("/");
+  return {
+    d: results[0].toLowerCase(),
+    c: results[1].toLowerCase(),
+    b: results[2].toLowerCase(),
+    a: results[3].toLowerCase()
+  };
+}

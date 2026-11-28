@@ -9,11 +9,11 @@
         </legend>
 
         {{#each section.effects as |effect|}}
-          <div class="flexrow" draggable="true" 
+          <div class="flexrow effect" draggable="true" 
             data-effect-id="{{ effect.id }}" 
             data-entry-id="{{ effect.id }}"
             data-item-name="{{ effect.name }}"
-            {{#if effect.parentId}}data-parent-id="{{ effect.parentId }}"{{/if}}>
+            data-parent-id="{{ effect.parent.id }}">
             <a data-action="effectEdit" data-effect-id="{{effect.id}}" data-parent-id="{{effect.parent.id}}"
               data-tooltip="<img src='{{effect.img}}' width='60' />{{effect.enrichedDescription}}"
               >{{effect.name}} ({{effect.sourceName}})</a>

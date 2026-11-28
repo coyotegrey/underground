@@ -1,0 +1,25 @@
+<section class="flexcol">
+  <h1>Unit Benchmarks Table</h1>
+
+  <div class="wrapper">
+    <div class="grid header">
+      <div>{{ localize "Units" }}</div>
+      <div>{{ localize "Weight" }}</div>
+      <div>{{ localize "Distance" }}</div>
+      <div>{{ localize "Time" }}</div>
+      <div>{{ localize "Volume" }}</div>
+      <div>{{ localize "Information" }}</div>
+    </div>
+
+    {{#each benchmarks}}
+      <div class="grid{{#if (equal @key "0 ")}} baseline{{/if}}">
+        <div>{{@key}}</div>
+        <div>{{this.weight}}</div>
+        <div>{{this.distance}}</div>
+        <div>{{this.time}}</div>
+        <div>{{this.volume}}</div>
+        <div>{{this.information}}</div>
+      </div>
+    {{/each}}
+  </div>
+</section>

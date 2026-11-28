@@ -9,6 +9,11 @@ UNDERGROUND.tokenRulerColors = {
   beyond: 0xf75049,
 };
 
+UNDERGROUND.resourceColors = {
+  stress: 0x5ef6ff,
+  woundLevel: 0x1ded83,
+}
+
 UNDERGROUND.multiples = {
   "-6": "x 1/4",
   "-5": "x 1/3",
@@ -304,7 +309,7 @@ UNDERGROUND.benchmarks = {
   },
   "22": {
     "weight": "8 tons (semi-truck)",
-    "distance": "45661 yards",
+    "distance": "1/4 mile",
     "time": "10 minutes (150)",
     "volume": "8,000 cu. ft.",
     "information": ""
@@ -939,6 +944,17 @@ UNDERGROUND.woundLevels = {
   kl: "UNDERGROUND.WoundLevel.KL.long",
 };
 
+UNDERGROUND.woundLevelsAll = {
+  ok: "UNDERGROUND.WoundLevel.OK.long",
+  lw: "UNDERGROUND.WoundLevel.LW.long",
+  mw: "UNDERGROUND.WoundLevel.MW.long",
+  hw: "UNDERGROUND.WoundLevel.HW.long",
+  in: "UNDERGROUND.WoundLevel.IN.long",
+  kl: "UNDERGROUND.WoundLevel.KL.long",
+  stn: "UNDERGROUND.WoundLevel.STN.long",
+  ko: "UNDERGROUND.WoundLevel.KO.long",
+};
+
 UNDERGROUND.woundLevelAbbreviations = {
   ok: "UNDERGROUND.WoundLevel.OK.abbr",
   lw: "UNDERGROUND.WoundLevel.LW.abbr",
@@ -956,6 +972,9 @@ UNDERGROUND.woundLevelValues = {
   in: 4,
   kl: 5,
 };
+UNDERGROUND.woundValueLevels = Object.fromEntries(
+  Object.entries(UNDERGROUND.woundLevelValues).map(([k, v]) => [v, k])
+);
 
 UNDERGROUND.damage = {
   "": "",
@@ -1162,13 +1181,688 @@ UNDERGROUND.weaponTypes = {
   melee: "UNDERGROUND.WeaponType.Melee",
   handToHand: "UNDERGROUND.WeaponType.HandToHand",
 };
-UNDERGROUND.weaponRates = Object.fromEntries([
-  "1(3)", "1(2)", "1", "1/2", "1/3", "1/4", "1/5",
-].map(k => [k, k]));
+UNDERGROUND.weaponRatesCustom = {
+  "1(3)": {
+    accuracy: 1,
+    strength: -1,
+    strengthLarge: -1,
+    range: "0/0/0",
+    rangeLarge: "0/0/0",
+    cost: -700
+  },
+  "1(2)": {
+    accuracy: 1,
+    strength: -1,
+    strengthLarge: -1,
+    range: "0/0/0",
+    rangeLarge: "0/0/0",
+    cost: -500
+  },
+  "1": {
+    accuracy: 0,
+    strength: 0,
+    strengthLarge: 0,
+    range: "0/0/0",
+    rangeLarge: "0/0/0",
+    cost: 0
+  },
+  "1/2": {
+    accuracy: -1,
+    strength: 0,
+    strengthLarge: 1,
+    range: "0/-2/0",
+    rangeLarge: "0/-2/-2",
+    cost: 1000
+  },
+  "1/3": {
+    accuracy: -1,
+    strength: 0,
+    strengthLarge: 1,
+    range: "0/-2/-2",
+    rangeLarge: "0/-2/-3",
+    cost: 1500
+  },
+  "1/4": {
+    accuracy: -2,
+    strength: 3,
+    strengthLarge: 6,
+    range: "0/-2/-3",
+    rangeLarge: "0/-2/-4",
+    cost: 2000
+  },
+  "1/5": {
+    accuracy: -3,
+    strength: 4,
+    strengthLarge: 8,
+    range: "0/-2/-4",
+    rangeLarge: "0/-2/-5",
+    cost: 2500
+  },
+};
+UNDERGROUND.weaponRates = Object.fromEntries(
+  Object.entries(UNDERGROUND.weaponRatesCustom).map(([k, v]) => [k, k])
+);
 UNDERGROUND.ammo = Object.fromEntries([
-  ".22", "9mm", "10mm", "12mm", "12.5mm", ".50", "15mm", "20mm", "25mm", "30mm",
-  "40mm", "50mm", "FT", "Taser", "GL", "8 ga.", "10 ga.", "12 ga.", "Bolt", "PA"
+  ".22", "7.62mm", "9mm", "10mm", "10.75mm", "12mm", "12.5mm", ".50", "15mm", 
+  "20mm", "25mm", "30mm", "40mm", "45mm", "50mm", "75mm", "FT", "Taser", "GL", 
+  "8 ga.", "10 ga.", "12 ga.", "Bolt", "PA"
 ].map(k => [k, k]));
+
+UNDERGROUND.customWeaponTypes = {
+  handgun: "UNDERGROUND.Term.Handgun",
+  longArm: "UNDERGROUND.Term.LongArm", 
+};
+UNDERGROUND.customPistolArmament = Object.fromEntries([
+  ".22", "9mm", "10mm", "12mm", ".50", "15mm", "20mm", "25mm", "30mm",
+  "FT", "Taser", "GL", "8 ga.", "10 ga.", "12 ga."
+].map(k => [k, k]));
+UNDERGROUND.customLongArmArmament = Object.fromEntries([
+  "7.62mm", "9mm", "10.75mm", "12.5mm", "12.5mm", "20mm", "25mm", "30mm",
+  "40mm", "45mm", "50mm", "75mm", "FT", "Taser", "GL", "8 ga.", "10 ga.", "12 ga."
+].map(k => [k, k]));
+UNDERGROUND.customLargeArmament = [
+  "15mm", "20mm", "25mm", "30mm", "40mm", "45mm", "50mm", "75mm", "12 ga."
+];
+
+UNDERGROUND.magazineLoad = {
+  revolver: { long: "UNDERGROUND.Term.Revolver", cost: 200 },
+  clip: { long: "UNDERGROUND.Term.Clip", cost: 500 },
+  extended: { long: "UNDERGROUND.Term.ExtendedClip", cost: 750 },
+  box: { long: "UNDERGROUND.Term.BoxDrum", cost: 1000 },
+  belt: { long: "UNDERGROUND.Term.BeltFed", cost: 1500 },
+};
+UNDERGROUND.magazineLoadConfigs = Object.fromEntries(
+  Object.entries(UNDERGROUND.magazineLoad).map(([k, v]) => [k, v.long])
+);
+UNDERGROUND.magazineLoadAmmo = {
+  revolver: {
+    ".22": 6,
+    "7.62mm": 6,
+    "9mm": 6,
+    "10.75mm": 5,
+    "12.5mm": 5,
+    ".50": 4,
+    "15mm": 4,
+    "20mm": 4,
+    "25mm": 4,
+    "30mm": 4,
+    "40mm": 4,
+    "45mm": 3,
+    "50mm": 3,
+    "75mm": 2,
+    "8 ga.": 6,
+    "10 ga.": 6,
+    "12 ga.": 6,
+    "GL": 4
+  },
+  clip: {
+    ".22": 20,
+    "7.62mm": 20,
+    "9mm": 20,
+    "10.75mm": 20,
+    "12.5mm": 20,
+    ".50": 20,
+    "15mm": 20,
+    "20mm": 20,
+    "25mm": 20,
+    "30mm": 20,
+    "40mm": 10,
+    "45mm": 10,
+    "50mm": 5,
+    "75mm": 4,
+    "8 ga.": 10,
+    "10 ga.": 10,
+    "12 ga.": 10,
+    "GL": 8
+  },
+  extended: {
+    ".22": 32,
+    "7.62mm": 32,
+    "9mm": 32,
+    "10.75mm": 32,
+    "12.5mm": 32,
+    ".50": 32,
+    "15mm": 32,
+    "20mm": 32,
+    "25mm": 30,
+    "30mm": 25,
+    "40mm": 15,
+    "45mm": 15,
+    "50mm": 7,
+    "75mm": 8,
+    "8 ga.": 16,
+    "10 ga.": 16,
+    "12 ga.": 16,
+    "GL": 12
+  },
+  box: {
+    ".22": 50,
+    "7.62mm": 50,
+    "9mm": 50,
+    "10.75mm": 50,
+    "12.5mm": 50,
+    ".50": 50,
+    "15mm": 40,
+    "20mm": 40,
+    "25mm": 40,
+    "30mm": 35,
+    "40mm": 20,
+    "45mm": 20,
+    "50mm": 10,
+    "75mm": 12,
+    "8 ga.": 20,
+    "10 ga.": 20,
+    "12 ga.": 20,
+    "GL": 16
+  },
+  belt: {
+    ".22": 75,
+    "7.62mm": 75,
+    "9mm": 75,
+    "10.75mm": 75,
+    "12.5mm": 75,
+    ".50": 75,
+    "15mm": 60,
+    "20mm": 60,
+    "25mm": 60,
+    "30mm": 50,
+    "40mm": 30,
+    "45mm": 30,
+    "50mm": 15,
+    "75mm": 18,
+    "8 ga.": 30,
+    "10 ga.": 30,
+    "12 ga.": 30,
+    "GL": 25
+  }
+};
+
+UNDERGROUND.customFirearmStats = {
+  handgun: {
+    ".22": {
+      accuracy: 0,
+      penetration: 5,
+      range: "3/9/12",
+      strength: -3,
+      damage: "LW/MW/HW/IN",
+      cost: 1500
+    },
+    "9mm": {
+      accuracy: 0,
+      penetration: 9,
+      range: "3/9/12",
+      strength: -1,
+      damage: "LW/MW/HW/IN",
+      cost: 2000
+    },
+    "10mm": {
+      accuracy: 0,
+      penetration: 10,
+      range: "3/10/13",
+      strength: 0,
+      damage: "LW/MW/HW/IN",
+      cost: 2300
+    },
+    "12mm": {
+      accuracy: -1,
+      penetration: 10,
+      range: "3/11/14",
+      strength: 1,
+      damage: "LW/MW/HW/IN",
+      cost: 2500
+    },
+    ".50": {
+      accuracy: -1,
+      penetration: 11,
+      range: "3/11/14",
+      strength: 3,
+      damage: "LW/MW/HW/IN",
+      cost: 2800
+    },
+    "15mm": {
+      accuracy: -1,
+      penetration: 11,
+      range: "3/11/14",
+      strength: 4,
+      damage: "LW/MW/HW/IN",
+      cost: 3200
+    },
+    "20mm": {
+      accuracy: -2,
+      penetration: 13,
+      range: "4/11/14",
+      strength: 6,
+      damage: "LW/MW/HW/IN",
+      cost: 3500
+    },
+    "25mm": {
+      accuracy: -2,
+      penetration: 15,
+      range: "3/13/15",
+      strength: 8,
+      damage: "LW/MW/HW/IN",
+      cost: 4000
+    },
+    "30mm": {
+      accuracy: -3,
+      penetration: 17,
+      range: "3/12/16",
+      strength: 9,
+      damage: "MW/MW/HW/IN",
+      cost: 4500
+    },
+    "FT": {
+      accuracy: 5,
+      penetration: 12,
+      range: "4/8/12",
+      strength: 2,
+      damage: "LW/MW/HW/HW",
+      cost: 60000
+    },
+    "Taser": {
+      accuracy: 0,
+      penetration: 12,
+      range: "2/4/6",
+      strength: 1,
+      damage: "Special (as Turbo-Taser)",
+      cost: 50000
+    },
+    "GL": {
+      accuracy: -3,
+      penetration: 16,
+      range: "5/10/14",
+      strength: 4,
+      damage: "LW/MW/HW/IN",
+      cost: 30000
+    },
+    "8 ga.": {
+      accuracy: 1,
+      penetration: 9,
+      range: "4/7/9",
+      strength: 3,
+      damage: "LW/MW/HW/IN",
+      cost: 6000
+    },
+    "10 ga.": {
+      accuracy: 1,
+      penetration: 8,
+      range: "4/6/8",
+      strength: 3,
+      damage: "LW/MW/HW/IN",
+      cost: 5500
+    },
+    "12 ga.": {
+      accuracy: 2,
+      penetration: 7,
+      range: "4/7/9",
+      strength: 2,
+      damage: "LW/MW/HW/IN",
+      cost: 5000
+    }
+  },
+  longArm: {
+    "7.62mm": {
+      accuracy: 0,
+      penetration: 8,
+      range: "9/18/20",
+      strength: 0,
+      damage: "LW/MW/HW/IN",
+      cost: 3500
+    },
+    "9mm": {
+      accuracy: 0,
+      penetration: 11,
+      range: "10/20/21",
+      strength: 1,
+      damage: "LW/MW/HW/IN",
+      cost: 4000
+    },
+    "10.75mm": {
+      accuracy: 0,
+      penetration: 12,
+      range: "11/20/22",
+      strength: 2,
+      damage: "LW/MW/HW/IN",
+      cost: 4500
+    },
+    "12.5mm": {
+      accuracy: 0,
+      penetration: 13,
+      range: "12/21/22",
+      strength: 4,
+      damage: "LW/MW/HW/IN",
+      cost: 5000
+    },
+    "20mm": {
+      accuracy: 0,
+      penetration: 15,
+      range: "12/21/26",
+      strength: 8,
+      damage: "LW/MW/HW/IN",
+      cost: 6000
+    },
+    "25mm": {
+      accuracy: -1,
+      penetration: 17,
+      range: "11/21/26",
+      strength: 8,
+      damage: "LW/MW/HW/IN",
+      cost: 8000
+    },
+    "30mm": {
+      accuracy: -1,
+      penetration: 19,
+      range: "11/22/28",
+      strength: 9,
+      damage: "LW/MW/HW/IN",
+      cost: 10000
+    },
+    "40mm": {
+      accuracy: -2,
+      penetration: 21,
+      range: "7/21/30",
+      strength: 10,
+      damage: "MW/HW/IN/IN",
+      cost: 15000
+    },
+    "45mm": {
+      accuracy: -3,
+      penetration: 24,
+      range: "7/21/37",
+      strength: 12,
+      damage: "MW/HW/IN/KL",
+      cost: 20000
+    },
+    "50mm": {
+      accuracy: -4,
+      penetration: 27,
+      range: "7/23/38",
+      strength: 13,
+      damage: "MW/HW/IN/KL",
+      cost: 25000
+    },
+    "75mm": {
+      accuracy: -6,
+      penetration: 30,
+      range: "7/19/35",
+      strength: 15,
+      damage: "HW/IN/IN/KL",
+      cost: 35000
+    },
+    "FT": {
+      accuracy: 4,
+      penetration: 12,
+      range: "4/8/12",
+      strength: 2,
+      damage: "LW/MW/HW/HW",
+      cost: 60000
+    },
+    "Taser": {
+      accuracy: -1,
+      penetration: 12,
+      range: "2/4/6",
+      strength: 1,
+      damage: "Special (as Turbo-Taser)",
+      cost: 50000
+    },
+    "GL": {
+      accuracy: -4,
+      penetration: 16,
+      range: "5/10/14",
+      strength: 3,
+      damage: "LW/MW/HW/IN",
+      cost: 30000
+    },
+    "8 ga.": {
+      accuracy: 2,
+      penetration: 10,
+      range: "8/14/18",
+      strength: 1,
+      damage: "LW/MW/HW/IN",
+      cost: 6000
+    },
+    "10 ga.": {
+      accuracy: 2,
+      penetration: 9,
+      range: "8/13/17",
+      strength: 1,
+      damage: "LW/MW/HW/IN",
+      cost: 5500
+    },
+    "12 ga.": {
+      accuracy: 3,
+      penetration: 8,
+      range: "8/15/18",
+      strength: 0,
+      damage: "LW/MW/HW/IN",
+      cost: 5000
+    }
+  }
+};
+
+UNDERGROUND.customAccessories = {
+  bayonet: {
+    long: "UNDERGROUND.Term.Bayonet",
+    accuracy: -1,
+    longArmAccuracy: -1,
+    penetration: 0,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 6,
+    meleeDamage: "LW/LW/MW/HW",
+    cost: 500,
+    note: "",
+  },
+  articulated: {
+    long: "UNDERGROUND.Term.ArticulatedBayonet",
+    accuracy: -1,
+    longArmAccuracy: -1,
+    penetration: 0,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 6,
+    meleeDamage: "LW/LW/MW/HW",
+    cost: 700,
+    note: "Capable of folding back when not in use. Weapons equipped with these devices suffer the (-1) Accuracy penalty only when the bayonet is actually deployed.",
+  },
+  elongated: {
+    long: "UNDERGROUND.Term.ElongatedBarrel",
+    accuracy: 0,
+    longArmAccuracy: 0,
+    penetration: 0,
+    range: "2/3/3",
+    strength: 0,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 1000,
+    note: "",
+  },
+  tailored: {
+    long: "UNDERGROUND.Term.HandTailoring",
+    applyAll: true,
+    accuracy: 1,
+    longArmAccuracy: 1,
+    penetration: 0,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 20000,
+    note: "Once a weapon has been hand-tailored it is ideally suited to a single-firer. All other firers receive a -1 Accurac penalty when firing the weapon",
+  },
+  venting: {
+    long: "UNDERGROUND.Term.ImprovedVenting",
+    accuracy: 1,
+    longArmAccuracy: 1,
+    penetration: -1,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 2200,
+    note: "",
+  },
+  charge1: {
+    long: "UNDERGROUND.Term.IncreasedChargeCartridges1",
+    accuracy: 0,
+    longArmAccuracy: 0,
+    penetration: 0,
+    range: "0/1/1",
+    strength: 1,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 500,
+    note: "",
+  },
+  charge2: {
+    long: "UNDERGROUND.Term.IncreasedChargeCartridges2",
+    accuracy: 0,
+    longArmAccuracy: 0,
+    penetration: 0,
+    range: "1/4/4",
+    strength: 2,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 1000,
+    note: "",
+  },
+  integral1: {
+    long: "UNDERGROUND.Term.IntegralLaserSights",
+    accuracy: 3,
+    longArmAccuracy: 1,
+    penetration: 0,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 500,
+    note: "",
+  },
+  integral2: {
+    long: "UNDERGROUND.Term.IntegralSilencer",
+    excluded: ["30mm", "40mm", "45mm", "50mm", "75mm", "12 ga."],
+    accuracy: 0,
+    longArmAccuracy: 0,
+    penetration: 2,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 500,
+    note: "Allows weapon to be heard only 7 Units away.",
+  },
+  precision1: {
+    long: "UNDERGROUND.Term.PrecisionConstruction1",
+    accuracy: 1,
+    longArmAccuracy: 1,
+    penetration: 0,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 15000,
+    note: "",
+  },
+  precision2: {
+    long: "UNDERGROUND.Term.PrecisionConstruction2",
+    accuracy: 2,
+    longArmAccuracy: 2,
+    penetration: 0,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 25000,
+    note: "",
+  },
+  compensator1: {
+    long: "UNDERGROUND.Term.RecoilCompensator1",
+    accuracy: -1,
+    longArmAccuracy: -1,
+    penetration: 0,
+    range: "0/0/0",
+    strength: -1,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 6000,
+    note: "",
+  },
+  compensator1: {
+    long: "UNDERGROUND.Term.RecoilCompensator2",
+    accuracy: -1,
+    longArmAccuracy: -1,
+    penetration: 0,
+    range: "0/0/0",
+    strength: -2,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 9000,
+    note: "",
+  },
+  recoiless: {
+    long: "UNDERGROUND.Term.RecoilessOption",
+    accuracy: 2,
+    longArmAccuracy: 2,
+    penetration: 0,
+    range: "2/1/0",
+    strength: -1,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 60000,
+    note: "",
+  },
+  reduced1: {
+    long: "UNDERGROUND.Term.ReducedChargeCartiridges1",
+    accuracy: 0,
+    longArmAccuracy: 0,
+    penetration: 0,
+    range: "0/-1/-1",
+    strength: -1,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 500,
+    note: "",
+  },
+  reduced2: {
+    long: "UNDERGROUND.Term.ReducedChargeCartiridges2",
+    accuracy: 0,
+    longArmAccuracy: 0,
+    penetration: 0,
+    range: "-1/-4/-4",
+    strength: -2,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 1000,
+    note: "",
+  },
+  destructor: {
+    long: "UNDERGROUND.Term.SelfDestructor",
+    accuracy: 0,
+    longArmAccuracy: 0,
+    penetration: 0,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 10000,
+    note: "Turns the entire weapon into a hand grenade. Useful in last-ditch situations! The grenade has a Blast of 3, a Penetration of 12, and a Range of 3/5/8.",
+  },
+  tampered: {
+    long: "UNDERGROUND.Term.TamperedBarrel",
+    accuracy: -1,
+    longArmAccuracy: -1,
+    penetration: 1,
+    range: "0/0/0",
+    strength: 0,
+    meleePenetration: 0,
+    meleeDamage: "",
+    cost: 2200,
+    note: "",
+  },
+};
+UNDERGROUND.customAccessoriesList = Object.fromEntries(
+  Object.entries(UNDERGROUND.customAccessories).map(([k, v]) => [k, v.long])
+);
 
 UNDERGROUND.difficulty = {
   "Simple": -4,

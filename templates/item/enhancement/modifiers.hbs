@@ -3,7 +3,7 @@
     <fieldset>
       <legend class="flexrow">
         <div>{{ localize "Modifiers" }}</div>
-        <a data-tooltip="{{ localize "Create" }}" data-action="create"
+        <a data-tooltip="{{ localize "UNDERGROUND.UI.Create" }}" data-action="create"
           ><i class="fas fa-square-plus"></i></a>
       </legend>
 
@@ -48,7 +48,7 @@
             name=(concat "system.modifiers." @index ".reverse") 
             value=this.reverse
           }}
-          <a class="flex0" title="{{ localize "Delete" }}" data-action="delete" data-item-id="{{@index}}"><i class="fas fa-trash"></i></a>
+          <a class="flex0" title="{{ localize "UNDERGROUND.UI.Delete" }}" data-action="delete" data-item-id="{{@index}}"><i class="fas fa-trash"></i></a>
         {{/each}}
       </div>
     </fieldset>
