@@ -15,9 +15,9 @@
   "version": "#{VERSION}#",
   "compatibility": {
     "minimum": 14,
-    "verified": "14.361"
+    "verified": "14.371"
   },
-  "esmodules": ["module/underground.mjs"],
+  "esmodules": ["system/underground.mjs"],
   "styles": ["styles/underground-styles.css"],
   "languages": [
     {

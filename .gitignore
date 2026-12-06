@@ -1,2 +1,6 @@
 sync.sh
 underground.lock
+*.clip
+*.log
+LOG*
+LOCK

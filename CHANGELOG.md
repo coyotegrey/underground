@@ -2,4 +2,4 @@
 
 ## 0.0.0
 
-- Alpha release
+- Alpha release.
