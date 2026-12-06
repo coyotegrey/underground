@@ -1,8 +1,0 @@
-2026/12/06-16:15:35.704493 17434b000 Recovering log #168
-2026/12/06-16:15:35.704893 17434b000 Delete type=3 #166
-2026/12/06-16:15:35.704937 17434b000 Delete type=0 #168
-2026/12/06-16:25:59.070772 16baa3000 Level-0 table #173: started
-2026/12/06-16:25:59.070800 16baa3000 Level-0 table #173: 0 bytes OK
-2026/12/06-16:25:59.070924 16baa3000 Delete type=0 #171
-2026/12/06-16:25:59.071394 16baa3000 Manual compaction at level-0 from '!journal!Efrzckvcu2DbO0VF' @ 72057594037927935 : 1 .. '!journal.pages!Efrzckvcu2DbO0VF.BXBVGjlsAqYrb4Gb' @ 0 : 0; will stop at (end)
-2026/12/06-16:25:59.071417 16baa3000 Manual compaction at level-1 from '!journal!Efrzckvcu2DbO0VF' @ 72057594037927935 : 1 .. '!journal.pages!Efrzckvcu2DbO0VF.BXBVGjlsAqYrb4Gb' @ 0 : 0; will stop at (end)
